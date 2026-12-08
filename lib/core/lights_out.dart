@@ -103,7 +103,7 @@ class LightsOutPuzzle {
   final Difficulty difficulty;
 }
 
-class LightsOutV1 implements PuzzleEngine<LightsOutPuzzle> {
+class LightsOutV1 implements PuzzleEngine<LightsOutPuzzle, int> {
   const LightsOutV1({this.maxAttempts = 100000});
 
   /// Draws before falling back to a fixed in-band board.

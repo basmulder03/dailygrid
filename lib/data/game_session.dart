@@ -1,53 +1,70 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/calendar_date.dart';
-import '../core/lights_out.dart';
+import '../core/puzzle.dart';
 import '../core/registry.dart';
 import 'app_model.dart';
 import 'progress_store.dart';
 
-/// One attempt at a daily puzzle.
-class GameSession extends ChangeNotifier {
-  GameSession(this.model, this.daily)
-    : _board = daily.puzzle.board,
-      _result = model.result(daily.date, daily.difficulty) {
-    if (_result != null) {
+/// One attempt at a daily puzzle: timer, counts, saving and the first result.
+/// The board itself is up to [rules].
+class GameSession<P, M> extends ChangeNotifier {
+  GameSession(this.model, this.daily) : rules = daily.kind.rules(daily.puzzle) {
+    _result = _storedResult();
+    final result = _result;
+    if (result != null) {
       // Already solved: show the scoreboard, even if a replay is unfinished.
       _solved = true;
-      _board = 0;
-      _moves = _result!.moves;
-      _baseMs = _result!.elapsedMs;
+      _moves = result.moves;
+      _baseMs = result.elapsedMs;
+      _mistakes = result.mistakes ?? 0;
+      _hints = result.hints ?? 0;
     } else {
-      final saved = model.store.savedGame(daily.date, daily.difficulty);
-      if (saved != null) _restore(saved);
+      _restoreSaved();
     }
   }
 
   final AppModel model;
-  final DailyPuzzle daily;
+  final Daily<P, M> daily;
+  final PuzzleRules<M> rules;
 
   final Stopwatch _watch = Stopwatch();
-  final List<int> _history = [];
-  int _board;
   int _moves = 0;
+  int _mistakes = 0;
+  int _hints = 0;
   int _baseMs = 0;
   bool _solved = false;
   SolveResult? _result;
 
-  int get board => _board;
+  /// The board in its saved form.
+  Object get board => rules.encode().board;
   int get moves => _moves;
+  int get mistakes => _mistakes;
+  int get hints => _hints;
   int get elapsedMs => _baseMs + _watch.elapsedMilliseconds;
   bool get solved => _solved;
-  bool get canUndo => !_solved && _history.isNotEmpty;
+  bool get canUndo => !_solved && rules.canUndo;
 
   /// The first solve, which is the one that counts.
   SolveResult? get result => _result;
 
-  void _restore(SavedGame saved) {
-    _board = saved.board;
+  bool get _penalised => daily.kind.ranking == Ranking.timeWithPenalties;
+
+  SolveResult? _storedResult() =>
+      model.result(daily.date, daily.difficulty, kind: daily.kind);
+
+  void _restoreSaved() {
+    final saved = model.store.savedGame(
+      daily.date,
+      daily.difficulty,
+      kind: daily.kind,
+    );
+    if (saved == null) return;
+    rules.restore(SavedBoard(saved.board, saved.history));
     _moves = saved.moves;
+    _mistakes = saved.mistakes ?? 0;
+    _hints = saved.hints ?? 0;
     _baseMs = saved.elapsedMs;
-    _history.addAll(saved.history);
   }
 
   void resume() {
@@ -60,23 +77,31 @@ class GameSession extends ChangeNotifier {
     _save();
   }
 
-  void press(int cell) {
+  void press(M move) {
     if (_solved) return;
-    _history.add(cell);
-    _toggle(cell);
+    switch (rules.apply(move)) {
+      case MoveResult.ignored:
+        return;
+      case MoveResult.applied:
+        break;
+      case MoveResult.mistake:
+        _mistakes++;
+      case MoveResult.hint:
+        _hints++;
+    }
+    _moved();
   }
 
-  /// Takes back the last press. It counts as a move, like pressing it again.
+  /// Takes back the last move. It counts as a move.
   void undo() {
-    if (!canUndo) return;
-    _toggle(_history.removeLast());
+    if (!canUndo || !rules.undo()) return;
+    _moved();
   }
 
-  /// Back to the starting board; time and moves carry on.
+  /// Back to the starting board; time and counts carry on.
   void restart() {
     if (_solved) return;
-    _board = daily.puzzle.board;
-    _history.clear();
+    rules.restart();
     _save();
     notifyListeners();
   }
@@ -85,21 +110,20 @@ class GameSession extends ChangeNotifier {
   /// first result stays.
   void replay() {
     _solved = false;
-    _board = daily.puzzle.board;
-    _history.clear();
+    rules.restart();
     _moves = 0;
+    _mistakes = 0;
+    _hints = 0;
     _baseMs = 0;
-    final saved = model.store.savedGame(daily.date, daily.difficulty);
-    if (saved != null) _restore(saved);
+    _restoreSaved();
     _watch.reset();
     _watch.start();
     notifyListeners();
   }
 
-  void _toggle(int cell) {
-    _board ^= toggleMask(cell);
+  void _moved() {
     _moves++;
-    if (_board == 0) {
+    if (rules.solved) {
       _finish();
     } else {
       _save();
@@ -117,11 +141,13 @@ class GameSession extends ChangeNotifier {
       moves: _moves,
       elapsedMs: elapsedMs,
       solvedOn: CalendarDate.of(model.clock()),
+      mistakes: _penalised ? _mistakes : null,
+      hints: _penalised ? _hints : null,
     );
-    model.store.recordResult(date, difficulty, solve);
-    model.store.clearGame(date, difficulty);
+    model.store.recordResult(date, difficulty, solve, kind: daily.kind);
+    model.store.clearGame(date, difficulty, kind: daily.kind);
     // An unreadable stored entry is left alone; show the first solve held here.
-    _result = model.result(date, difficulty) ?? _result ?? solve;
+    _result = _storedResult() ?? _result ?? solve;
     model.progressChanged();
   }
 
@@ -129,15 +155,19 @@ class GameSession extends ChangeNotifier {
     // Nothing to keep for a finished or untouched puzzle, or an untouched
     // replay. Time alone counts on a first attempt.
     if (_solved || (_moves == 0 && (_result != null || elapsedMs == 0))) return;
+    final saved = rules.encode();
     model.store.saveGame(
       daily.date,
       daily.difficulty,
       SavedGame(
-        board: _board,
+        board: saved.board,
         moves: _moves,
         elapsedMs: elapsedMs,
-        history: List.of(_history),
+        history: saved.history,
+        mistakes: _penalised ? _mistakes : null,
+        hints: _penalised ? _hints : null,
       ),
+      kind: daily.kind,
     );
   }
 }

@@ -4,11 +4,18 @@ import 'package:flutter/material.dart';
 
 import '../data/app_model.dart';
 import 'home_screen.dart';
+import 'puzzle_view.dart';
+import 'puzzles.dart';
 
 class DailygridApp extends StatefulWidget {
-  const DailygridApp({super.key, required this.model});
+  const DailygridApp({
+    super.key,
+    required this.model,
+    this.puzzles = puzzleViews,
+  });
 
   final AppModel model;
+  final List<PuzzleView<Object?, Object?>> puzzles;
 
   @override
   State<DailygridApp> createState() => _DailygridAppState();
@@ -65,6 +72,6 @@ class _DailygridAppState extends State<DailygridApp>
     title: 'Dailygrid',
     theme: _theme(Brightness.light),
     darkTheme: _theme(Brightness.dark),
-    home: HomeScreen(model: widget.model),
+    home: HomeScreen(model: widget.model, puzzles: widget.puzzles),
   );
 }

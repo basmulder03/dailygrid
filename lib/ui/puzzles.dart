@@ -1,0 +1,5 @@
+import 'lights_out_view.dart';
+import 'puzzle_view.dart';
+
+/// Every puzzle in the app, in the order of the home screen.
+const List<PuzzleView<Object?, Object?>> puzzleViews = [LightsOutView()];

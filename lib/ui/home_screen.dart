@@ -6,11 +6,13 @@ import '../data/app_model.dart';
 import 'calendar.dart';
 import 'format.dart';
 import 'game_screen.dart';
+import 'puzzle_view.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.model});
+  const HomeScreen({super.key, required this.model, required this.puzzles});
 
   final AppModel model;
+  final List<PuzzleView<Object?, Object?>> puzzles;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -40,9 +42,11 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   if (model.launched) ...[
-                    _LightsOutCard(model: model),
-                    const SizedBox(height: 16),
-                    PuzzleCalendar(model: model),
+                    for (final view in puzzles) ...[
+                      _PuzzleCard(model: model, view: view),
+                      const SizedBox(height: 16),
+                    ],
+                    PuzzleCalendar(model: model, puzzles: puzzles),
                   ] else
                     Text(
                       'The first puzzles arrive on ${longDate(launchDate)}.',
@@ -57,10 +61,11 @@ class HomeScreen extends StatelessWidget {
   );
 }
 
-class _LightsOutCard extends StatelessWidget {
-  const _LightsOutCard({required this.model});
+class _PuzzleCard extends StatelessWidget {
+  const _PuzzleCard({required this.model, required this.view});
 
   final AppModel model;
+  final PuzzleView<Object?, Object?> view;
 
   @override
   Widget build(BuildContext context) {
@@ -72,10 +77,10 @@ class _LightsOutCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Lights Out', style: text.titleLarge),
+            Text(view.kind.title, style: text.titleLarge),
             Text(longDate(date), style: text.bodyMedium),
             const SizedBox(height: 4),
-            const Text('Turn every light off.'),
+            Text(view.kind.goal),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -92,17 +97,18 @@ class _LightsOutCard extends StatelessWidget {
   }
 
   Widget _button(BuildContext context, Difficulty difficulty) {
-    final solved = model.result(model.selected, difficulty) != null;
+    final solved =
+        model.result(model.selected, difficulty, kind: view.kind) != null;
     final name = difficultyName(difficulty);
     return FilledButton.tonalIcon(
       key: ValueKey('difficulty-${difficulty.name}'),
       icon: Icon(solved ? Icons.check_circle : Icons.play_arrow),
       label: Text(solved ? '$name, solved' : name),
       onPressed: () {
-        final daily = DailyPuzzle(model.selected, difficulty);
+        final daily = Daily(view.kind, model.selected, difficulty);
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => GameScreen(model: model, daily: daily),
+            builder: (_) => GameScreen(model: model, view: view, daily: daily),
           ),
         );
       },

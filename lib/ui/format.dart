@@ -44,3 +44,24 @@ String duration(int ms) {
   if (hours == 0) return '$minutes:$seconds';
   return '$hours:${minutes.toString().padLeft(2, '0')}:$seconds';
 }
+
+/// The counts shown beside the time while playing.
+List<String> playingStats(
+  Ranking ranking, {
+  required int moves,
+  required int mistakes,
+  required int hints,
+}) => switch (ranking) {
+  Ranking.movesThenTime => ['Moves $moves'],
+  Ranking.timeWithPenalties => ['Mistakes $mistakes', 'Hints $hints'],
+};
+
+String _count(int n, String noun) => '$n $noun${n == 1 ? '' : 's'}';
+
+/// The raw numbers of a finished solve, as [ranking] compares them.
+String resultStats(Ranking ranking, RivalResult r) => switch (ranking) {
+  Ranking.movesThenTime => '${r.moves} moves, ${duration(r.timeMs)}',
+  Ranking.timeWithPenalties =>
+    '${duration(r.timeMs)}\n${_count(r.mistakes, 'mistake')}, '
+        '${_count(r.hints, 'hint')}',
+};

@@ -1,0 +1,102 @@
+import 'package:dailygrid/core/calendar_date.dart';
+import 'package:dailygrid/core/puzzle.dart';
+import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/data/app_model.dart';
+import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/ui/app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_puzzle.dart';
+
+void main() {
+  test('time ranking adds 20 s per mistake and 60 s per hint', () {
+    RivalResult r(String name, int ms, {int mistakes = 0, int hints = 0}) =>
+        RivalResult(
+          name: name,
+          moves: 0,
+          timeMs: ms,
+          mistakes: mistakes,
+          hints: hints,
+        );
+    final rows = [
+      r('hint', 1000, hints: 1),
+      r('slow', 60999),
+      r('mistake', 1000, mistakes: 1),
+      r('quick', 20999),
+    ]..sort(Ranking.timeWithPenalties.compare);
+    expect(
+      [for (final row in rows) row.name],
+      ['quick', 'mistake', 'slow', 'hint'],
+    );
+  });
+
+  testWidgets('another puzzle plays through the same screens', (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final model = AppModel(
+      ProgressStore(prefs),
+      clock: () => DateTime(2026, 12, 8, 12),
+    );
+    await tester.pumpWidget(
+      DailygridApp(model: model, puzzles: const [FakeView()]),
+    );
+
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Fake'), findsOneWidget);
+    expect(find.text('Lights Out'), findsNothing);
+    await tap(find.byKey(const ValueKey('difficulty-easy')));
+    expect(find.text('Fake, Easy'), findsOneWidget);
+    await tap(find.text('wrong'));
+    await tap(find.text('hint'));
+    expect(find.text('Mistakes 1'), findsOneWidget);
+    expect(find.text('Hints 1'), findsOneWidget);
+    expect(
+      prefs.getString('game|fake|2026-12-08|easy'),
+      matches(
+        r'^\{"board":"open","moves":2,"elapsedMs":\d+,"history":\[\],'
+        r'"mistakes":1,"hints":1\}$',
+      ),
+    );
+
+    // Leaving and coming back keeps the counts.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap(find.byKey(const ValueKey('difficulty-easy')));
+    expect(find.text('Mistakes 1'), findsOneWidget);
+    await tap(find.text('finish'));
+
+    expect(
+      prefs.getString('result|fake|2026-12-08|easy'),
+      matches(
+        r'^\{"moves":3,"elapsedMs":\d+,"solvedOn":"2026-12-08",'
+        r'"mistakes":1,"hints":1\}$',
+      ),
+    );
+    expect(find.textContaining('Fewest possible'), findsNothing);
+    expect(find.textContaining('20 s per mistake'), findsOneWidget);
+    expect(find.textContaining('\n1 mistake, 1 hint'), findsOneWidget);
+    expect(find.text('Simulated rival'), findsOneWidget);
+    // 90 s clean beats a quick solve with 80 s of penalties.
+    expect(
+      tester.getTopLeft(find.text('Robot')).dy,
+      lessThan(tester.getTopLeft(find.text('You')).dy),
+    );
+    // A solve of any puzzle counts for the streak.
+    expect(model.store.sameDaySolves(), {const CalendarDate(2026, 12, 8)});
+    expect(
+      Daily(const FakeKind(), launchDate, Difficulty.hard).seed,
+      'dg1|fake|v1|2026-12-01|hard',
+    );
+  });
+}

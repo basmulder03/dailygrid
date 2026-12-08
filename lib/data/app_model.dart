@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/calendar_date.dart';
+import '../core/lights_out_kind.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import 'progress_store.dart';
@@ -27,8 +28,11 @@ class AppModel extends ChangeNotifier {
 
   int get streak => currentStreak(store.sameDaySolves(), _today);
 
-  SolveResult? result(CalendarDate date, Difficulty difficulty) =>
-      store.result(date, difficulty);
+  SolveResult? result(
+    CalendarDate date,
+    Difficulty difficulty, {
+    PuzzleKind<Object?, Object?> kind = lightsOutKind,
+  }) => store.result(date, difficulty, kind: kind);
 
   CalendarDate _clamp(CalendarDate date) {
     if (date.isAfter(_today)) date = _today;

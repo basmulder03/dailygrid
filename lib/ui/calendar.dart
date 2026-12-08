@@ -5,12 +5,14 @@ import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
 import 'format.dart';
+import 'puzzle_view.dart';
 
 /// One month of playable days: nothing before launch or after today.
 class PuzzleCalendar extends StatelessWidget {
-  const PuzzleCalendar({super.key, required this.model});
+  const PuzzleCalendar({super.key, required this.model, required this.puzzles});
 
   final AppModel model;
+  final List<PuzzleView<Object?, Object?>> puzzles;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +74,11 @@ class PuzzleCalendar extends StatelessWidget {
   Widget _day(BuildContext context, CalendarDate day) {
     final colors = Theme.of(context).colorScheme;
     final selected = day == model.selected;
-    final solved = Difficulty.values.any((d) => model.result(day, d) != null);
+    final solved = puzzles.any(
+      (view) => Difficulty.values.any(
+        (d) => model.result(day, d, kind: view.kind) != null,
+      ),
+    );
     final foreground = selected ? colors.onPrimary : colors.onSurface;
     return Semantics(
       button: true,
