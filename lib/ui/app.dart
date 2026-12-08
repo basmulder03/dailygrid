@@ -1,0 +1,70 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../data/app_model.dart';
+import 'home_screen.dart';
+
+class DailygridApp extends StatefulWidget {
+  const DailygridApp({super.key, required this.model});
+
+  final AppModel model;
+
+  @override
+  State<DailygridApp> createState() => _DailygridAppState();
+}
+
+class _DailygridAppState extends State<DailygridApp>
+    with WidgetsBindingObserver {
+  Timer? _midnight;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleRollover();
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    widget.model.refreshDay();
+    _scheduleRollover();
+  }
+
+  /// Fires at the next local midnight.
+  void _scheduleRollover() {
+    _midnight?.cancel();
+    final now = widget.model.clock();
+    final next = DateTime(now.year, now.month, now.day + 1);
+    var wait = next.difference(now);
+    if (wait < const Duration(seconds: 1)) wait = const Duration(seconds: 1);
+    _midnight = Timer(wait, () {
+      widget.model.refreshDay();
+      _scheduleRollover();
+    });
+  }
+
+  ThemeData _theme(Brightness brightness) => ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: Colors.indigo,
+      brightness: brightness,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Dailygrid',
+    theme: _theme(Brightness.light),
+    darkTheme: _theme(Brightness.dark),
+    home: HomeScreen(model: widget.model),
+  );
+}

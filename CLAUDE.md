@@ -1,0 +1,31 @@
+# Dailygrid
+
+Product decisions are in README.md and are binding.
+
+## Commands
+
+Run everything in Docker; there is no local Flutter.
+
+- `tool/dev.sh analyze` (includes the `dart format` check)
+- `tool/dev.sh test`
+- `tool/dev.sh apk`
+- `tool/dev.sh shell` (for example `dart format lib test`)
+
+The Flutter version is pinned in `Dockerfile` and `.github/workflows/ci.yml`; change both together.
+
+## Never change a published generator version
+
+Every day from `launchDate` on is published. Its board and rival scoreboard must stay the same.
+
+- `lib/core/prng.dart`, `LightsOutV1` in `lib/core/lights_out.dart` (difficulty bands, generator,
+  solver tie-breaks, rival names and costs) and the seed format are frozen.
+- To change behaviour, add a new engine (`LightsOutV2`) and append it to `lightsOutRegistry` in
+  `lib/core/registry.dart` with a future `effectiveFrom`. Never edit or remove an entry.
+- `test/pinned_test.dart` guards this. If it fails, fix the code, not the pinned values.
+
+## Layout
+
+- `lib/core`: pure Dart, no Flutter imports.
+- `lib/data`: progress and state (`ChangeNotifier`).
+- `lib/ui`: widgets (`ListenableBuilder`).
+- Only runtime dependency: `shared_preferences`.

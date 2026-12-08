@@ -15,3 +15,34 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 - Score: moves and time where an optimum exists (Lights Out); otherwise time, mistakes and hints.
 - Offline, no server. Clean, modern look.
 - Application ID: `io.github.basmulder03.dailygrid`
+
+## First slice
+
+Lights Out is playable. The other two puzzles are not built yet.
+
+- Optimum per difficulty: easy 4-6, medium 8-10, hard 12-14.
+- Undo counts as a move. Restart resets the board but keeps time and moves.
+- The first solve of a puzzle is its result; replays do not change it.
+- The scoreboard ranks by moves, then time.
+
+## Commands
+
+Only Docker is needed; the toolchain is in the `Dockerfile`. The first run downloads several GB.
+
+    tool/dev.sh analyze   # format check and static analysis
+    tool/dev.sh test      # unit and widget tests
+    tool/dev.sh apk       # debug APK
+    tool/dev.sh shell     # shell with flutter on the PATH
+
+## Install the APK
+
+`tool/dev.sh apk` writes `build/app/outputs/flutter-apk/app-debug.apk`.
+
+- Over USB, with USB debugging on: `adb install -r build/app/outputs/flutter-apk/app-debug.apk`
+- Without adb: copy the file to the phone, open it, and allow installing from that source.
+
+The debug signing key lives in the `dailygrid-android` Docker volume, so later builds on the same
+machine update the installed app. An APK signed with another key needs the old app uninstalled first,
+which deletes its progress. Removing that volume creates a new key.
+
+iOS has a project (`ios/`) with the same bundle id; building it needs macOS and Xcode.
