@@ -120,8 +120,8 @@ class GameSession extends ChangeNotifier {
     );
     model.store.recordResult(date, difficulty, solve);
     model.store.clearGame(date, difficulty);
-    // An unreadable stored entry is left alone; show this solve instead.
-    _result = model.result(date, difficulty) ?? solve;
+    // An unreadable stored entry is left alone; show the first solve held here.
+    _result = model.result(date, difficulty) ?? _result ?? solve;
     model.progressChanged();
   }
 

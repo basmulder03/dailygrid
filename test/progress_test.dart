@@ -216,6 +216,18 @@ void main() {
       expect(session.solved, isTrue);
       expect(session.result!.moves, daily.puzzle.optimum);
       expect(prefs.getString(resultKey), 'not json');
+
+      // A longer replay: the first solve stays on screen.
+      session.replay();
+      session.press(0);
+      session.press(0);
+      for (final cell in cellsOf(minimalPresses(daily.puzzle.board)!)) {
+        session.press(cell);
+      }
+      expect(session.solved, isTrue);
+      expect(session.moves, daily.puzzle.optimum + 2);
+      expect(session.result!.moves, daily.puzzle.optimum);
+      expect(prefs.getString(resultKey), 'not json');
     });
   });
 
