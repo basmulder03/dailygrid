@@ -2,9 +2,11 @@
 library;
 
 import 'calendar_date.dart';
+import 'grid.dart';
 import 'lights_out.dart';
 import 'lights_out_kind.dart';
 import 'puzzle.dart';
+import 'sudoku.dart';
 
 /// The first playable day.
 const CalendarDate launchDate = CalendarDate(2026, 12, 1);
@@ -23,6 +25,11 @@ const List<GeneratorEntry<LightsOutPuzzle, int>> lightsOutRegistry = [
   GeneratorEntry(launchDate, 1, LightsOutV1()),
 ];
 
+/// Append only, as above.
+const List<GeneratorEntry<SudokuPuzzle, GridMove>> sudokuRegistry = [
+  GeneratorEntry(launchDate, 1, SudokuV1()),
+];
+
 /// The entry of [registry] (Lights Out if omitted) in force on [date].
 E entryFor<E extends GeneratorEntry<Object?, Object?>>(
   CalendarDate date, [
@@ -34,12 +41,17 @@ E entryFor<E extends GeneratorEntry<Object?, Object?>>(
 
 /// One day's puzzle of one [kind] and its simulated rivals.
 class Daily<P, M> {
-  Daily(PuzzleKind<P, M> kind, CalendarDate date, Difficulty difficulty)
-    : this._(kind, date, difficulty, entryFor(date, kind.registry));
+  /// Generates the puzzle, unless it was already [generated] elsewhere.
+  Daily(
+    PuzzleKind<P, M> kind,
+    CalendarDate date,
+    Difficulty difficulty, {
+    P? generated,
+  }) : this._(kind, date, difficulty, entryFor(date, kind.registry), generated);
 
-  Daily._(this.kind, this.date, this.difficulty, this._entry)
+  Daily._(this.kind, this.date, this.difficulty, this._entry, P? generated)
     : seed = 'dg1|${kind.id}|v${_entry.version}|$date|${difficulty.name}' {
-    puzzle = _entry.engine.generate(seed, difficulty);
+    puzzle = generated ?? _entry.engine.generate(seed, difficulty);
   }
 
   final PuzzleKind<P, M> kind;

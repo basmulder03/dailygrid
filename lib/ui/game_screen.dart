@@ -145,20 +145,24 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       const SizedBox(height: 12),
       widget.view.board(_session.rules, _session.press),
       const SizedBox(height: 16),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          OutlinedButton.icon(
-            icon: const Icon(Icons.undo),
-            label: const Text('Undo'),
-            onPressed: _session.canUndo ? _session.undo : null,
-          ),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.restart_alt),
-            label: const Text('Restart'),
-            onPressed: _session.restart,
-          ),
-        ],
+      SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceEvenly,
+          spacing: 16,
+          children: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.undo),
+              label: const Text('Undo'),
+              onPressed: _session.canUndo ? _session.undo : null,
+            ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.restart_alt),
+              label: const Text('Restart'),
+              onPressed: _session.restart,
+            ),
+          ],
+        ),
       ),
     ];
   }

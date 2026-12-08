@@ -59,7 +59,12 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    final model = await pumpPhone(tester, width: 320, prefs: solved);
+    final model = await pumpPhone(
+      tester,
+      width: 320,
+      prefs: solved,
+      puzzles: const [LightsOutView()],
+    );
     expect(
       tester.getSemantics(day('2026-12-08')),
       isSemantics(

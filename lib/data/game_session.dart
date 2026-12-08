@@ -26,7 +26,9 @@ class GameSession<P, M> extends ChangeNotifier {
 
   final AppModel model;
   final Daily<P, M> daily;
-  final PuzzleRules<M> rules;
+
+  /// A replay starts on new rules, so nothing of an earlier attempt stays.
+  PuzzleRules<M> rules;
 
   final Stopwatch _watch = Stopwatch();
   int _moves = 0;
@@ -61,7 +63,12 @@ class GameSession<P, M> extends ChangeNotifier {
       kind: daily.kind,
     );
     if (saved == null) return;
-    rules.restore(SavedBoard(saved.board, saved.history));
+    try {
+      rules.restore(SavedBoard(saved.board, saved.history));
+    } on FormatException {
+      // Not a board of this puzzle: start over, counts and all.
+      return;
+    }
     _moves = saved.moves;
     _mistakes = saved.mistakes ?? 0;
     _hints = saved.hints ?? 0;
@@ -122,7 +129,7 @@ class GameSession<P, M> extends ChangeNotifier {
   /// first result stays.
   void replay() {
     _solved = false;
-    rules.restart();
+    rules = daily.kind.rules(daily.puzzle);
     _moves = 0;
     _mistakes = 0;
     _hints = 0;

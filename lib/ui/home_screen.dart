@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
+import 'daily_screen.dart';
 import 'date_strip.dart';
 import 'format.dart';
-import 'game_screen.dart';
 import 'puzzle_view.dart';
 import 'settings_screen.dart';
 
@@ -132,10 +132,15 @@ class _PuzzleCard extends StatelessWidget {
       icon: Icon(solved ? Icons.check_circle : Icons.play_arrow),
       label: Text(solved ? '$name, solved' : name),
       onPressed: () {
-        final daily = Daily(view.kind, model.selected, difficulty);
+        final date = model.selected;
         Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => GameScreen(model: model, view: view, daily: daily),
+            builder: (_) => DailyScreen(
+              model: model,
+              view: view,
+              date: date,
+              difficulty: difficulty,
+            ),
           ),
         );
       },

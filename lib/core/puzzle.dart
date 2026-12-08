@@ -115,6 +115,10 @@ abstract class PuzzleKind<P, M> {
   List<GeneratorEntry<P, M>> get registry;
 
   int get rivalCount;
+
+  /// Whether generating takes too long for the UI thread.
+  bool get generatesInBackground => false;
+
   Ranking get ranking;
 
   PuzzleRules<M> rules(P puzzle);

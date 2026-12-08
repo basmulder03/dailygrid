@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
+import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,7 +15,11 @@ void main() {
   testWidgets('rules open the first time only, and from the help button', (
     tester,
   ) async {
-    final model = await pumpPhone(tester, width: 320);
+    final model = await pumpPhone(
+      tester,
+      width: 320,
+      puzzles: const [LightsOutView()],
+    );
     await tapAndSettle(tester, easy);
     expect(title, findsOneWidget);
     expect(find.text('Goal: turn every light off.'), findsOneWidget);
@@ -36,7 +41,7 @@ void main() {
   testWidgets('the clock stands still while the rules are open', (
     tester,
   ) async {
-    final model = await pumpPhone(tester);
+    final model = await pumpPhone(tester, puzzles: const [LightsOutView()]);
     int? saved() =>
         model.store.savedGame(model.today, Difficulty.easy)?.elapsedMs;
     void change(AppLifecycleState state) =>

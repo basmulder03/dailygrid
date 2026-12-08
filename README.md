@@ -16,14 +16,29 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 - Offline, no server. Clean, modern look.
 - Application ID: `io.github.basmulder03.dailygrid`
 
-## First slice
+## Status
 
-Lights Out is playable. The other two puzzles are not built yet.
+Lights Out and Sudoku are playable. Takuzu is not built yet.
+
+### Lights Out
 
 - Optimum per difficulty: easy 4-6, medium 8-10, hard 12-14.
 - Undo counts as a move. Restart resets the board but keeps time and moves.
 - The first solve of a puzzle is its result; replays do not change it.
 - The scoreboard ranks by moves, then time.
+
+### Sudoku
+
+- Easy needs only singles; medium also needs pointing, claiming or pairs; hard also needs triples, X-Wing or
+  XY-Wing. A puzzle is rated by the hardest technique a solver that never guesses needs.
+- A mistake is an entry that differs from the solution. The same digit in the same cell counts once. It stays
+  marked while it is there. Pencil notes never count.
+- A hint fills the next cell the logic solver would fill (ignoring wrong entries), names the technique, counts
+  one and locks the cell.
+- Undo and restart never lower time, mistakes or hints. Restart clears entries and notes and keeps hinted cells.
+  A replay starts fresh; the first result stays.
+- The scoreboard ranks by time plus 20 s per mistake and 60 s per hint.
+- If generating runs out of attempts, a checked puzzle from a small bank is used, transformed by the seed.
 
 ## Commands
 

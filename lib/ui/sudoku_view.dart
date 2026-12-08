@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+
+import '../core/grid.dart';
+import '../core/grid_rules.dart';
+import '../core/puzzle.dart';
+import '../core/sudoku.dart';
+import '../core/sudoku_kind.dart';
+import 'grid_board.dart';
+import 'puzzle_view.dart';
+
+class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
+  const SudokuView();
+
+  static const _style = GridStyle(
+    size: 9,
+    symbols: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+    boxRows: 3,
+    boxColumns: 3,
+  );
+
+  @override
+  PuzzleKind<SudokuPuzzle, GridMove> get kind => sudokuKind;
+
+  @override
+  List<String> get howTo => const [
+    'Sudoku is a grid of 9 by 9 cells, split into nine boxes of 3 by 3. Some '
+        'cells are already filled.',
+    'Goal: fill every cell so each row, column and box has the digits 1 to 9 '
+        'exactly once. There is one solution, and you never need to guess.',
+    'Tap a cell, then a digit. Turn on Notes to pencil in possibilities; '
+        'notes are never mistakes.',
+    'A wrong digit is marked and counts as a mistake once. Hint fills the '
+        'next cell logic can find, names the technique and locks the cell.',
+    'Undo takes back your last change. Restart clears your entries and keeps '
+        'hinted cells. Neither lowers your time, mistakes or hints.',
+  ];
+
+  @override
+  Widget example(BuildContext context) => Semantics(
+    label:
+        'Example: a row holding 1 to 8 and one empty cell. The empty cell '
+        'must be 9.',
+    excludeSemantics: true,
+    child: const Column(
+      children: [
+        Text('Which digit is missing?', textAlign: TextAlign.center),
+        SizedBox(height: 8),
+        ExampleCells(['5', '3', '8', '1', '', '2', '7', '4', '6'], marked: 4),
+        Icon(Icons.arrow_downward),
+        ExampleCells(['5', '3', '8', '1', '9', '2', '7', '4', '6'], marked: 4),
+        SizedBox(height: 8),
+        Text('The row has no 9 yet.', textAlign: TextAlign.center),
+      ],
+    ),
+  );
+
+  @override
+  Widget board(PuzzleRules<GridMove> rules, ValueChanged<GridMove> onMove) =>
+      GridBoard(rules: rules as GridRules, style: _style, onMove: onMove);
+}

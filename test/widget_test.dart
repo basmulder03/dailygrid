@@ -7,6 +7,7 @@ import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/ui/app.dart';
+import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,7 +21,9 @@ Future<AppModel> pumpApp(WidgetTester tester, Clock clock) async {
   SharedPreferences.setMockInitialValues({'seen|howto|lightsout': true});
   final store = ProgressStore(await SharedPreferences.getInstance());
   final model = AppModel(store, clock: clock);
-  await tester.pumpWidget(DailygridApp(model: model));
+  await tester.pumpWidget(
+    DailygridApp(model: model, puzzles: const [LightsOutView()]),
+  );
   return model;
 }
 

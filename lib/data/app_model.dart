@@ -4,6 +4,7 @@ import '../core/calendar_date.dart';
 import '../core/lights_out_kind.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
+import 'daily_loader.dart';
 import 'progress_store.dart';
 
 typedef Clock = DateTime Function();
@@ -20,6 +21,7 @@ class AppModel extends ChangeNotifier {
 
   final ProgressStore store;
   final Clock clock;
+  final DailyLoader dailies = DailyLoader();
   CalendarDate _today;
   late CalendarDate _selected;
 
