@@ -29,6 +29,7 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final GameSession _session = GameSession(widget.model, widget.daily);
   late final Timer _tick;
+  bool _howToOpen = false;
 
   @override
   void initState() {
@@ -47,10 +48,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _showHowTo() async {
-    if (!mounted) return;
+    if (!mounted || _howToOpen) return;
+    _howToOpen = true;
     _session.hold();
     widget.model.store.markHowToSeen(widget.view.kind);
     await showHowTo(context, widget.view);
+    _howToOpen = false;
     if (mounted) _session.release();
   }
 

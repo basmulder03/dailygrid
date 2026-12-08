@@ -90,4 +90,25 @@ void main() {
     expect(saved(), opened + 1300);
     change(AppLifecycleState.resumed);
   });
+
+  testWidgets('help activated twice opens one dialog', (tester) async {
+    await pumpPhone(tester, puzzles: const [LightsOutView()]);
+    await tapAndSettle(tester, easy);
+    await tapAndSettle(tester, find.text('Got it'));
+    // Called directly: the navigator swallows a second pointer tap, but not a
+    // second activation that does not come from a pointer.
+    final help = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.help_outline),
+    );
+    help.onPressed!();
+    help.onPressed!();
+    await tester.pumpAndSettle();
+    expect(title, findsOneWidget);
+    await tapAndSettle(tester, find.text('Got it'));
+    expect(title, findsNothing);
+
+    // The guard is lifted again.
+    await tapAndSettle(tester, find.byTooltip('How to play'));
+    expect(title, findsOneWidget);
+  });
 }
