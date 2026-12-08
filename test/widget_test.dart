@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/lights_out.dart';
 import 'package:dailygrid/core/puzzle.dart';
@@ -73,6 +75,41 @@ void main() {
     expect(model.store.savedGame(model.today, Difficulty.hard)!.moves, 1);
     await tapVisible(tester, find.byKey(const ValueKey('difficulty-hard')));
     expect(find.text('Moves 1'), findsOneWidget);
+  });
+
+  testWidgets('the clock runs while inactive and stops when hidden', (
+    tester,
+  ) async {
+    final model = await pumpApp(tester, () => DateTime(2026, 12, 8, 12));
+    await tapVisible(tester, find.byKey(const ValueKey('difficulty-hard')));
+    int saved() =>
+        model.store.savedGame(model.today, Difficulty.hard)!.elapsedMs;
+    void change(AppLifecycleState state) =>
+        tester.binding.handleAppLifecycleStateChanged(state);
+    // The game's stopwatch runs on real time, so really wait.
+    void wait() => sleep(const Duration(milliseconds: 300));
+
+    change(AppLifecycleState.inactive);
+    final atInactive = saved();
+    wait();
+    change(AppLifecycleState.hidden);
+    final atHidden = saved();
+    expect(atHidden - atInactive, greaterThanOrEqualTo(300));
+
+    change(AppLifecycleState.paused);
+    wait();
+    change(AppLifecycleState.hidden);
+    expect(saved() - atHidden, lessThan(300));
+
+    // Visible again without focus: running again.
+    change(AppLifecycleState.inactive);
+    final visible = saved();
+    wait();
+    change(AppLifecycleState.hidden);
+    expect(saved() - visible, greaterThanOrEqualTo(300));
+
+    change(AppLifecycleState.inactive);
+    change(AppLifecycleState.resumed);
   });
 
   testWidgets('rolls over at midnight and on resume', (tester) async {

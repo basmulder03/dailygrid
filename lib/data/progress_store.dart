@@ -47,16 +47,26 @@ class ProgressStore {
   static String _id(CalendarDate date, Difficulty difficulty) =>
       '$date|${difficulty.name}';
 
-  SolveResult? result(CalendarDate date, Difficulty difficulty) {
-    final text = _prefs.getString('$_resultPrefix${_id(date, difficulty)}');
-    if (text == null) return null;
-    final json = jsonDecode(text) as Map<String, dynamic>;
-    return SolveResult(
+  /// The entry at [key] decoded by [decode], or null if missing or unreadable.
+  T? _read<T>(String key, T Function(Map<String, dynamic> json) decode) {
+    try {
+      final text = _prefs.getString(key);
+      if (text == null) return null;
+      return decode(jsonDecode(text) as Map<String, dynamic>);
+    } catch (_) {
+      // Bad data throws errors as well as exceptions.
+      return null;
+    }
+  }
+
+  SolveResult? result(CalendarDate date, Difficulty difficulty) => _read(
+    '$_resultPrefix${_id(date, difficulty)}',
+    (json) => SolveResult(
       moves: json['moves'] as int,
       elapsedMs: json['elapsedMs'] as int,
       solvedOn: CalendarDate.parse(json['solvedOn'] as String),
-    );
-  }
+    ),
+  );
 
   /// Stores [result] unless this puzzle already has one.
   Future<void> recordResult(
@@ -76,17 +86,16 @@ class ProgressStore {
     );
   }
 
-  SavedGame? savedGame(CalendarDate date, Difficulty difficulty) {
-    final text = _prefs.getString('game|lightsout|${_id(date, difficulty)}');
-    if (text == null) return null;
-    final json = jsonDecode(text) as Map<String, dynamic>;
-    return SavedGame(
+  SavedGame? savedGame(CalendarDate date, Difficulty difficulty) => _read(
+    'game|lightsout|${_id(date, difficulty)}',
+    (json) => SavedGame(
       board: json['board'] as int,
       moves: json['moves'] as int,
       elapsedMs: json['elapsedMs'] as int,
-      history: (json['history'] as List<dynamic>).cast<int>(),
-    );
-  }
+      // Copied, so a wrong element fails here and not at the first undo.
+      history: List<int>.from(json['history'] as List<dynamic>),
+    ),
+  );
 
   Future<void> saveGame(
     CalendarDate date,
@@ -110,10 +119,14 @@ class ProgressStore {
     final days = <CalendarDate>{};
     for (final key in _prefs.getKeys()) {
       if (!key.startsWith(_resultPrefix)) continue;
-      final parts = key.substring(_resultPrefix.length).split('|');
-      final date = CalendarDate.parse(parts[0]);
-      final solved = result(date, Difficulty.values.byName(parts[1]));
-      if (solved?.solvedOn == date) days.add(date);
+      try {
+        final parts = key.substring(_resultPrefix.length).split('|');
+        final date = CalendarDate.parse(parts[0]);
+        final solved = result(date, Difficulty.values.byName(parts[1]));
+        if (solved?.solvedOn == date) days.add(date);
+      } catch (_) {
+        // An unreadable key; skip it.
+      }
     }
     return days;
   }

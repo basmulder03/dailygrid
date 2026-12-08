@@ -36,4 +36,30 @@ void main() {
       ],
     );
   });
+
+  test('rival scoreboards with slips, easy and hard', () {
+    List<(String, int, int)> scores(String date, Difficulty difficulty) => [
+      for (final r in DailyPuzzle(
+        CalendarDate.parse(date),
+        difficulty,
+      ).rivals())
+        (r.name, r.moves, r.timeMs),
+    ];
+    // Optimum 6, so 8 moves is one slip.
+    expect(scores('2026-12-02', Difficulty.easy), [
+      ('Ada', 8, 9783),
+      ('Bo', 6, 12974),
+      ('Cleo', 6, 16783),
+      ('Dex', 8, 22525),
+      ('Echo', 6, 28152),
+    ]);
+    // Optimum 13.
+    expect(scores('2026-12-01', Difficulty.hard), [
+      ('Ada', 15, 37676),
+      ('Bo', 13, 38754),
+      ('Cleo', 15, 54397),
+      ('Dex', 15, 65144),
+      ('Echo', 15, 86123),
+    ]);
+  });
 }

@@ -11,15 +11,15 @@ class GameSession extends ChangeNotifier {
   GameSession(this.model, this.daily)
     : _board = daily.puzzle.board,
       _result = model.result(daily.date, daily.difficulty) {
-    final saved = model.store.savedGame(daily.date, daily.difficulty);
-    if (saved != null) {
-      _restore(saved);
-    } else if (_result != null) {
-      // Already solved: show the scoreboard.
+    if (_result != null) {
+      // Already solved: show the scoreboard, even if a replay is unfinished.
       _solved = true;
       _board = 0;
       _moves = _result!.moves;
       _baseMs = _result!.elapsedMs;
+    } else {
+      final saved = model.store.savedGame(daily.date, daily.difficulty);
+      if (saved != null) _restore(saved);
     }
   }
 
@@ -81,16 +81,18 @@ class GameSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// A fresh attempt at a solved puzzle. The first result stays.
+  /// Another attempt at a solved puzzle, carrying on an unfinished one. The
+  /// first result stays.
   void replay() {
     _solved = false;
     _board = daily.puzzle.board;
     _history.clear();
     _moves = 0;
     _baseMs = 0;
+    final saved = model.store.savedGame(daily.date, daily.difficulty);
+    if (saved != null) _restore(saved);
     _watch.reset();
     _watch.start();
-    _save();
     notifyListeners();
   }
 
@@ -111,23 +113,22 @@ class GameSession extends ChangeNotifier {
     final date = daily.date;
     final difficulty = daily.difficulty;
     // SharedPreferences updates its cache at once, so reads below are current.
-    model.store.recordResult(
-      date,
-      difficulty,
-      SolveResult(
-        moves: _moves,
-        elapsedMs: elapsedMs,
-        solvedOn: CalendarDate.of(model.clock()),
-      ),
+    final solve = SolveResult(
+      moves: _moves,
+      elapsedMs: elapsedMs,
+      solvedOn: CalendarDate.of(model.clock()),
     );
+    model.store.recordResult(date, difficulty, solve);
     model.store.clearGame(date, difficulty);
-    _result = model.result(date, difficulty);
+    // An unreadable stored entry is left alone; show this solve instead.
+    _result = model.result(date, difficulty) ?? solve;
     model.progressChanged();
   }
 
   void _save() {
-    // Nothing to keep for a finished or untouched puzzle.
-    if (_solved || (_moves == 0 && elapsedMs == 0)) return;
+    // Nothing to keep for a finished or untouched puzzle, or an untouched
+    // replay. Time alone counts on a first attempt.
+    if (_solved || (_moves == 0 && (_result != null || elapsedMs == 0))) return;
     model.store.saveGame(
       daily.date,
       daily.difficulty,

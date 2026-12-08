@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/lights_out.dart';
 import 'package:dailygrid/core/puzzle.dart';
@@ -122,6 +124,99 @@ void main() {
     }
     expect(session.moves, daily.puzzle.optimum);
     expect(session.result!.moves, 2 + daily.puzzle.optimum);
+  });
+
+  test('a replay never hides the first result', () async {
+    final store = await emptyStore();
+    final model = AppModel(store, clock: () => DateTime(2026, 12, 8, 12));
+    final daily = DailyPuzzle(today, Difficulty.easy);
+    await store.recordResult(today, Difficulty.easy, solvedOn(today));
+
+    // Left untouched, after some time on the clock: nothing is saved.
+    final untouched = GameSession(model, daily)..replay();
+    sleep(const Duration(milliseconds: 5));
+    untouched.pause();
+    expect(store.savedGame(today, Difficulty.easy), isNull);
+
+    final unfinished = GameSession(model, daily)..replay();
+    unfinished.press(0);
+    unfinished.pause();
+
+    final reopened = GameSession(model, daily);
+    expect(reopened.solved, isTrue);
+    expect(reopened.moves, 5);
+    expect(reopened.result!.moves, 5);
+
+    // The unfinished replay carries on from where it was left.
+    reopened.replay();
+    reopened.pause();
+    expect(reopened.solved, isFalse);
+    expect(reopened.moves, 1);
+    expect(reopened.board, daily.puzzle.board ^ toggleMask(0));
+    expect(reopened.canUndo, isTrue);
+  });
+
+  group('unreadable entries', () {
+    final daily = DailyPuzzle(today, Difficulty.easy);
+    const resultKey = 'result|lightsout|2026-12-08|easy';
+    const gameKey = 'game|lightsout|2026-12-08|easy';
+
+    Future<SharedPreferences> prefsWith(Map<String, Object> values) async {
+      SharedPreferences.setMockInitialValues(values);
+      return SharedPreferences.getInstance();
+    }
+
+    test('are skipped when reading results', () async {
+      for (final bad in <Object>[
+        'not json',
+        '[]',
+        '{"moves":"5"}',
+        '{"moves":5,"elapsedMs":1,"solvedOn":"soon"}',
+        7,
+      ]) {
+        final store = ProgressStore(await prefsWith({resultKey: bad}));
+        expect(store.result(today, Difficulty.easy), isNull, reason: '$bad');
+        expect(store.sameDaySolves(), isEmpty, reason: '$bad');
+      }
+    });
+
+    test('with a bad key do not hide the other days', () async {
+      final prefs = await prefsWith({
+        'result|lightsout|someday|easy': '{}',
+        'result|lightsout|2026-12-08': '{}',
+        'result|lightsout|2026-12-08|extreme': '{}',
+      });
+      final store = ProgressStore(prefs);
+      await store.recordResult(today, Difficulty.hard, solvedOn(today));
+      expect(store.sameDaySolves(), {today});
+    });
+
+    test('are skipped when reading an unfinished game', () async {
+      for (final bad in <Object>[
+        'not json',
+        '{"board":1}',
+        '{"board":1,"moves":1,"elapsedMs":1,"history":["0"]}',
+        7,
+      ]) {
+        final store = ProgressStore(await prefsWith({gameKey: bad}));
+        expect(store.savedGame(today, Difficulty.easy), isNull, reason: '$bad');
+      }
+    });
+
+    test('a bad result is kept and the puzzle stays playable', () async {
+      final prefs = await prefsWith({resultKey: 'not json'});
+      final model = AppModel(
+        ProgressStore(prefs),
+        clock: () => DateTime(2026, 12, 8, 12),
+      );
+      final session = GameSession(model, daily);
+      for (final cell in cellsOf(minimalPresses(daily.puzzle.board)!)) {
+        session.press(cell);
+      }
+      expect(session.solved, isTrue);
+      expect(session.result!.moves, daily.puzzle.optimum);
+      expect(prefs.getString(resultKey), 'not json');
+    });
   });
 
   test('the day rolls over and the selection follows today', () async {

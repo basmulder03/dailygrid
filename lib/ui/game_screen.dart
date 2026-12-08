@@ -35,10 +35,17 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _session.resume();
-    } else {
-      _session.pause();
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _session.resume();
+      case AppLifecycleState.inactive:
+        // The board can still be visible (split screen): save, keep timing.
+        _session.pause();
+        _session.resume();
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+        _session.pause();
     }
   }
 
