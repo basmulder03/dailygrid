@@ -389,19 +389,27 @@ class SudokuV1 implements PuzzleEngine<SudokuPuzzle, GridMove> {
   /// Search steps allowed while filling one grid.
   static const int _maxNodes = 20000;
 
+  /// Easy keeps at least this many givens.
+  static const int _easyGivens = 36;
+
   @override
   SudokuPuzzle generate(String seed, Difficulty difficulty) {
     final random = Xoshiro128.fromSeed(seed);
     final target = difficulty.index + 1;
+    final minGivens = difficulty == Difficulty.easy ? _easyGivens : 0;
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       final solution = _fullGrid(random);
       if (solution == null) continue;
       final givens = List<int>.of(solution);
+      var count = 81;
       for (final cell in _shuffled(random, 81)) {
+        if (count == minGivens) break;
         givens[cell] = 0;
         // Logic alone solving it also proves there is only one solution.
         if (!analyseSudoku(givens, maxLevel: target).solved) {
           givens[cell] = solution[cell];
+        } else {
+          count--;
         }
       }
       final analysis = analyseSudoku(givens);
@@ -454,10 +462,10 @@ class SudokuV1 implements PuzzleEngine<SudokuPuzzle, GridMove> {
   static const List<List<String>> bank = [
     // Easy.
     [
-      '079006010400000026003002009000340000040000000000080601020003005631050000008090000',
-      '030000080209006000786300020004063100090040000000000430000004006800009000060278010',
-      '000073000008900000036800000000000970007504030600009020000000004290030100000040307',
-      '590200008800005020040000010403008060006000800000400097108006009630092000000300000',
+      '200401508070830912080900000020697854000000200560004001600008103000050000008149025',
+      '006210000005000070000803602408760003900040020572900046250006031007001509081079000',
+      '027000408090730200060025000086500003150000602002970005005600701070380029910200300',
+      '403010600108000043006934000000001298000600701300009006200000364905460800041000579',
     ],
     // Medium.
     [

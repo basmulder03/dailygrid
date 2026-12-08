@@ -29,7 +29,7 @@ Lights Out, Sudoku and Takuzu are playable.
 
 ### Sudoku
 
-- Easy needs only singles; medium also needs pointing, claiming or pairs; hard also needs triples, X-Wing or
+- Easy needs only singles and has at least 36 givens; medium also needs pointing, claiming or pairs; hard also needs triples, X-Wing or
   XY-Wing. A puzzle is rated by the hardest technique a solver that never guesses needs.
 - A mistake is an entry that differs from the solution. The same digit in the same cell counts once. It stays
   marked while it is there. Pencil notes never count.

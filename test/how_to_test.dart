@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
@@ -41,19 +39,23 @@ void main() {
   testWidgets('the clock stands still while the rules are open', (
     tester,
   ) async {
-    final model = await pumpPhone(tester, puzzles: const [LightsOutView()]);
+    final model = await pumpPhone(
+      tester,
+      puzzles: const [LightsOutView()],
+      // Runs on the test's fake time, which only pumping moves.
+      stopwatch: tester.binding.clock.stopwatch,
+    );
     int? saved() =>
         model.store.savedGame(model.today, Difficulty.easy)?.elapsedMs;
     void change(AppLifecycleState state) =>
         tester.binding.handleAppLifecycleStateChanged(state);
-    // The game's stopwatch runs on real time, so really wait.
-    void wait() => sleep(const Duration(milliseconds: 300));
+    Future<void> wait() => tester.pump(const Duration(milliseconds: 300));
     // Waits, loses and regains focus, waits again, then saves by hiding.
-    void awayAndBack() {
-      wait();
+    Future<void> awayAndBack() async {
+      await wait();
       change(AppLifecycleState.inactive);
       change(AppLifecycleState.resumed);
-      wait();
+      await wait();
       change(AppLifecycleState.inactive);
       change(AppLifecycleState.hidden);
       change(AppLifecycleState.inactive);
@@ -61,11 +63,10 @@ void main() {
     }
 
     await tapAndSettle(tester, easy);
-    awayAndBack();
+    await awayAndBack();
     // No time at all, so there is nothing to save.
     expect(saved(), isNull);
-    // The clock runs from here to the help button, so draw as few frames as
-    // possible: each one takes real time.
+    // Moves the clock by exactly one second, if it is running.
     Future<void> quickTap(Finder finder) async {
       await tester.tap(finder);
       await tester.pump();
@@ -77,15 +78,16 @@ void main() {
     await quickTap(find.byTooltip('How to play'));
     expect(title, findsOneWidget);
     final opened = saved()!;
-    expect(opened, lessThan(300));
-    awayAndBack();
+    // One second after closing the rules, one after the press.
+    expect(opened, 2000);
+    await awayAndBack();
     expect(saved(), opened);
 
     // Closed: running again.
-    await tapAndSettle(tester, find.text('Got it'));
-    wait();
+    await quickTap(find.text('Got it'));
+    await wait();
     change(AppLifecycleState.inactive);
-    expect(saved()! - opened, greaterThanOrEqualTo(300));
+    expect(saved(), opened + 1300);
     change(AppLifecycleState.resumed);
   });
 }

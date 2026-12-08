@@ -30,7 +30,7 @@ class GameSession<P, M> extends ChangeNotifier {
   /// A replay starts on new rules, so nothing of an earlier attempt stays.
   PuzzleRules<M> rules;
 
-  final Stopwatch _watch = Stopwatch();
+  late final Stopwatch _watch = model.stopwatch();
   int _moves = 0;
   int _mistakes = 0;
   int _hints = 0;

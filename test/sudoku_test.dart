@@ -16,6 +16,10 @@ void check(SudokuPuzzle puzzle, Difficulty difficulty, String reason) {
   expect(count, 1, reason: reason);
   expect(puzzle.solution, solution, reason: reason);
   expect(puzzle.rating, level, reason: reason);
+  if (difficulty == Difficulty.easy) {
+    final givens = puzzle.givens.where((v) => v != 0).length;
+    expect(givens, greaterThanOrEqualTo(36), reason: reason);
+  }
   expect(analyseSudoku(puzzle.givens).solved, isTrue, reason: reason);
   expect(
     analyseSudoku(puzzle.givens, maxLevel: level).solved,

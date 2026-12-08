@@ -12,6 +12,7 @@ Future<AppModel> pumpPhone(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
   Clock? clock,
+  Stopwatch Function() stopwatch = Stopwatch.new,
   double width = 360,
   List<PuzzleView<Object?, Object?>> puzzles = puzzleViews,
 }) async {
@@ -23,6 +24,7 @@ Future<AppModel> pumpPhone(
   final model = AppModel(
     store,
     clock: clock ?? () => DateTime(2026, 12, 8, 12),
+    stopwatch: stopwatch,
   );
   await tester.pumpWidget(DailygridApp(model: model, puzzles: puzzles));
   return model;

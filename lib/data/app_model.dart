@@ -14,13 +14,19 @@ enum ThemeSetting { system, light, dark }
 
 /// Today's date, the day being looked at, and the progress on disk.
 class AppModel extends ChangeNotifier {
-  AppModel(this.store, {this.clock = DateTime.now})
-    : _today = CalendarDate.of(clock()) {
+  AppModel(
+    this.store, {
+    this.clock = DateTime.now,
+    this.stopwatch = Stopwatch.new,
+  }) : _today = CalendarDate.of(clock()) {
     _selected = _clamp(_today);
   }
 
   final ProgressStore store;
   final Clock clock;
+
+  /// Makes the timer of a game.
+  final Stopwatch Function() stopwatch;
   final DailyLoader dailies = DailyLoader();
   CalendarDate _today;
   late CalendarDate _selected;
