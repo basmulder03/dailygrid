@@ -7,6 +7,7 @@ import 'lights_out.dart';
 import 'lights_out_kind.dart';
 import 'puzzle.dart';
 import 'sudoku.dart';
+import 'takuzu.dart';
 
 /// The first playable day.
 const CalendarDate launchDate = CalendarDate(2026, 12, 1);
@@ -28,6 +29,11 @@ const List<GeneratorEntry<LightsOutPuzzle, int>> lightsOutRegistry = [
 /// Append only, as above.
 const List<GeneratorEntry<SudokuPuzzle, GridMove>> sudokuRegistry = [
   GeneratorEntry(launchDate, 1, SudokuV1()),
+];
+
+/// Append only, as above.
+const List<GeneratorEntry<TakuzuPuzzle, GridMove>> takuzuRegistry = [
+  GeneratorEntry(launchDate, 1, TakuzuV1()),
 ];
 
 /// The entry of [registry] (Lights Out if omitted) in force on [date].

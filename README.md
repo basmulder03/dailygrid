@@ -18,7 +18,7 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 
 ## Status
 
-Lights Out and Sudoku are playable. Takuzu is not built yet.
+Lights Out, Sudoku and Takuzu are playable.
 
 ### Lights Out
 
@@ -39,6 +39,14 @@ Lights Out and Sudoku are playable. Takuzu is not built yet.
   A replay starts fresh; the first result stays.
 - The scoreboard ranks by time plus 20 s per mistake and 60 s per hint.
 - If generating runs out of attempts, a checked puzzle from a small bank is used, transformed by the seed.
+
+### Takuzu
+
+- Easy is 6x6 and needs only pairs and sandwiches; medium is 8x8 and also needs count balance; hard is 10x10
+  and also needs unique rows or columns, or one-step balance elimination.
+- Tapping a cell only selects it; a symbol is entered with the 0 or 1 key. There is no cycling, so no symbol
+  is entered, or counted, by passing through it.
+- Mistakes, hints, undo, restart, replay, ranking and the fallback bank work as in Sudoku. No pencil notes.
 
 ## Commands
 

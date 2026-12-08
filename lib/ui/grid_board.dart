@@ -149,7 +149,8 @@ class _GridBoardState extends State<GridBoard> {
         ? colors.surfaceContainerHighest
         : colors.surface;
     final foreground = selected
-        ? colors.onPrimaryContainer
+        // A mistake stays red under the selection.
+        ? (wrong ? colors.error : colors.onPrimaryContainer)
         : wrong
         ? colors.onErrorContainer
         : hinted
