@@ -12,6 +12,44 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
   PuzzleKind<LightsOutPuzzle, int> get kind => lightsOutKind;
 
   @override
+  List<String> get howTo => const [
+    'Lights Out is a square of 25 lights. Some are on, some are off.',
+    'Tap a light to flip it together with the lights directly above, below, '
+        'left and right of it: on turns off, and off turns on. Diagonal '
+        'lights do not change. At an edge there are fewer neighbours.',
+    'Goal: turn every light off.',
+    'Undo takes back your last tap and counts as a move. Restart brings back '
+        'the starting board; time and moves carry on.',
+  ];
+
+  @override
+  Widget example(BuildContext context) {
+    // A 3 by 3 piece of a board, before and after tapping the middle.
+    const before = {0, 1, 3, 4};
+    const after = {0, 5, 7};
+    return Semantics(
+      label:
+          'Example: tapping the middle light flips it and its four '
+          'neighbours. The lit corner is diagonal, so it stays on.',
+      excludeSemantics: true,
+      child: const Column(
+        children: [
+          Text('Tap the middle light', textAlign: TextAlign.center),
+          SizedBox(height: 8),
+          _Example(lit: before, tapped: 4),
+          Icon(Icons.arrow_downward),
+          _Example(lit: after),
+          SizedBox(height: 8),
+          Text(
+            'Five lights flipped. The corner stayed on.',
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
   Widget board(PuzzleRules<int> rules, ValueChanged<int> onMove) {
     final lit = (rules as LightsOutRules).board;
     return GridView.count(
@@ -41,7 +79,6 @@ class _Light extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Semantics(
       container: true,
       button: true,
@@ -50,20 +87,71 @@ class _Light extends StatelessWidget {
           'column ${cell % lightsOutSize + 1}, light ${on ? 'on' : 'off'}',
       onTap: onTap,
       excludeSemantics: true,
-      child: Material(
-        color: on ? colors.primary : colors.surfaceContainerHighest,
+      child: _Face(on: on, inkKey: ValueKey('cell-$cell'), onTap: onTap),
+    );
+  }
+}
+
+/// How one light looks.
+class _Face extends StatelessWidget {
+  const _Face({required this.on, this.inkKey, this.onTap});
+
+  final bool on;
+  final Key? inkKey;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: on ? colors.primary : colors.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        key: inkKey,
         borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          key: ValueKey('cell-$cell'),
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          // The icon tells on from off without relying on colour.
-          child: Icon(
-            on ? Icons.lightbulb : Icons.circle_outlined,
-            color: on ? colors.onPrimary : colors.outline,
-          ),
+        onTap: onTap,
+        // The icon tells on from off without relying on colour.
+        child: Icon(
+          on ? Icons.lightbulb : Icons.circle_outlined,
+          color: on ? colors.onPrimary : colors.outline,
         ),
       ),
     );
   }
+}
+
+class _Example extends StatelessWidget {
+  const _Example({required this.lit, this.tapped});
+
+  final Set<int> lit;
+  final int? tapped;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var row = 0; row < 3; row++)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var cell = row * 3; cell < row * 3 + 3; cell++)
+              Container(
+                width: 44,
+                height: 44,
+                padding: const EdgeInsets.all(2),
+                // A ring marks the light to tap.
+                foregroundDecoration: cell == tapped
+                    ? BoxDecoration(
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.tertiary,
+                          width: 3,
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                      )
+                    : null,
+                child: _Face(on: lit.contains(cell)),
+              ),
+          ],
+        ),
+    ],
+  );
 }

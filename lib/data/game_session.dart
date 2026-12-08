@@ -34,6 +34,7 @@ class GameSession<P, M> extends ChangeNotifier {
   int _hints = 0;
   int _baseMs = 0;
   bool _solved = false;
+  bool _held = false;
   SolveResult? _result;
 
   /// The board in its saved form.
@@ -68,7 +69,18 @@ class GameSession<P, M> extends ChangeNotifier {
   }
 
   void resume() {
-    if (!_solved) _watch.start();
+    if (!_solved && !_held) _watch.start();
+  }
+
+  /// Stops the timer until [release], even if [resume] is called meanwhile.
+  void hold() {
+    _held = true;
+    pause();
+  }
+
+  void release() {
+    _held = false;
+    resume();
   }
 
   /// Stops the timer and saves.
@@ -117,7 +129,7 @@ class GameSession<P, M> extends ChangeNotifier {
     _baseMs = 0;
     _restoreSaved();
     _watch.reset();
-    _watch.start();
+    resume();
     notifyListeners();
   }
 

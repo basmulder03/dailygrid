@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
-import 'calendar.dart';
+import 'date_strip.dart';
 import 'format.dart';
 import 'game_screen.dart';
 import 'puzzle_view.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.model, required this.puzzles});
@@ -16,7 +17,20 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Dailygrid')),
+    appBar: AppBar(
+      title: const Text('Dailygrid'),
+      actions: [
+        IconButton(
+          tooltip: 'Settings',
+          icon: const Icon(Icons.settings),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => SettingsScreen(model: model),
+            ),
+          ),
+        ),
+      ],
+    ),
     body: SafeArea(
       child: ListenableBuilder(
         listenable: model,
@@ -27,30 +41,43 @@ class HomeScreen extends StatelessWidget {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
-              child: ListView(
-                padding: const EdgeInsets.all(16),
+              child: Column(
                 children: [
-                  Text('Today', style: text.labelLarge),
-                  Text(longDate(model.today), style: text.headlineSmall),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Icon(Icons.local_fire_department),
-                      const SizedBox(width: 8),
-                      Text('Streak: $streak ${streak == 1 ? 'day' : 'days'}'),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  if (model.launched) ...[
-                    for (final view in puzzles) ...[
-                      _PuzzleCard(model: model, view: view),
-                      const SizedBox(height: 16),
-                    ],
-                    PuzzleCalendar(model: model, puzzles: puzzles),
-                  ] else
-                    Text(
-                      'The first puzzles arrive on ${longDate(launchDate)}.',
+                  if (model.launched) DateStrip(model: model, puzzles: puzzles),
+                  Expanded(
+                    child: ListView(
+                      key: const ValueKey('home-list'),
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        Text('Today', style: text.labelLarge),
+                        Text(longDate(model.today), style: text.headlineSmall),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            const Icon(Icons.local_fire_department),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                'Streak: $streak '
+                                '${streak == 1 ? 'day' : 'days'}',
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        if (model.launched)
+                          for (final view in puzzles) ...[
+                            _PuzzleCard(model: model, view: view),
+                            const SizedBox(height: 16),
+                          ]
+                        else
+                          Text(
+                            'The first puzzles arrive on '
+                            '${longDate(launchDate)}.',
+                          ),
+                      ],
                     ),
+                  ),
                 ],
               ),
             ),

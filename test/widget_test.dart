@@ -16,7 +16,8 @@ Future<AppModel> pumpApp(WidgetTester tester, Clock clock) async {
   tester.view.physicalSize = const Size(1080, 1920);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({});
+  // The first-open rules dialog is covered in how_to_test.dart.
+  SharedPreferences.setMockInitialValues({'seen|howto|lightsout': true});
   final store = ProgressStore(await SharedPreferences.getInstance());
   final model = AppModel(store, clock: clock);
   await tester.pumpWidget(DailygridApp(model: model));
@@ -36,9 +37,15 @@ void main() {
     await pumpApp(tester, () => DateTime(2026, 12, 8, 12));
     expect(find.text('Tuesday 8 December 2026'), findsWidgets);
     expect(find.text('Streak: 0 days'), findsOneWidget);
-    expect(find.byKey(const ValueKey('day-2026-12-01')), findsOneWidget);
     expect(find.byKey(const ValueKey('day-2026-12-08')), findsOneWidget);
     expect(find.byKey(const ValueKey('day-2026-12-09')), findsNothing);
+    // The first day is off the left end of the date strip.
+    await tester.drag(
+      find.byKey(const ValueKey('date-strip')),
+      const Offset(500, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('day-2026-12-01')), findsOneWidget);
 
     await tapVisible(tester, find.byKey(const ValueKey('difficulty-easy')));
     expect(find.text('Moves 0'), findsOneWidget);
@@ -60,7 +67,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Easy, solved'), findsOneWidget);
     // The list is still scrolled to the button; the streak is above it.
-    await tester.drag(find.byType(ListView), const Offset(0, 1000));
+    await tester.drag(
+      find.byKey(const ValueKey('home-list')),
+      const Offset(0, 1000),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Streak: 1 day'), findsOneWidget);
     semantics.dispose();

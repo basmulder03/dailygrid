@@ -68,10 +68,18 @@ class _DailygridAppState extends State<DailygridApp>
   );
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Dailygrid',
-    theme: _theme(Brightness.light),
-    darkTheme: _theme(Brightness.dark),
-    home: HomeScreen(model: widget.model, puzzles: widget.puzzles),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.model,
+    builder: (context, _) => MaterialApp(
+      title: 'Dailygrid',
+      theme: _theme(Brightness.light),
+      darkTheme: _theme(Brightness.dark),
+      themeMode: switch (widget.model.theme) {
+        ThemeSetting.system => ThemeMode.system,
+        ThemeSetting.light => ThemeMode.light,
+        ThemeSetting.dark => ThemeMode.dark,
+      },
+      home: HomeScreen(model: widget.model, puzzles: widget.puzzles),
+    ),
   );
 }

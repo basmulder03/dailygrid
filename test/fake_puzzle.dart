@@ -96,6 +96,12 @@ class FakeView extends PuzzleView<String, String> {
   PuzzleKind<String, String> get kind => const FakeKind();
 
   @override
+  List<String> get howTo => const ['Press finish.'];
+
+  @override
+  Widget example(BuildContext context) => const Text('finish');
+
+  @override
   Widget board(PuzzleRules<String> rules, ValueChanged<String> onMove) =>
       Column(
         children: [

@@ -8,6 +8,9 @@ import 'progress_store.dart';
 
 typedef Clock = DateTime Function();
 
+/// Which colours to use; [system] follows the device.
+enum ThemeSetting { system, light, dark }
+
 /// Today's date, the day being looked at, and the progress on disk.
 class AppModel extends ChangeNotifier {
   AppModel(this.store, {this.clock = DateTime.now})
@@ -19,6 +22,15 @@ class AppModel extends ChangeNotifier {
   final Clock clock;
   CalendarDate _today;
   late CalendarDate _selected;
+
+  ThemeSetting get theme =>
+      ThemeSetting.values.asNameMap()[store.theme] ?? ThemeSetting.system;
+
+  void setTheme(ThemeSetting theme) {
+    // SharedPreferences updates its cache at once.
+    store.saveTheme(theme.name);
+    notifyListeners();
+  }
 
   CalendarDate get today => _today;
   CalendarDate get selected => _selected;

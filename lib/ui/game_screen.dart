@@ -6,6 +6,7 @@ import '../core/registry.dart';
 import '../data/app_model.dart';
 import '../data/game_session.dart';
 import 'format.dart';
+import 'how_to.dart';
 import 'puzzle_view.dart';
 import 'scoreboard.dart';
 
@@ -33,10 +34,24 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _session.resume();
+    if (widget.model.store.howToSeen(widget.view.kind)) {
+      _session.resume();
+    } else {
+      // Held from the start, so the clock never runs before the rules show.
+      _session.hold();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showHowTo());
+    }
     _tick = Timer.periodic(const Duration(milliseconds: 500), (_) {
       if (!_session.solved) setState(() {});
     });
+  }
+
+  Future<void> _showHowTo() async {
+    if (!mounted) return;
+    _session.hold();
+    widget.model.store.markHowToSeen(widget.view.kind);
+    await showHowTo(context, widget.view);
+    if (mounted) _session.release();
   }
 
   @override
@@ -70,6 +85,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     return Scaffold(
       appBar: AppBar(
         title: Text('${daily.kind.title}, ${difficultyName(daily.difficulty)}'),
+        actions: [
+          IconButton(
+            tooltip: 'How to play',
+            icon: const Icon(Icons.help_outline),
+            onPressed: _showHowTo,
+          ),
+        ],
       ),
       body: SafeArea(
         child: ListenableBuilder(

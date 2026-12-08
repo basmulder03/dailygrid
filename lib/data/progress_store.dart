@@ -58,6 +58,22 @@ class ProgressStore {
   final SharedPreferences _prefs;
 
   static const _resultPrefix = 'result|';
+  static const _themeKey = 'setting|theme';
+
+  /// Whether the rules of [kind] have been shown.
+  bool howToSeen(PuzzleKind<Object?, Object?> kind) =>
+      _prefs.containsKey('seen|howto|${kind.id}');
+
+  Future<void> markHowToSeen(PuzzleKind<Object?, Object?> kind) =>
+      _prefs.setBool('seen|howto|${kind.id}', true);
+
+  /// The stored name of the chosen theme, or null.
+  String? get theme {
+    final value = _prefs.get(_themeKey);
+    return value is String ? value : null;
+  }
+
+  Future<void> saveTheme(String name) => _prefs.setString(_themeKey, name);
 
   static String _key(
     String type,

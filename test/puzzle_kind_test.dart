@@ -36,7 +36,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'seen|howto|fake': true});
     final prefs = await SharedPreferences.getInstance();
     final model = AppModel(
       ProgressStore(prefs),
