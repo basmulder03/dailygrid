@@ -1,10 +1,7 @@
-# PROPOSED and INACTIVE. GitHub does not run workflows from docs/.
-# To enable it, the repository owner must move this file to .github/workflows/ci.yml.
-#
 # Each runner generates a new debug signing key, so an APK from CI cannot update
 # an installed one: uninstall the old app first (this deletes its progress).
 #
-# The Flutter version must match the one in ../Dockerfile.
+# The Flutter version must match the one in Dockerfile.
 name: ci
 
 on:
@@ -22,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    # One Linux job, to spend as few minutes as possible.
+    # One Linux job, to keep runs quick.
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

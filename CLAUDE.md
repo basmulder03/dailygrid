@@ -11,7 +11,7 @@ Run everything in Docker; there is no local Flutter.
 - `tool/dev.sh apk`
 - `tool/dev.sh shell` (for example `dart format lib test`)
 
-The Flutter version is pinned in `Dockerfile` and `docs/ci-workflow.yml`; change both together.
+The Flutter version is pinned in `Dockerfile` and `.github/workflows/ci.yml`; change both together.
 
 ## Never change a published generator version
 
