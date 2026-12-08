@@ -1,0 +1,97 @@
+import 'package:dailygrid/core/calendar_date.dart';
+import 'package:dailygrid/core/lights_out.dart';
+import 'package:dailygrid/core/puzzle.dart';
+import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/data/app_model.dart';
+import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/ui/app.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<AppModel> pumpApp(WidgetTester tester, Clock clock) async {
+  // A small phone, so layout overflows fail the test.
+  tester.view.physicalSize = const Size(1080, 1920);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues({});
+  final store = ProgressStore(await SharedPreferences.getInstance());
+  final model = AppModel(store, clock: clock);
+  await tester.pumpWidget(DailygridApp(model: model));
+  return model;
+}
+
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('home to solved puzzle to scoreboard', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, () => DateTime(2026, 12, 8, 12));
+    expect(find.text('Tuesday 8 December 2026'), findsWidgets);
+    expect(find.text('Streak: 0 days'), findsOneWidget);
+    expect(find.byKey(const ValueKey('day-2026-12-01')), findsOneWidget);
+    expect(find.byKey(const ValueKey('day-2026-12-08')), findsOneWidget);
+    expect(find.byKey(const ValueKey('day-2026-12-09')), findsNothing);
+
+    await tapVisible(tester, find.byKey(const ValueKey('difficulty-easy')));
+    expect(find.text('Moves 0'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Row 1, column 1, light (on|off)$')),
+      findsOneWidget,
+    );
+    final daily = DailyPuzzle(const CalendarDate(2026, 12, 8), Difficulty.easy);
+    for (final cell in cellsOf(minimalPresses(daily.puzzle.board)!)) {
+      await tapVisible(tester, find.byKey(ValueKey('cell-$cell')));
+    }
+
+    expect(find.text('Solved!'), findsOneWidget);
+    expect(find.text('Scoreboard'), findsOneWidget);
+    expect(find.text('Simulated rival'), findsNWidgets(5));
+    expect(find.text('You'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Easy, solved'), findsOneWidget);
+    // The list is still scrolled to the button; the streak is above it.
+    await tester.drag(find.byType(ListView), const Offset(0, 1000));
+    await tester.pumpAndSettle();
+    expect(find.text('Streak: 1 day'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('leaving a game keeps it', (tester) async {
+    final model = await pumpApp(tester, () => DateTime(2026, 12, 8, 12));
+    await tapVisible(tester, find.byKey(const ValueKey('difficulty-hard')));
+    await tapVisible(tester, find.byKey(const ValueKey('cell-0')));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(model.store.savedGame(model.today, Difficulty.hard)!.moves, 1);
+    await tapVisible(tester, find.byKey(const ValueKey('difficulty-hard')));
+    expect(find.text('Moves 1'), findsOneWidget);
+  });
+
+  testWidgets('rolls over at midnight and on resume', (tester) async {
+    var now = DateTime(2026, 12, 8, 23, 59, 59);
+    await pumpApp(tester, () => now);
+    now = DateTime(2026, 12, 9);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Wednesday 9 December 2026'), findsWidgets);
+
+    now = DateTime(2026, 12, 11, 8);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(find.text('Friday 11 December 2026'), findsWidgets);
+  });
+
+  testWidgets('nothing is playable before launch', (tester) async {
+    await pumpApp(tester, () => DateTime(2026, 11, 30));
+    expect(find.textContaining('first puzzles arrive'), findsOneWidget);
+    expect(find.byKey(const ValueKey('difficulty-easy')), findsNothing);
+  });
+}
