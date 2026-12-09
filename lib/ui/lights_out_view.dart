@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/lights_out.dart';
 import '../core/lights_out_kind.dart';
 import '../core/puzzle.dart';
+import 'play_helper.dart';
 import 'puzzle_view.dart';
 
 class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
@@ -50,7 +51,11 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
   }
 
   @override
-  Widget board(PuzzleRules<int> rules, ValueChanged<int> onMove) {
+  Widget board(
+    PuzzleRules<int> rules,
+    ValueChanged<int> onMove,
+    bool Function(PlayHelper helper) isOn,
+  ) {
     final lit = (rules as LightsOutRules).board;
     return GridView.count(
       crossAxisCount: lightsOutSize,

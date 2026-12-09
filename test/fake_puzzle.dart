@@ -1,5 +1,6 @@
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/ui/play_helper.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:flutter/material.dart';
 
@@ -102,13 +103,16 @@ class FakeView extends PuzzleView<String, String> {
   Widget example(BuildContext context) => const Text('finish');
 
   @override
-  Widget board(PuzzleRules<String> rules, ValueChanged<String> onMove) =>
-      Column(
-        children: [
-          for (final move in ['wrong', 'hint', 'finish'])
-            TextButton(onPressed: () => onMove(move), child: Text(move)),
-        ],
-      );
+  Widget board(
+    PuzzleRules<String> rules,
+    ValueChanged<String> onMove,
+    bool Function(PlayHelper helper) isOn,
+  ) => Column(
+    children: [
+      for (final move in ['wrong', 'hint', 'finish'])
+        TextButton(onPressed: () => onMove(move), child: Text(move)),
+    ],
+  );
 }
 
 /// [FakeKind] as a puzzle that is made in the background and cached.
@@ -139,4 +143,21 @@ class FakeBackgroundView extends FakeView {
 
   @override
   PuzzleKind<String, String> get kind => const FakeBackgroundKind();
+}
+
+/// [FakeView] with one helper, shown as text so a test can see it change.
+class FakeHelperView extends FakeView {
+  const FakeHelperView();
+
+  static const helper = PlayHelper('shout', 'Shout', 'Says it is on.');
+
+  @override
+  List<PlayHelper> get helpers => const [helper];
+
+  @override
+  Widget board(
+    PuzzleRules<String> rules,
+    ValueChanged<String> onMove,
+    bool Function(PlayHelper helper) isOn,
+  ) => Text(isOn(helper) ? 'helper on' : 'helper off');
 }

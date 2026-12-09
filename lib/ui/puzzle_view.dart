@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/puzzle.dart';
+import 'play_helper.dart';
 
 /// The widgets of one kind of puzzle.
 abstract class PuzzleView<P, M> {
@@ -16,6 +17,14 @@ abstract class PuzzleView<P, M> {
   /// dialog, so it must have an intrinsic width (no grid or list views).
   Widget example(BuildContext context);
 
+  /// The play helpers of this puzzle, each switchable in the settings.
+  List<PlayHelper> get helpers => const [];
+
   /// The playable board showing [rules], reporting each move to [onMove].
-  Widget board(PuzzleRules<M> rules, ValueChanged<M> onMove);
+  /// [isOn] tells whether a helper of [helpers] is switched on.
+  Widget board(
+    PuzzleRules<M> rules,
+    ValueChanged<M> onMove,
+    bool Function(PlayHelper helper) isOn,
+  );
 }

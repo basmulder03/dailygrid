@@ -49,6 +49,18 @@ class AppModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether the play helper [id] of [kind] is on; [defaultOn] if not chosen.
+  bool helperOn(
+    PuzzleKind<Object?, Object?> kind,
+    String id, {
+    required bool defaultOn,
+  }) => store.helper(kind, id) ?? defaultOn;
+
+  void setHelper(PuzzleKind<Object?, Object?> kind, String id, bool on) {
+    store.saveHelper(kind, id, on);
+    notifyListeners();
+  }
+
   CalendarDate get today => _today;
   CalendarDate get selected => _selected;
 

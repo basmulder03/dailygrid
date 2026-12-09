@@ -98,7 +98,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       ),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: _session,
+          listenable: Listenable.merge([_session, widget.model]),
           builder: (context, _) => SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Center(
@@ -146,7 +146,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ),
       ),
       const SizedBox(height: 12),
-      widget.view.board(_session.rules, _session.press),
+      widget.view.board(
+        _session.rules,
+        _session.press,
+        (helper) => widget.model.helperOn(
+          widget.view.kind,
+          helper.id,
+          defaultOn: helper.defaultOn,
+        ),
+      ),
       const SizedBox(height: 16),
       SizedBox(
         width: double.infinity,

@@ -94,6 +94,15 @@ class GridRules implements PuzzleRules<GridMove> {
     return MoveResult.applied;
   }
 
+  /// Takes the pencil note [value] off [cell], if it is there. A tidy-up of the
+  /// notes, not a move: it is not undone, and never counts.
+  bool clearNote(int cell, int value) {
+    final bit = 1 << (value - 1);
+    if (_cells[cell] != 0 || _notes[cell] & bit == 0) return false;
+    _notes[cell] &= ~bit;
+    return true;
+  }
+
   void _remember(int cell) {
     _history.add([cell, _cells[cell], _notes[cell]]);
     _lastHint = null;

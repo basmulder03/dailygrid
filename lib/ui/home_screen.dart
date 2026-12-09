@@ -25,7 +25,7 @@ class HomeScreen extends StatelessWidget {
           icon: const Icon(Icons.settings),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => SettingsScreen(model: model),
+              builder: (_) => SettingsScreen(model: model, puzzles: puzzles),
             ),
           ),
         ),
