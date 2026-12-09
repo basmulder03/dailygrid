@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/app_model.dart';
+import 'buttons.dart';
 import 'home_screen.dart';
 import 'puzzle_view.dart';
 import 'puzzles.dart';
@@ -76,11 +77,13 @@ class _DailygridAppState extends State<DailygridApp>
     });
   }
 
-  ThemeData _theme(Brightness brightness) => ThemeData(
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.indigo,
-      brightness: brightness,
+  ThemeData _theme(Brightness brightness) => withButtonThemes(
+    ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.indigo,
+        brightness: brightness,
+      ),
     ),
   );
 
