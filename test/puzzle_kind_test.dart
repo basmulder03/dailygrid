@@ -1,4 +1,7 @@
 import 'package:dailygrid/core/calendar_date.dart';
+import 'package:dailygrid/core/crowns.dart';
+import 'package:dailygrid/core/crowns_kind.dart';
+import 'package:dailygrid/core/grid.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/data/app_model.dart';
@@ -31,6 +34,63 @@ void main() {
     expect(
       [for (final row in rows) row.name],
       ['quick', 'mistake', 'slow', 'hint'],
+    );
+  });
+
+  test('crowns: a saved game and a result are kept per kind', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = ProgressStore(await SharedPreferences.getInstance());
+    const date = CalendarDate(2026, 12, 12);
+    final puzzle = Daily(crownsKind, date, Difficulty.medium).puzzle;
+    expect(puzzle, isA<CrownsPuzzle>());
+    expect(crownsKind.generatesInBackground, isTrue);
+    expect(crownsKind.ranking, Ranking.timeWithPenalties);
+    final rules = crownsKind.rules(puzzle);
+    final wrong = puzzle.solution.indexOf(0);
+    expect(rules.apply(GridMove.enter(wrong, 1)), MoveResult.mistake);
+    expect(rules.apply(const GridMove.hint()), MoveResult.hint);
+    final saved = rules.encode();
+    await store.saveGame(
+      date,
+      Difficulty.medium,
+      SavedGame(
+        board: saved.board,
+        moves: 2,
+        elapsedMs: 5,
+        history: saved.history,
+        mistakes: 1,
+        hints: 1,
+      ),
+      kind: crownsKind,
+    );
+    final back = store.savedGame(date, Difficulty.medium, kind: crownsKind)!;
+    final again = crownsKind.rules(puzzle)
+      ..restore(crownsKind.decodeBoard(back.board, back.history));
+    expect(again.encode().board, saved.board);
+    expect(store.savedGame(date, Difficulty.medium), isNull);
+    await store.recordResult(
+      date,
+      Difficulty.medium,
+      SolveResult(
+        moves: 2,
+        elapsedMs: 5,
+        solvedOn: date,
+        mistakes: 1,
+        hints: 1,
+      ),
+      kind: crownsKind,
+    );
+    expect(store.result(date, Difficulty.medium, kind: crownsKind), isNotNull);
+    expect(store.result(date, Difficulty.medium), isNull);
+    // A board of another size is not a Crowns save.
+    expect(
+      () => crownsKind.decodeBoard({
+        'cells': List.filled(16, 0),
+        'notes': List.filled(16, 0),
+        'hinted': <int>[],
+        'wrong': <int>[],
+      }, <Object>[]),
+      throwsFormatException,
     );
   });
 

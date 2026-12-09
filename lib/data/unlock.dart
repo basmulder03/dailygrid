@@ -3,12 +3,16 @@ import '../core/puzzle.dart';
 
 /// Why a difficulty cannot be opened yet.
 class Lock {
-  const Lock(this.needs);
+  const Lock(Difficulty this.needs);
 
-  /// The difficulty to solve first.
-  final Difficulty needs;
+  /// The kind does not exist yet on this day.
+  const Lock.notReleased() : needs = null;
 
-  String get message => 'Solve ${_name(needs)} first';
+  /// The difficulty to solve first; null if the puzzle is not released yet.
+  final Difficulty? needs;
+
+  String get message =>
+      needs == null ? 'Not released yet' : 'Solve ${_name(needs!)} first';
 
   static String _name(Difficulty d) => switch (d) {
     Difficulty.easy => 'Easy',

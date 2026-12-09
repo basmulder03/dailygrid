@@ -1,3 +1,4 @@
+import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,5 +29,30 @@ void main() {
     }
     expect(withMistakes, greaterThan(0));
     expect(fastTotal, lessThan(slowTotal));
+  });
+
+  test('crowns rivals are deterministic and ranked by time with penalties', () {
+    for (var day = 0; day < 10; day++) {
+      for (final difficulty in Difficulty.values) {
+        final daily = Daily(
+          crownsKind,
+          crownsReleaseDate.addDays(day),
+          difficulty,
+        );
+        final rivals = daily.rivals();
+        expect(rivals, hasLength(crownsKind.rivalCount));
+        expect(crownsKind.ranking, Ranking.timeWithPenalties);
+        for (final r in rivals) {
+          expect(r.timeMs, greaterThan(0));
+          // At least one move per crown.
+          expect(r.moves, greaterThanOrEqualTo(daily.puzzle.size));
+        }
+        final again = daily.rivals();
+        for (var i = 0; i < rivals.length; i++) {
+          expect(again[i].timeMs, rivals[i].timeMs);
+          expect(again[i].name, rivals[i].name);
+        }
+      }
+    }
   });
 }

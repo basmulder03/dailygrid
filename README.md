@@ -4,14 +4,14 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 
 ## Decisions
 
-- Puzzles: Lights Out, Sudoku, Takuzu. Each implements `generate(seed, difficulty)`, `validate`, `solve`, `simulateRival`.
+- Puzzles: Lights Out, Sudoku, Takuzu, Crowns. Each implements `generate(seed, difficulty)`, `validate`, `solve`, `simulateRival`.
 - Seed = date + puzzle + difficulty + generator version, with our own PRNG. A published day never changes:
   a new generator version applies only from a later date and old versions stay in the app.
 - Every day unlocks each puzzle at local midnight. Per puzzle type and day, easy is always open, solving easy
   opens medium and solving medium opens hard. Shortcut: if each of the last 5 hard solves of that type beat at
   least half of the rivals without hints, all three difficulties are open at once; when they no longer do, the
   normal order returns, but anything already solved stays open. Past days stay playable back to a
-  fixed launch date. Streaks count only same-day solves. Changing the device clock is not prevented.
+  fixed launch date (a puzzle added later, Crowns, only from its own release date). Streaks count only same-day solves. Changing the device clock is not prevented.
 - Difficulty comes from the solver, not just size or clue count. Logic puzzles have exactly one solution.
 - Scoreboard rivals are simulated, seeded the same way, and clearly labelled as rivals, never as real people.
   Their times come from solution steps with human-like costs, a skill level and seeded noise.
@@ -21,7 +21,7 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 
 ## Status
 
-Lights Out, Sudoku and Takuzu are playable.
+Lights Out, Sudoku, Takuzu and Crowns are playable.
 
 ### Lights Out
 
@@ -51,6 +51,28 @@ Lights Out, Sudoku and Takuzu are playable.
   is entered, or counted, by passing through it.
 - Mistakes, hints, undo, restart, replay, ranking and the fallback bank work as in Sudoku. No pencil notes.
 
+### Crowns
+
+- A square grid of coloured regions (a one-star Star Battle). Place one crown in every row, column and region;
+  crowns never touch, not even diagonally. Easy is 6x6, medium 7x7, hard 8x8; one solution each.
+- Easy needs only "only cell left" deductions; medium also needs confinement (a region or line that must hold its
+  crown inside another); hard also needs pairs and triples of regions and lines. A puzzle is rated by the hardest
+  technique a solver that never guesses needs.
+- Release date: 10 December 2026 (`crownsReleaseDate`). Crowns exists from that day only and is never made,
+  unlocked, counted or pregenerated for an earlier day; on those days its home tile stays, disabled, saying
+  "Arrives on ...", and the date strip and streak ignore it. The other puzzles are unchanged.
+- Regions are told apart without colour: a thick border and a letter (A, B, ...) in each region's first cell.
+  All colours meet WCAG AA in light and dark.
+- Tapping a cell only selects it; the crown key enters a crown, so none is entered by passing through. Notes mark a
+  cell with an X, "no crown here", and never count.
+- Mistakes, hints (the next crown logic finds, with its technique), undo, restart, replay, ranking and the
+  fallback bank work as in Sudoku.
+- Helper "Cross out cells a crown rules out" (`auto_cross`, on by default, in the puzzle settings): shows a quiet
+  cross in empty cells that share a row, column or region with a crown you placed, or touch it. It follows only
+  your own crowns, never the solution (a wrong crown crosses out its own cells and reveals nothing), is not
+  stored as a note and never counts as a mistake.
+- A solved Crowns opens read-only like the other puzzles, with its crowns and region letters.
+
 ### Solved puzzles
 
 - Opening a puzzle that already has a result shows it read-only: the finished board, the stored result and the
@@ -59,8 +81,8 @@ Lights Out, Sudoku and Takuzu are playable.
 
 ### Pregeneration
 
-- Sudoku and Takuzu are made in a background isolate, never on the UI thread, while the app is open: today's
-  missing puzzles first (the one opened last first), then tomorrow's, then the selected past day. Opening a
+- Sudoku, Takuzu and Crowns are made in a background isolate, never on the UI thread, while the app is open: today's
+  missing puzzles first (the one opened last first), then tomorrow's (nothing for a puzzle on a day before its release), then the selected past day. Opening a
   puzzle that is not ready makes it at once and the queue waits.
 - Made puzzles are cached on the device (`puzzle1|...` keys, last 7 days to tomorrow); an entry is checked
   on reading and dropped if it is not exactly what generating gives.

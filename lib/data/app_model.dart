@@ -106,7 +106,9 @@ class AppModel extends ChangeNotifier {
   bool hasUnfinished(
     CalendarDate date,
     List<PuzzleKind<Object?, Object?>> kinds,
-  ) => kinds.any((k) => status(k, date) == DayStatus.inProgress);
+  ) => kinds.any(
+    (k) => !k.withheldOn(date) && status(k, date) == DayStatus.inProgress,
+  );
 
   final Map<String, (int, int)?> _oldRivals = {};
   final Set<String> _loading = {};
@@ -191,11 +193,13 @@ class AppModel extends ChangeNotifier {
     PuzzleKind<Object?, Object?> kind,
     CalendarDate date,
     Difficulty difficulty,
-  ) => lockFor(
-    difficulty,
-    solved: (d) => result(date, d, kind: kind) != null,
-    shortcut: hasShortcut(kind),
-  );
+  ) => kind.withheldOn(date)
+      ? const Lock.notReleased()
+      : lockFor(
+          difficulty,
+          solved: (d) => result(date, d, kind: kind) != null,
+          shortcut: hasShortcut(kind),
+        );
 
   CalendarDate _clamp(CalendarDate date) {
     if (date.isAfter(_today)) date = _today;

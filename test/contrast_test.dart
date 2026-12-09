@@ -64,6 +64,51 @@ void main() {
         }
       });
 
+      test('Crowns regions: text and marks 4.5, lines and ring 3', () {
+        final fills = {for (var r = 0; r < 8; r++) regionFill(brightness, r)};
+        expect(fills, hasLength(8), reason: 'eight different fills');
+        for (var r = 0; r < 8; r++) {
+          final fill = regionFill(brightness, r);
+          expect(fill.a, 1);
+          for (final (name, ink, min) in [
+            ('crown, X and letter', regionInk(brightness), 4.5),
+            ('auto cross', regionMuted(brightness), 4.5),
+            ('heavy region border', boardLine(colors, heavy: true), 3.0),
+            ('thin line', regionLine(brightness), 3.0),
+          ]) {
+            expect(
+              contrast(ink, fill),
+              greaterThanOrEqualTo(min),
+              reason: '$name on region $r',
+            );
+          }
+          for (var bits = 0; bits < 8; bits++) {
+            final look = crownsLook(
+              colors,
+              r,
+              selected: bits & 1 != 0,
+              wrong: bits & 2 != 0,
+              hinted: bits & 4 != 0,
+            );
+            expect(look.background.a, 1);
+            expect(
+              contrast(look.foreground, look.background),
+              greaterThanOrEqualTo(4.5),
+              reason: 'text, region $r states $bits',
+            );
+            if (look.outline != null) {
+              expect(
+                contrast(look.outline!, look.background),
+                greaterThanOrEqualTo(3),
+                reason: 'outline, region $r states $bits',
+              );
+            }
+          }
+        }
+        // The calm cross is a different, quieter ink than the notes.
+        expect(regionMuted(brightness), isNot(regionInk(brightness)));
+      });
+
       test('Lights Out, date strip, scoreboard, buttons and focus', () {
         final pairs = <String, (Color, Color, double)>{
           'lit icon': (colors.onPrimary, colors.primary, 3),

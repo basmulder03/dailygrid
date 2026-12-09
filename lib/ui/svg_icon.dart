@@ -179,7 +179,7 @@ class SvgDrawing {
 class SvgIcons {
   const SvgIcons._();
 
-  static const names = ['lights_out', 'sudoku', 'takuzu', 'app'];
+  static const names = ['lights_out', 'sudoku', 'takuzu', 'crowns', 'app'];
 
   static final Map<String, SvgDrawing> _cache = {};
 

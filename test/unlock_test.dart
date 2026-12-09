@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dailygrid/core/calendar_date.dart';
+import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
@@ -119,6 +120,74 @@ void main() {
       await hardStreak(model, lo, 5, (_) => solve());
       expect(model.lockReason(takuzuKind, today, Difficulty.hard), isNotNull);
     });
+
+    test('crowns unlock like the others, per kind', () async {
+      final model = await modelWith();
+      final day = crownsReleaseDate.addDays(1);
+      expect(model.lockReason(crownsKind, day, Difficulty.easy), isNull);
+      expect(
+        model.lockReason(crownsKind, day, Difficulty.medium)!.needs,
+        Difficulty.easy,
+      );
+      await put(model, crownsKind, day, Difficulty.easy, solve());
+      expect(model.lockReason(crownsKind, day, Difficulty.medium), isNull);
+      expect(model.lockReason(crownsKind, day, Difficulty.hard), isNotNull);
+      expect(model.lockReason(takuzuKind, day, Difficulty.medium), isNotNull);
+      for (var i = 0; i < 5; i++) {
+        await put(
+          model,
+          crownsKind,
+          crownsReleaseDate.addDays(i),
+          Difficulty.hard,
+          solve(beaten: 3),
+        );
+      }
+      for (final d in Difficulty.values) {
+        expect(model.lockReason(crownsKind, day, d), isNull);
+      }
+      expect(model.lockReason(takuzuKind, day, Difficulty.hard), isNotNull);
+    });
+
+    test(
+      'crowns are locked before their release, whatever was solved',
+      () async {
+        final model = await modelWith();
+        final before = crownsReleaseDate.addDays(-1);
+        for (final d in Difficulty.values) {
+          final lock = model.lockReason(crownsKind, before, d)!;
+          expect(lock.needs, isNull);
+          expect(lock.message, 'Not released yet');
+          expect(model.lockReason(crownsKind, launchDate, d), isNotNull);
+        }
+        expect(
+          model.lockReason(crownsKind, crownsReleaseDate, Difficulty.easy),
+          isNull,
+        );
+        // Even the shortcut does not open a day that has no puzzle.
+        for (var i = 0; i < 5; i++) {
+          await put(
+            model,
+            crownsKind,
+            crownsReleaseDate.addDays(i),
+            Difficulty.hard,
+            solve(beaten: 3),
+          );
+        }
+        expect(
+          model.lockReason(crownsKind, before, Difficulty.easy),
+          isNotNull,
+        );
+        // The others are unaffected on that same day.
+        expect(
+          model.lockReason(lightsOutKind, before, Difficulty.easy),
+          isNull,
+        );
+        expect(
+          model.lockReason(takuzuKind, launchDate, Difficulty.easy),
+          isNull,
+        );
+      },
+    );
 
     test('too few rivals beaten or a hint breaks it', () async {
       final model = await modelWith();

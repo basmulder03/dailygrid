@@ -6,6 +6,26 @@ import 'board_colors.dart';
 import 'buttons.dart';
 import 'game_actions.dart';
 
+/// Drawn marks that stand in for the symbol text, for puzzles whose symbols are
+/// pictures (Crowns). Each is painted in the colour it is given, which has been
+/// checked against the cell.
+class CellGlyphs {
+  const CellGlyphs({
+    required this.value,
+    required this.note,
+    required this.cross,
+  });
+
+  /// The entered symbol; [struck] when it is a mistake.
+  final Widget Function(Color color, bool struck) value;
+
+  /// A pencil note.
+  final Widget Function(Color color) note;
+
+  /// What a helper shows in a cell without being asked: smaller than a note.
+  final Widget Function(Color color) cross;
+}
+
 /// How the grid of one puzzle looks.
 class GridStyle {
   const GridStyle({
@@ -15,6 +35,9 @@ class GridStyle {
     required this.boxColumns,
     this.keysPerRow = 5,
     this.reserveCounts = false,
+    this.regions,
+    this.glyphs,
+    this.noteWord,
   });
 
   /// Cells along each side.
@@ -31,6 +54,14 @@ class GridStyle {
   /// Keep a slim strip under the grid for the counts of the selected row and
   /// column, whether they are shown or not, so the layout never changes.
   final bool reserveCounts;
+
+  /// The region number of every cell, if the grid has regions of any shape
+  /// instead of boxes: they get heavy borders and a letter in their first cell.
+  final List<int>? regions;
+  final CellGlyphs? glyphs;
+
+  /// What a pencil note means, for spoken labels; null names the symbols.
+  final String? noteWord;
 }
 
 /// Which play helpers a grid shows. They only read the board as it is on
@@ -45,6 +76,7 @@ class GridHelpers {
     this.counts = false,
     this.complete = false,
     this.triples = false,
+    this.autoCross = false,
   });
 
   /// Shade the row, column and box (if the grid has boxes) of the selection.
@@ -71,6 +103,10 @@ class GridHelpers {
 
   /// Mark three equal symbols in a row.
   final bool triples;
+
+  /// Show a cross in the empty cells that the symbol-1 entries rule out by
+  /// their row, column, region and touching cells. Display only.
+  final bool autoCross;
 }
 
 /// A grid, the keys that fill its selected cell, and the hint button. Tapping a
@@ -216,6 +252,34 @@ class _GridBoardState extends State<GridBoard> {
     return done;
   }
 
+  /// The empty cells that the entered crowns rule out, wrong or not: their
+  /// row, column, region and the cells touching them. Only what is on the board
+  /// counts, never the solution.
+  Set<int> _crossed() {
+    final regions = style.regions;
+    if (!helpers.autoCross || regions == null) return const {};
+    final size = style.size;
+    final cells = rules.cells;
+    final out = <int>{};
+    for (var crown = 0; crown < cells.length; crown++) {
+      if (cells[crown] != 1) continue;
+      final row = crown ~/ size;
+      final column = crown % size;
+      for (var cell = 0; cell < cells.length; cell++) {
+        final r = cell ~/ size;
+        final c = cell % size;
+        if (cell != crown &&
+            (r == row ||
+                c == column ||
+                regions[cell] == regions[crown] ||
+                ((r - row).abs() <= 1 && (c - column).abs() <= 1))) {
+          out.add(cell);
+        }
+      }
+    }
+    return out;
+  }
+
   bool _keyFull(int value) =>
       helpers.fullKeys &&
       value != 0 &&
@@ -265,6 +329,7 @@ class _GridBoardState extends State<GridBoard> {
     final hint = rules.lastHint;
     final conflicts = _conflicts();
     final greyed = helpers.complete ? _completeCells() : const <int>{};
+    final crossed = _crossed();
     final peers = selected != null && helpers.peers
         ? _peers(selected)
         : const <int>{};
@@ -287,6 +352,7 @@ class _GridBoardState extends State<GridBoard> {
                         conflict: conflicts.contains(row * style.size + column),
                         peer: peers.contains(row * style.size + column),
                         greyed: greyed.contains(row * style.size + column),
+                        crossed: crossed.contains(row * style.size + column),
                         sameDigit:
                             helpers.sameDigit &&
                             digit != 0 &&
@@ -421,6 +487,7 @@ class _GridBoardState extends State<GridBoard> {
     required bool peer,
     required bool sameDigit,
     required bool greyed,
+    required bool crossed,
   }) {
     final colors = Theme.of(context).colorScheme;
     final value = rules.cells[cell];
@@ -429,25 +496,46 @@ class _GridBoardState extends State<GridBoard> {
     final hinted = rules.isHinted(cell);
     final wrong = rules.isWrong(cell);
     final selected = cell == _selected;
-    final look = cellLook(
-      colors,
-      selected: selected,
-      wrong: wrong,
-      hinted: hinted,
-      sameDigit: sameDigit,
-      peer: peer,
-      conflict: conflict,
-      greyed: greyed,
-      given: given,
-    );
+    final regions = style.regions;
+    final glyphs = style.glyphs;
+    final look = regions != null
+        ? crownsLook(
+            colors,
+            regions[cell],
+            selected: selected,
+            wrong: wrong,
+            hinted: hinted,
+          )
+        : cellLook(
+            colors,
+            selected: selected,
+            wrong: wrong,
+            hinted: hinted,
+            sameDigit: sameDigit,
+            peer: peer,
+            conflict: conflict,
+            greyed: greyed,
+            given: given,
+          );
     final foreground = look.foreground;
     final quiet = greyed && !wrong && !hinted && !selected;
     final row = cell ~/ style.size;
     final column = cell % style.size;
     BorderSide line(bool heavy) => BorderSide(
-      color: boardLine(colors, heavy: heavy),
-      width: heavy ? 1.5 : 0.75,
+      color: regions != null && !heavy
+          ? regionLine(colors.brightness)
+          : boardLine(colors, heavy: heavy),
+      width: heavy ? (regions != null ? 3 : 1.5) : 0.75,
     );
+    final edgeRight = regions != null
+        ? column + 1 == style.size || regions[cell] != regions[cell + 1]
+        : (column + 1) % style.boxColumns == 0;
+    final edgeBottom = regions != null
+        ? row + 1 == style.size || regions[cell] != regions[cell + style.size]
+        : (row + 1) % style.boxRows == 0;
+    final letter = regions != null && regions.indexOf(regions[cell]) == cell
+        ? String.fromCharCode(65 + regions[cell])
+        : null;
     void select() => setState(() {
       _selected = cell;
       _padDigit = null;
@@ -460,12 +548,18 @@ class _GridBoardState extends State<GridBoard> {
         'Row ${row + 1}, column ${column + 1}',
         value == 0 ? 'empty' : style.symbols[value - 1],
         if (given) 'given',
+        if (regions != null)
+          'region ${String.fromCharCode(65 + regions[cell])}',
         if (hinted) 'hint, locked',
         if (wrong) 'mistake',
         if (conflict) 'conflict',
-        if (notes != 0)
+        if (notes != 0 && value == 0 && style.noteWord != null)
+          style.noteWord!
+        else if (notes != 0)
           'notes ${[for (var i = 0; i < style.symbols.length; i++)
-            if (notes & (1 << i) != 0) style.symbols[i]].join(' ')}',
+            if (notes & (1 << i) != 0) style.symbols[i]].join(' ')}'
+        else if (crossed && value == 0)
+          'crossed out',
       ].join(', '),
       onTap: select,
       excludeSemantics: true,
@@ -476,10 +570,7 @@ class _GridBoardState extends State<GridBoard> {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: look.background,
-            border: Border(
-              right: line((column + 1) % style.boxColumns == 0),
-              bottom: line((row + 1) % style.boxRows == 0),
-            ),
+            border: Border(right: line(edgeRight), bottom: line(edgeBottom)),
           ),
           child: Container(
             // Painted over the cell, so it changes no size.
@@ -494,7 +585,12 @@ class _GridBoardState extends State<GridBoard> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (value != 0)
+                if (value != 0 && glyphs != null)
+                  Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: glyphs.value(foreground, wrong),
+                  )
+                else if (value != 0)
                   Padding(
                     padding: const EdgeInsets.all(3),
                     child: FittedBox(
@@ -525,11 +621,42 @@ class _GridBoardState extends State<GridBoard> {
                       ),
                     ),
                   )
+                else if (notes != 0 && glyphs != null)
+                  Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: glyphs.note(foreground),
+                  )
                 else if (notes != 0)
                   _Notes(
                     notes: notes,
                     symbols: style.symbols,
                     color: foreground,
+                  ),
+                if (value == 0 && notes == 0 && crossed && glyphs != null)
+                  Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: glyphs.cross(regionMuted(colors.brightness)),
+                  ),
+                if (letter != null)
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.all(1),
+                      child: FractionallySizedBox(
+                        widthFactor: 0.3,
+                        heightFactor: 0.3,
+                        child: FittedBox(
+                          child: Text(
+                            letter,
+                            key: ValueKey('region-$letter'),
+                            style: TextStyle(
+                              color: foreground,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 if (hinted)
                   Align(
@@ -549,8 +676,10 @@ class _GridBoardState extends State<GridBoard> {
       for (var value = 1; value <= style.symbols.length; value++)
         _key(
           value,
-          Text(style.symbols[value - 1]),
-          '${_noting ? 'Note' : 'Enter'} ${style.symbols[value - 1]}',
+          _keyGlyph(value),
+          _noting && style.noteWord != null
+              ? 'Mark ${style.noteWord}'
+              : '${_noting ? 'Note' : 'Enter'} ${style.symbols[value - 1]}',
           // Without a cell to fill, a digit key still shows its digit.
           (editable || helpers.sameDigit) && !_keyFull(value),
         ),
@@ -563,6 +692,21 @@ class _GridBoardState extends State<GridBoard> {
           child: Row(children: keys.sublist(i, i + style.keysPerRow)),
         ),
     ];
+  }
+
+  /// The face of a symbol key: its text, or its drawn mark (the note's while
+  /// noting) in the colour the button gives its label.
+  Widget _keyGlyph(int value) {
+    final glyphs = style.glyphs;
+    if (glyphs == null) return Text(style.symbols[value - 1]);
+    return Builder(
+      builder: (context) {
+        final color =
+            DefaultTextStyle.of(context).style.color ??
+            Theme.of(context).colorScheme.onSecondaryContainer;
+        return _noting ? glyphs.note(color) : glyphs.value(color, false);
+      },
+    );
   }
 
   Widget _key(int value, Widget child, String label, bool enabled) {

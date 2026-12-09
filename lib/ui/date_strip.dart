@@ -66,8 +66,9 @@ class DateStrip extends StatelessWidget {
   _Done _done(CalendarDate day) {
     final solved = [
       for (final view in puzzles)
-        for (final difficulty in Difficulty.values)
-          model.result(day, difficulty, kind: view.kind) != null,
+        if (!view.kind.withheldOn(day))
+          for (final difficulty in Difficulty.values)
+            model.result(day, difficulty, kind: view.kind) != null,
     ];
     if (!solved.contains(true)) return _Done.none;
     return solved.contains(false) ? _Done.partly : _Done.all;

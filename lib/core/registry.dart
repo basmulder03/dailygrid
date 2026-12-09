@@ -2,6 +2,7 @@
 library;
 
 import 'calendar_date.dart';
+import 'crowns.dart';
 import 'grid.dart';
 import 'lights_out.dart';
 import 'lights_out_kind.dart';
@@ -11,6 +12,9 @@ import 'takuzu.dart';
 
 /// The first playable day.
 const CalendarDate launchDate = CalendarDate(2026, 12, 1);
+
+/// The first day Crowns is offered; earlier days never have it.
+const CalendarDate crownsReleaseDate = CalendarDate(2026, 12, 10);
 
 class GeneratorEntry<P, M> {
   const GeneratorEntry(this.effectiveFrom, this.version, this.engine);
@@ -34,6 +38,12 @@ const List<GeneratorEntry<SudokuPuzzle, GridMove>> sudokuRegistry = [
 /// Append only, as above.
 const List<GeneratorEntry<TakuzuPuzzle, GridMove>> takuzuRegistry = [
   GeneratorEntry(launchDate, 1, TakuzuV1()),
+];
+
+/// Append only, as above. Crowns appears from [crownsReleaseDate] only: it is
+/// never made, offered or counted for an earlier day.
+const List<GeneratorEntry<CrownsPuzzle, GridMove>> crownsRegistry = [
+  GeneratorEntry(crownsReleaseDate, 1, CrownsV1()),
 ];
 
 /// The entry of [registry] (Lights Out if omitted) in force on [date].
