@@ -36,8 +36,12 @@ class GridRules implements PuzzleRules<GridMove> {
   /// `cell * 16 + value` for every wrong entry counted so far.
   final Set<int> _wrong = {};
 
-  /// `[cell, value, notes]` as they were before each change.
+  /// `[cell, value, notes]` as they were before each change, then `peer,
+  /// notes` for each peer whose notes [clearNote] took a note off with it.
   final List<List<int>> _history = [];
+
+  /// `peer, notes` pairs from [clearNote], for the next change.
+  final List<int> _cleared = [];
   GridHint? _lastHint;
 
   List<int> get cells => UnmodifiableListView(_cells);
@@ -66,6 +70,12 @@ class GridRules implements PuzzleRules<GridMove> {
 
   @override
   MoveResult apply(GridMove move) {
+    final result = _apply(move);
+    _cleared.clear();
+    return result;
+  }
+
+  MoveResult _apply(GridMove move) {
     if (move.action == GridAction.hint) return _hint();
     final cell = move.cell;
     final value = move.value;
@@ -94,8 +104,23 @@ class GridRules implements PuzzleRules<GridMove> {
     return MoveResult.applied;
   }
 
+  /// Takes the pencil note [value] off [cell], if it is there. A tidy-up of the
+  /// notes, not a move: it never counts. Call it just before the move it goes
+  /// with, and that move's undo brings the note back.
+  bool clearNote(int cell, int value) {
+    final bit = 1 << (value - 1);
+    if (_cells[cell] != 0 || _notes[cell] & bit == 0) return false;
+    var recorded = false;
+    for (var i = 0; i < _cleared.length; i += 2) {
+      if (_cleared[i] == cell) recorded = true;
+    }
+    if (!recorded) _cleared.addAll([cell, _notes[cell]]);
+    _notes[cell] &= ~bit;
+    return true;
+  }
+
   void _remember(int cell) {
-    _history.add([cell, _cells[cell], _notes[cell]]);
+    _history.add([cell, _cells[cell], _notes[cell], ..._cleared]);
     _lastHint = null;
   }
 
@@ -123,9 +148,13 @@ class GridRules implements PuzzleRules<GridMove> {
   @override
   bool undo() {
     if (!canUndo) return false;
-    final [cell, value, notes] = _history.removeLast();
+    final [cell, value, notes, ...cleared] = _history.removeLast();
     _cells[cell] = value;
     _notes[cell] = notes;
+    for (var i = 0; i < cleared.length; i += 2) {
+      final peer = cleared[i];
+      if (_cells[peer] == 0 && !isLocked(peer)) _notes[peer] = cleared[i + 1];
+    }
     _lastHint = null;
     return true;
   }
@@ -176,7 +205,8 @@ class GridRules implements PuzzleRules<GridMove> {
     final entries = <Object>[];
     for (final raw in history as List<dynamic>) {
       final entry = List<int>.from(raw as List<dynamic>);
-      if (entry.length != 3 ||
+      if (entry.length < 3 ||
+          entry.length.isEven ||
           entry[0] < 0 ||
           entry[0] >= size ||
           entry[1] < 0 ||
@@ -184,6 +214,14 @@ class GridRules implements PuzzleRules<GridMove> {
           entry[2] < 0 ||
           entry[2] >= 1 << symbols) {
         throw const FormatException('bad history');
+      }
+      for (var i = 3; i < entry.length; i += 2) {
+        if (entry[i] < 0 ||
+            entry[i] >= size ||
+            entry[i + 1] < 0 ||
+            entry[i + 1] >= 1 << symbols) {
+          throw const FormatException('bad history');
+        }
       }
       entries.add(entry);
     }
@@ -243,6 +281,7 @@ class GridRules implements PuzzleRules<GridMove> {
     _history
       ..clear()
       ..addAll(history);
+    _cleared.clear();
     _lastHint = null;
   }
 }

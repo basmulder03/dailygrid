@@ -78,6 +78,21 @@ class ProgressStore {
 
   Future<void> saveTheme(String name) => _prefs.setString(_themeKey, name);
 
+  static String _helperKey(PuzzleKind<Object?, Object?> kind, String id) =>
+      'setting|helper|${kind.id}|$id';
+
+  /// Whether the play helper [id] of [kind] is on, or null if not chosen.
+  bool? helper(PuzzleKind<Object?, Object?> kind, String id) {
+    final value = _prefs.get(_helperKey(kind, id));
+    return value is bool ? value : null;
+  }
+
+  Future<void> saveHelper(
+    PuzzleKind<Object?, Object?> kind,
+    String id,
+    bool on,
+  ) => _prefs.setBool(_helperKey(kind, id), on);
+
   static String _key(
     String type,
     PuzzleKind<Object?, Object?> kind,

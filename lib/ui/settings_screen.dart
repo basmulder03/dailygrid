@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_version.dart';
 import '../data/app_model.dart';
+import 'puzzle_view.dart';
 
 /// A titled block of the settings screen.
 class SettingsSection {
@@ -34,10 +35,43 @@ Widget _about(AppModel model) => const Column(
   ],
 );
 
+/// One switch per play helper, under the name of its puzzle. Puzzles without
+/// helpers have no entry.
+Widget _helpers(
+  BuildContext context,
+  AppModel model,
+  List<PuzzleView<Object?, Object?>> puzzles,
+) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    for (final view in puzzles)
+      if (view.helpers.isNotEmpty) ...[
+        Text(view.kind.title, style: Theme.of(context).textTheme.titleMedium),
+        for (final helper in view.helpers)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(helper.title),
+            subtitle: Text(helper.description),
+            value: model.helperOn(
+              view.kind,
+              helper.id,
+              defaultOn: helper.defaultOn,
+            ),
+            onChanged: (on) => model.setHelper(view.kind, helper.id, on),
+          ),
+      ],
+  ],
+);
+
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.model});
+  const SettingsScreen({
+    super.key,
+    required this.model,
+    this.puzzles = const [],
+  });
 
   final AppModel model;
+  final List<PuzzleView<Object?, Object?>> puzzles;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -59,6 +93,15 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   section.build(model),
+                  const SizedBox(height: 24),
+                ],
+                if (puzzles.any((view) => view.helpers.isNotEmpty)) ...[
+                  Text(
+                    'Play helpers',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  _helpers(context, model, puzzles),
                   const SizedBox(height: 24),
                 ],
               ],

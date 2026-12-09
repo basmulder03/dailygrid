@@ -26,6 +26,46 @@ class GridStyle {
   final int keysPerRow;
 }
 
+/// Which play helpers a grid shows. They only read the board as it is on
+/// screen, never the solution.
+class GridHelpers {
+  const GridHelpers({
+    this.peers = false,
+    this.sameDigit = false,
+    this.fullKeys = false,
+    this.clearNotes = false,
+    this.conflicts = false,
+    this.counts = false,
+    this.complete = false,
+    this.triples = false,
+  });
+
+  /// Shade the row, column and box (if the grid has boxes) of the selection.
+  final bool peers;
+
+  /// Shade the cells holding the selected cell's digit.
+  final bool sameDigit;
+
+  /// Disable the key of a digit that is on the board as often as the grid is
+  /// wide.
+  final bool fullKeys;
+
+  /// Take a digit off the notes of its peers when it is entered.
+  final bool clearNotes;
+
+  /// Mark entries that repeat in a row, column or box.
+  final bool conflicts;
+
+  /// Show what each row and column still needs of every symbol.
+  final bool counts;
+
+  /// Mark rows and columns that are full and balanced.
+  final bool complete;
+
+  /// Mark three equal symbols in a row.
+  final bool triples;
+}
+
 /// A grid, the keys that fill its selected cell, and the hint button. Tapping a
 /// cell only selects it, so nothing counts until a key is chosen.
 class GridBoard extends StatefulWidget {
@@ -34,11 +74,13 @@ class GridBoard extends StatefulWidget {
     required this.rules,
     required this.style,
     required this.onMove,
+    this.helpers = const GridHelpers(),
   });
 
   final GridRules rules;
   final GridStyle style;
   final ValueChanged<GridMove> onMove;
+  final GridHelpers helpers;
 
   @override
   State<GridBoard> createState() => _GridBoardState();
@@ -50,10 +92,92 @@ class _GridBoardState extends State<GridBoard> {
 
   GridRules get rules => widget.rules;
   GridStyle get style => widget.style;
+  GridHelpers get helpers => widget.helpers;
+
+  /// The cells that share a row, column or box with [cell].
+  Set<int> _peers(int cell) {
+    final size = style.size;
+    final row = cell ~/ size;
+    final column = cell % size;
+    final boxes = style.boxRows < size;
+    return {
+      for (var i = 0; i < size; i++) ...[row * size + i, i * size + column],
+      if (boxes)
+        for (var r = 0; r < style.boxRows; r++)
+          for (var c = 0; c < style.boxColumns; c++)
+            (row ~/ style.boxRows * style.boxRows + r) * size +
+                column ~/ style.boxColumns * style.boxColumns +
+                c,
+    }..remove(cell);
+  }
+
+  /// The cells of row [index] when [rows], else of column [index].
+  List<int> _line(int index, bool rows) => [
+    for (var i = 0; i < style.size; i++)
+      rows ? index * style.size + i : i * style.size + index,
+  ];
+
+  /// Entries that repeat a digit among their peers, or sit in three equal in
+  /// a row. Only what is on the board counts.
+  Set<int> _conflicts() {
+    final cells = rules.cells;
+    final found = <int>{};
+    if (helpers.conflicts) {
+      for (var cell = 0; cell < cells.length; cell++) {
+        if (cells[cell] != 0 &&
+            _peers(cell).any((peer) => cells[peer] == cells[cell])) {
+          found.add(cell);
+        }
+      }
+    }
+    if (helpers.triples) {
+      for (final rows in [true, false]) {
+        for (var index = 0; index < style.size; index++) {
+          final line = _line(index, rows);
+          for (var i = 0; i + 2 < line.length; i++) {
+            final value = cells[line[i]];
+            if (value != 0 &&
+                cells[line[i + 1]] == value &&
+                cells[line[i + 2]] == value) {
+              found.addAll(line.sublist(i, i + 3));
+            }
+          }
+        }
+      }
+    }
+    return found;
+  }
+
+  /// Whether every cell of [line] is filled, with the symbols evenly shared.
+  bool _balanced(List<int> line) {
+    final cells = rules.cells;
+    final each = line.length ~/ style.symbols.length;
+    return style.symbols.length * each == line.length &&
+        [for (final cell in line) cells[cell]].every((v) => v != 0) &&
+        [
+          for (var v = 1; v <= style.symbols.length; v++)
+            line.where((cell) => cells[cell] == v).length,
+        ].every((n) => n == each);
+  }
+
+  bool _keyFull(int value) =>
+      helpers.fullKeys &&
+      value != 0 &&
+      rules.cells.where((v) => v == value).length >= style.size;
 
   void _enter(int value) {
     final cell = _selected;
     if (cell == null) return;
+    if (helpers.clearNotes &&
+        !_noting &&
+        value != 0 &&
+        !rules.isLocked(cell) &&
+        rules.cells[cell] != value) {
+      // Before the move, so that it is saved with it.
+      for (final peer in _peers(cell)) {
+        rules.clearNote(peer, value);
+      }
+    }
     widget.onMove(
       _noting && value != 0
           ? GridMove.note(cell, value)
@@ -76,29 +200,77 @@ class _GridBoardState extends State<GridBoard> {
     final selected = _selected;
     final editable = selected != null && !rules.isLocked(selected);
     final hint = rules.lastHint;
+    final conflicts = _conflicts();
+    final peers = selected != null && helpers.peers
+        ? _peers(selected)
+        : const <int>{};
+    final digit = selected == null ? 0 : rules.cells[selected];
+    final grid = Container(
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: colors.onSurface, width: 2),
+      ),
+      child: Column(
+        children: [
+          for (var row = 0; row < style.size; row++)
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var column = 0; column < style.size; column++)
+                    Expanded(
+                      child: _cell(
+                        row * style.size + column,
+                        conflict: conflicts.contains(row * style.size + column),
+                        peer: peers.contains(row * style.size + column),
+                        sameDigit:
+                            helpers.sameDigit &&
+                            digit != 0 &&
+                            rules.cells[row * style.size + column] == digit,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    final lines = helpers.counts || helpers.complete;
     return Column(
       children: [
         AspectRatio(
           aspectRatio: 1,
-          child: Container(
-            foregroundDecoration: BoxDecoration(
-              border: Border.all(color: colors.onSurface, width: 2),
-            ),
-            child: Column(
-              children: [
-                for (var row = 0; row < style.size; row++)
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var column = 0; column < style.size; column++)
-                          Expanded(child: _cell(row * style.size + column)),
-                      ],
+          // The labels take one more row and column of the same cell size.
+          child: !lines
+              ? grid
+              : Column(
+                  children: [
+                    Expanded(
+                      flex: style.size,
+                      child: Row(
+                        children: [
+                          Expanded(flex: style.size, child: grid),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                for (var i = 0; i < style.size; i++)
+                                  Expanded(child: _lineLabel(i, true)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
-            ),
-          ),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < style.size; i++)
+                            Expanded(child: _lineLabel(i, false)),
+                          const Expanded(child: SizedBox.shrink()),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
         ),
         const SizedBox(height: 8),
         if (hint != null)
@@ -132,7 +304,51 @@ class _GridBoardState extends State<GridBoard> {
     );
   }
 
-  Widget _cell(int cell) {
+  /// What row or column [index] still needs, or a tick once it is complete.
+  Widget _lineLabel(int index, bool row) {
+    final colors = Theme.of(context).colorScheme;
+    final cells = rules.cells;
+    final line = _line(index, row);
+    final name = '${row ? 'Row' : 'Column'} ${index + 1}';
+    if (helpers.complete && _balanced(line)) {
+      return Semantics(
+        label: '$name complete',
+        excludeSemantics: true,
+        child: Icon(Icons.check, size: 14, color: colors.primary),
+      );
+    }
+    if (!helpers.counts) return const SizedBox.shrink();
+    final each = line.length / style.symbols.length;
+    final left = [
+      for (var v = 1; v <= style.symbols.length; v++)
+        each.round() - line.where((cell) => cells[cell] == v).length,
+    ];
+    final over = left.any((n) => n < 0);
+    return Semantics(
+      label:
+          '$name needs ${[for (final (i, n) in left.indexed) '$n of '
+                '${style.symbols[i]}'].join(', ')}',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: FittedBox(
+          child: Text(
+            left.join('/'),
+            style: TextStyle(
+              color: over ? colors.error : colors.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _cell(
+    int cell, {
+    required bool conflict,
+    required bool peer,
+    required bool sameDigit,
+  }) {
     final colors = Theme.of(context).colorScheme;
     final value = rules.cells[cell];
     final notes = rules.notes[cell];
@@ -146,6 +362,10 @@ class _GridBoardState extends State<GridBoard> {
         ? colors.errorContainer
         : hinted
         ? colors.tertiaryContainer
+        : sameDigit
+        ? colors.secondaryContainer
+        : peer
+        ? colors.primaryContainer.withValues(alpha: 0.4)
         : given
         ? colors.surfaceContainerHighest
         : colors.surface;
@@ -156,6 +376,8 @@ class _GridBoardState extends State<GridBoard> {
         ? colors.onErrorContainer
         : hinted
         ? colors.onTertiaryContainer
+        : conflict
+        ? colors.error
         : given
         ? colors.onSurface
         : colors.primary;
@@ -176,6 +398,7 @@ class _GridBoardState extends State<GridBoard> {
         if (given) 'given',
         if (hinted) 'hint, locked',
         if (wrong) 'mistake',
+        if (conflict) 'conflict',
         if (notes != 0)
           'notes ${[for (var i = 0; i < style.symbols.length; i++)
             if (notes & (1 << i) != 0) style.symbols[i]].join(' ')}',
@@ -207,7 +430,16 @@ class _GridBoardState extends State<GridBoard> {
                         color: foreground,
                         fontWeight: given ? FontWeight.bold : FontWeight.normal,
                         // Marks a mistake without relying on colour.
-                        decoration: wrong ? TextDecoration.lineThrough : null,
+                        decoration: wrong && conflict
+                            ? TextDecoration.combine([
+                                TextDecoration.lineThrough,
+                                TextDecoration.underline,
+                              ])
+                            : wrong
+                            ? TextDecoration.lineThrough
+                            : conflict
+                            ? TextDecoration.underline
+                            : null,
                         decorationColor: foreground,
                         decorationThickness: 2,
                       ),
@@ -235,7 +467,7 @@ class _GridBoardState extends State<GridBoard> {
           value,
           Text(style.symbols[value - 1]),
           '${_noting ? 'Note' : 'Enter'} ${style.symbols[value - 1]}',
-          editable,
+          editable && !_keyFull(value),
         ),
       _key(0, const Icon(Icons.backspace_outlined), 'Erase', editable),
     ];

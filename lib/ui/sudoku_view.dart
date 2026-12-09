@@ -6,6 +6,7 @@ import '../core/puzzle.dart';
 import '../core/sudoku.dart';
 import '../core/sudoku_kind.dart';
 import 'grid_board.dart';
+import 'play_helper.dart';
 import 'puzzle_view.dart';
 
 class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
@@ -54,7 +55,58 @@ class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
     ),
   );
 
+  static const _peers = PlayHelper(
+    'peers',
+    'Highlight row, column and box',
+    'Shades the row, column and box of the selected cell.',
+  );
+  static const _sameDigit = PlayHelper(
+    'sameDigit',
+    'Highlight the same digit',
+    'Shades every cell holding the digit of the selected cell.',
+  );
+  static const _fullKeys = PlayHelper(
+    'fullKeys',
+    'Disable a finished digit',
+    'Turns off a number key once all nine of that digit are on the board.',
+  );
+  static const _clearNotes = PlayHelper(
+    'clearNotes',
+    'Clear notes of a placed digit',
+    'Removes a digit from the notes in its row, column and box when you '
+        'enter it.',
+  );
+  static const _conflicts = PlayHelper(
+    'conflicts',
+    'Mark duplicates',
+    'Marks entries that repeat a digit in a row, column or box. This is not '
+        'a mistake and does not check against the solution.',
+  );
+
   @override
-  Widget board(PuzzleRules<GridMove> rules, ValueChanged<GridMove> onMove) =>
-      GridBoard(rules: rules as GridRules, style: _style, onMove: onMove);
+  List<PlayHelper> get helpers => const [
+    _peers,
+    _sameDigit,
+    _fullKeys,
+    _clearNotes,
+    _conflicts,
+  ];
+
+  @override
+  Widget board(
+    PuzzleRules<GridMove> rules,
+    ValueChanged<GridMove> onMove,
+    bool Function(PlayHelper helper) isOn,
+  ) => GridBoard(
+    rules: rules as GridRules,
+    style: _style,
+    onMove: onMove,
+    helpers: GridHelpers(
+      peers: isOn(_peers),
+      sameDigit: isOn(_sameDigit),
+      fullKeys: isOn(_fullKeys),
+      clearNotes: isOn(_clearNotes),
+      conflicts: isOn(_conflicts),
+    ),
+  );
 }

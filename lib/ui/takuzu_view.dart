@@ -8,6 +8,7 @@ import '../core/puzzle.dart';
 import '../core/takuzu.dart';
 import '../core/takuzu_kind.dart';
 import 'grid_board.dart';
+import 'play_helper.dart';
 import 'puzzle_view.dart';
 
 class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
@@ -49,8 +50,38 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
     ),
   );
 
+  static const _peers = PlayHelper(
+    'peers',
+    'Highlight row and column',
+    'Shades the row and column of the selected cell.',
+  );
+  static const _counts = PlayHelper(
+    'counts',
+    'Show remaining 0s and 1s',
+    'Beside each row and under each column: how many 0s and 1s it still '
+        'needs.',
+  );
+  static const _complete = PlayHelper(
+    'complete',
+    'Mark completed rows and columns',
+    'Ticks a row or column that is full with as many 0s as 1s.',
+  );
+  static const _triples = PlayHelper(
+    'triples',
+    'Mark three in a row',
+    'Marks three equal symbols next to each other. This is not a mistake '
+        'and does not check against the solution.',
+  );
+
   @override
-  Widget board(PuzzleRules<GridMove> rules, ValueChanged<GridMove> onMove) {
+  List<PlayHelper> get helpers => const [_peers, _counts, _complete, _triples];
+
+  @override
+  Widget board(
+    PuzzleRules<GridMove> rules,
+    ValueChanged<GridMove> onMove,
+    bool Function(PlayHelper helper) isOn,
+  ) {
     final grid = rules as GridRules;
     final size = sqrt(grid.givens.length).round();
     return GridBoard(
@@ -63,6 +94,12 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
         keysPerRow: 3,
       ),
       onMove: onMove,
+      helpers: GridHelpers(
+        peers: isOn(_peers),
+        counts: isOn(_counts),
+        complete: isOn(_complete),
+        triples: isOn(_triples),
+      ),
     );
   }
 }
