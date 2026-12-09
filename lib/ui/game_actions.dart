@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Undo and restart of the game, offered to a board that puts them on its own
+/// Undo, restart and settings of the game, offered to a board that puts them on its own
 /// action row next to its other actions.
 class GameActions extends InheritedWidget {
   const GameActions({
@@ -8,6 +8,7 @@ class GameActions extends InheritedWidget {
     required this.canUndo,
     required this.onUndo,
     required this.onRestart,
+    this.onSettings,
     required super.child,
   });
 
@@ -15,9 +16,14 @@ class GameActions extends InheritedWidget {
   final VoidCallback onUndo;
   final VoidCallback onRestart;
 
+  /// Opens the puzzle settings; null shows no button.
+  final VoidCallback? onSettings;
+
   static GameActions? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GameActions>();
 
   @override
-  bool updateShouldNotify(GameActions old) => canUndo != old.canUndo;
+  bool updateShouldNotify(GameActions old) =>
+      canUndo != old.canUndo ||
+      (onSettings == null) != (old.onSettings == null);
 }

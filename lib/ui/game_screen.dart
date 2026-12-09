@@ -98,12 +98,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       appBar: AppBar(
         title: Text('${daily.kind.title}, ${difficultyName(daily.difficulty)}'),
         actions: [
-          if (widget.view.helpers.isNotEmpty)
-            IconButton(
-              tooltip: 'Puzzle settings',
-              icon: const Icon(Icons.tune),
-              onPressed: _showSettings,
-            ),
           IconButton(
             tooltip: 'How to play',
             icon: const Icon(Icons.help_outline),
@@ -165,6 +159,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         canUndo: _session.canUndo,
         onUndo: _session.undo,
         onRestart: _session.restart,
+        onSettings: widget.view.helpers.isNotEmpty ? _showSettings : null,
         child: widget.view.board(
           _session.rules,
           _session.press,
@@ -190,6 +185,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               icon: const Icon(Icons.restart_alt),
               onPressed: _session.restart,
             ),
+            if (widget.view.helpers.isNotEmpty)
+              IconButton.outlined(
+                tooltip: 'Puzzle settings',
+                icon: const Icon(Icons.tune),
+                onPressed: _showSettings,
+              ),
           ],
         ),
       ],

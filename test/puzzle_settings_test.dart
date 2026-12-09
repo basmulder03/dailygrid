@@ -1,9 +1,12 @@
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
+import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
+import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:dailygrid/ui/sudoku_view.dart';
+import 'package:dailygrid/ui/takuzu_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,18 +15,26 @@ import 'fake_puzzle.dart';
 import 'pump.dart';
 
 final _easy = find.byKey(const ValueKey('difficulty-easy'));
-const _seen = {'seen|howto|fake': true, 'seen|howto|sudoku': true};
+const _seen = {
+  'seen|howto|fake': true,
+  'seen|howto|sudoku': true,
+  'seen|howto|takuzu': true,
+};
 final _settings = find.byTooltip('Puzzle settings');
 
 /// Opens today's easy Sudoku, waiting for the real isolate that makes it.
-Future<void> _openSudoku(WidgetTester tester, AppModel model) async {
+Future<void> _openSudoku(
+  WidgetTester tester,
+  AppModel model, {
+  PuzzleKind<Object?, Object?> kind = sudokuKind,
+}) async {
   await tester.ensureVisible(_easy);
   await tester.pumpAndSettle();
   await tester.tap(_easy);
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
   for (var i = 0; i < 2000; i++) {
-    if (model.dailies.ready(sudokuKind, model.today, Difficulty.easy) != null) {
+    if (model.dailies.ready(kind, model.today, Difficulty.easy) != null) {
       break;
     }
     await tester.runAsync(
@@ -185,4 +196,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  for (final dark in [false, true]) {
+    for (final puzzle in <(String, PuzzleView<Object?, Object?>, PuzzleKind)>[
+      ('Sudoku', const SudokuView(), sudokuKind),
+      ('Takuzu', const TakuzuView(), takuzuKind),
+    ]) {
+      testWidgets('${puzzle.$1} action row stays on one line at 2x text '
+          '${dark ? 'dark' : 'light'}', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        tester.platformDispatcher.platformBrightnessTestValue = dark
+            ? Brightness.dark
+            : Brightness.light;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        final model = await pumpPhone(
+          tester,
+          prefs: _seen,
+          puzzles: [puzzle.$2],
+        );
+        await _openSudoku(tester, model, kind: puzzle.$3);
+        final buttons = [
+          for (final tip in ['Hint', 'Undo', 'Restart', 'Puzzle settings'])
+            find.byTooltip(tip),
+        ];
+        await tester.ensureVisible(buttons.last);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final ys = [for (final b in buttons) tester.getCenter(b).dy];
+        expect(ys.toSet().length, 1, reason: '$ys');
+        for (final b in buttons) {
+          final box = tester.getRect(b);
+          expect(box.left, greaterThanOrEqualTo(0));
+          expect(box.right, lessThanOrEqualTo(360));
+        }
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.byTooltip('Puzzle settings'),
+          ),
+          findsNothing,
+        );
+      });
+    }
+  }
 }
