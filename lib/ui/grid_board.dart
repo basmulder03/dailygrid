@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/grid.dart';
 import '../core/grid_rules.dart';
+import 'buttons.dart';
 
 /// How the grid of one puzzle looks.
 class GridStyle {
@@ -259,10 +260,7 @@ class _GridBoardState extends State<GridBoard> {
         excludeSemantics: true,
         child: FilledButton.tonal(
           key: ValueKey('key-$value'),
-          style: FilledButton.styleFrom(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(0, 44),
-          ),
+          style: keyButtonStyle,
           onPressed: enabled ? () => _enter(value) : null,
           child: FittedBox(fit: BoxFit.scaleDown, child: child),
         ),
