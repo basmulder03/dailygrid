@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_version.dart';
 import '../data/app_model.dart';
+import 'puzzle_settings.dart';
 import 'puzzle_view.dart';
 
 /// A titled block of the settings screen.
@@ -47,18 +48,7 @@ Widget _helpers(
     for (final view in puzzles)
       if (view.helpers.isNotEmpty) ...[
         Text(view.kind.title, style: Theme.of(context).textTheme.titleMedium),
-        for (final helper in view.helpers)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(helper.title),
-            subtitle: Text(helper.description),
-            value: model.helperOn(
-              view.kind,
-              helper.id,
-              defaultOn: helper.defaultOn,
-            ),
-            onChanged: (on) => model.setHelper(view.kind, helper.id, on),
-          ),
+        ...helperSwitches(model, view),
       ],
   ],
 );

@@ -8,6 +8,7 @@ import '../data/game_session.dart';
 import 'format.dart';
 import 'game_actions.dart';
 import 'how_to.dart';
+import 'puzzle_settings.dart';
 import 'puzzle_view.dart';
 import 'scoreboard.dart';
 
@@ -55,6 +56,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     widget.model.store.markHowToSeen(widget.view.kind);
     await showHowTo(context, widget.view);
     _howToOpen = false;
+    if (mounted) _session.release();
+  }
+
+  Future<void> _showSettings() async {
+    if (!mounted) return;
+    _session.hold();
+    await showPuzzleSettings(context, widget.model, widget.view);
     if (mounted) _session.release();
   }
 
@@ -151,6 +159,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         canUndo: _session.canUndo,
         onUndo: _session.undo,
         onRestart: _session.restart,
+        onSettings: widget.view.helpers.isNotEmpty ? _showSettings : null,
         child: widget.view.board(
           _session.rules,
           _session.press,
@@ -176,6 +185,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               icon: const Icon(Icons.restart_alt),
               onPressed: _session.restart,
             ),
+            if (widget.view.helpers.isNotEmpty)
+              IconButton.outlined(
+                tooltip: 'Puzzle settings',
+                icon: const Icon(Icons.tune),
+                onPressed: _showSettings,
+              ),
           ],
         ),
       ],

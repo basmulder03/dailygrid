@@ -334,6 +334,12 @@ class _GridBoardState extends State<GridBoard> {
             icon: const Icon(Icons.restart_alt),
             onPressed: game.onRestart,
           ),
+          if (game.onSettings != null)
+            IconButton.outlined(
+              tooltip: 'Puzzle settings',
+              icon: const Icon(Icons.tune),
+              onPressed: game.onSettings,
+            ),
         ],
       ],
     );
