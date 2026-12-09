@@ -1,0 +1,121 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../core/calendar_date.dart';
+import '../core/puzzle.dart';
+import '../core/registry.dart';
+import '../data/app_model.dart';
+import 'format.dart';
+import 'puzzle_view.dart';
+
+enum _Done { none, partly, all }
+
+/// One line of playable days, launch to today, opening at today.
+class DateStrip extends StatelessWidget {
+  const DateStrip({super.key, required this.model, required this.puzzles});
+
+  final AppModel model;
+  final List<PuzzleView<Object?, Object?>> puzzles;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    return SizedBox(
+      height: 28 + scaler.scale(56),
+      // Reversed: offset zero is today, at the right-hand end.
+      child: ListView.builder(
+        key: const ValueKey('date-strip'),
+        scrollDirection: Axis.horizontal,
+        reverse: true,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        itemExtent: max(56, scaler.scale(44)),
+        itemCount: model.today.daysSince(launchDate) + 1,
+        itemBuilder: (context, index) =>
+            _day(context, model.today.addDays(-index)),
+      ),
+    );
+  }
+
+  _Done _done(CalendarDate day) {
+    final solved = [
+      for (final view in puzzles)
+        for (final difficulty in Difficulty.values)
+          model.result(day, difficulty, kind: view.kind) != null,
+    ];
+    if (!solved.contains(true)) return _Done.none;
+    return solved.contains(false) ? _Done.partly : _Done.all;
+  }
+
+  Widget _day(BuildContext context, CalendarDate day) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final selected = day == model.selected;
+    final today = day == model.today;
+    final done = _done(day);
+    final foreground = selected ? colors.onPrimary : colors.onSurface;
+    final small = theme.textTheme.labelSmall?.copyWith(color: foreground);
+    final radius = BorderRadius.circular(12);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: [
+        longDate(day),
+        if (today) 'today',
+        if (done == _Done.all) 'all solved',
+        if (done == _Done.partly) 'partly solved',
+      ].join(', '),
+      onTap: () => model.select(day),
+      excludeSemantics: true,
+      child: InkWell(
+        key: ValueKey('day-$day'),
+        borderRadius: radius,
+        onTap: () => model.select(day),
+        child: Container(
+          margin: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            color: selected ? colors.primary : null,
+            border: today
+                ? Border.all(color: colors.primary, width: 2)
+                : Border.all(color: colors.outlineVariant),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              children: [
+                Text(
+                  weekdayNames[day.weekday - 1].substring(0, 3),
+                  style: small,
+                ),
+                Text(
+                  '${day.day}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: foreground,
+                  ),
+                ),
+                Text(monthNames[day.month - 1].substring(0, 3), style: small),
+                SizedBox(
+                  height: 14,
+                  child: switch (done) {
+                    _Done.none => null,
+                    _Done.partly => Icon(
+                      Icons.timelapse,
+                      size: 14,
+                      color: foreground,
+                    ),
+                    _Done.all => Icon(
+                      Icons.check_circle,
+                      size: 14,
+                      color: foreground,
+                    ),
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

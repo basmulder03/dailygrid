@@ -20,6 +20,9 @@ class CalendarDate implements Comparable<CalendarDate> {
   CalendarDate addDays(int days) =>
       CalendarDate.of(DateTime.utc(year, month, day + days));
 
+  /// Whole days from [other] to this day.
+  int daysSince(CalendarDate other) => _utc.difference(other._utc).inDays;
+
   /// 1 is Monday, 7 is Sunday.
   int get weekday => _utc.weekday;
 

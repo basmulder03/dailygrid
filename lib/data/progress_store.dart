@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/calendar_date.dart';
+import '../core/lights_out_kind.dart';
 import '../core/puzzle.dart';
 
 /// The first solve of a puzzle. Replays never replace it.
@@ -11,10 +12,16 @@ class SolveResult {
     required this.moves,
     required this.elapsedMs,
     required this.solvedOn,
+    this.mistakes,
+    this.hints,
   });
 
   final int moves;
   final int elapsedMs;
+
+  /// Null for puzzles that are not scored on them.
+  final int? mistakes;
+  final int? hints;
 
   /// Local date on which it was solved.
   final CalendarDate solvedOn;
@@ -27,25 +34,53 @@ class SavedGame {
     required this.moves,
     required this.elapsedMs,
     required this.history,
+    this.mistakes,
+    this.hints,
   });
 
-  final int board;
+  /// The puzzle's JSON form of the board.
+  final Object board;
   final int moves;
   final int elapsedMs;
 
-  /// Pressed cells that undo can still take back.
-  final List<int> history;
+  /// Moves that undo can still take back, as JSON values.
+  final List<Object> history;
+
+  /// Null for puzzles that are not scored on them.
+  final int? mistakes;
+  final int? hints;
 }
 
+/// Progress per puzzle [kind], date and difficulty.
 class ProgressStore {
   ProgressStore(this._prefs);
 
   final SharedPreferences _prefs;
 
-  static const _resultPrefix = 'result|lightsout|';
+  static const _resultPrefix = 'result|';
+  static const _themeKey = 'setting|theme';
 
-  static String _id(CalendarDate date, Difficulty difficulty) =>
-      '$date|${difficulty.name}';
+  /// Whether the rules of [kind] have been shown.
+  bool howToSeen(PuzzleKind<Object?, Object?> kind) =>
+      _prefs.containsKey('seen|howto|${kind.id}');
+
+  Future<void> markHowToSeen(PuzzleKind<Object?, Object?> kind) =>
+      _prefs.setBool('seen|howto|${kind.id}', true);
+
+  /// The stored name of the chosen theme, or null.
+  String? get theme {
+    final value = _prefs.get(_themeKey);
+    return value is String ? value : null;
+  }
+
+  Future<void> saveTheme(String name) => _prefs.setString(_themeKey, name);
+
+  static String _key(
+    String type,
+    PuzzleKind<Object?, Object?> kind,
+    CalendarDate date,
+    Difficulty difficulty,
+  ) => '$type|${kind.id}|$date|${difficulty.name}';
 
   /// The entry at [key] decoded by [decode], or null if missing or unreadable.
   T? _read<T>(String key, T Function(Map<String, dynamic> json) decode) {
@@ -59,22 +94,28 @@ class ProgressStore {
     }
   }
 
-  SolveResult? result(CalendarDate date, Difficulty difficulty) => _read(
-    '$_resultPrefix${_id(date, difficulty)}',
-    (json) => SolveResult(
-      moves: json['moves'] as int,
-      elapsedMs: json['elapsedMs'] as int,
-      solvedOn: CalendarDate.parse(json['solvedOn'] as String),
-    ),
+  static SolveResult _solveResult(Map<String, dynamic> json) => SolveResult(
+    moves: json['moves'] as int,
+    elapsedMs: json['elapsedMs'] as int,
+    solvedOn: CalendarDate.parse(json['solvedOn'] as String),
+    mistakes: json['mistakes'] as int?,
+    hints: json['hints'] as int?,
   );
+
+  SolveResult? result(
+    CalendarDate date,
+    Difficulty difficulty, {
+    PuzzleKind<Object?, Object?> kind = lightsOutKind,
+  }) => _read(_key('result', kind, date, difficulty), _solveResult);
 
   /// Stores [result] unless this puzzle already has one.
   Future<void> recordResult(
     CalendarDate date,
     Difficulty difficulty,
-    SolveResult result,
-  ) async {
-    final key = '$_resultPrefix${_id(date, difficulty)}';
+    SolveResult result, {
+    PuzzleKind<Object?, Object?> kind = lightsOutKind,
+  }) async {
+    final key = _key('result', kind, date, difficulty);
     if (_prefs.containsKey(key)) return;
     await _prefs.setString(
       key,
@@ -82,48 +123,62 @@ class ProgressStore {
         'moves': result.moves,
         'elapsedMs': result.elapsedMs,
         'solvedOn': result.solvedOn.toString(),
+        'mistakes': ?result.mistakes,
+        'hints': ?result.hints,
       }),
     );
   }
 
-  SavedGame? savedGame(CalendarDate date, Difficulty difficulty) => _read(
-    'game|lightsout|${_id(date, difficulty)}',
-    (json) => SavedGame(
-      board: json['board'] as int,
+  SavedGame? savedGame(
+    CalendarDate date,
+    Difficulty difficulty, {
+    PuzzleKind<Object?, Object?> kind = lightsOutKind,
+  }) => _read(_key('game', kind, date, difficulty), (json) {
+    final saved = kind.decodeBoard(json['board'], json['history']);
+    return SavedGame(
+      board: saved.board,
       moves: json['moves'] as int,
       elapsedMs: json['elapsedMs'] as int,
-      // Copied, so a wrong element fails here and not at the first undo.
-      history: List<int>.from(json['history'] as List<dynamic>),
-    ),
-  );
+      history: saved.history,
+      mistakes: json['mistakes'] as int?,
+      hints: json['hints'] as int?,
+    );
+  });
 
   Future<void> saveGame(
     CalendarDate date,
     Difficulty difficulty,
-    SavedGame game,
-  ) => _prefs.setString(
-    'game|lightsout|${_id(date, difficulty)}',
+    SavedGame game, {
+    PuzzleKind<Object?, Object?> kind = lightsOutKind,
+  }) => _prefs.setString(
+    _key('game', kind, date, difficulty),
     jsonEncode({
       'board': game.board,
       'moves': game.moves,
       'elapsedMs': game.elapsedMs,
       'history': game.history,
+      'mistakes': ?game.mistakes,
+      'hints': ?game.hints,
     }),
   );
 
-  Future<void> clearGame(CalendarDate date, Difficulty difficulty) =>
-      _prefs.remove('game|lightsout|${_id(date, difficulty)}');
+  Future<void> clearGame(
+    CalendarDate date,
+    Difficulty difficulty, {
+    PuzzleKind<Object?, Object?> kind = lightsOutKind,
+  }) => _prefs.remove(_key('game', kind, date, difficulty));
 
-  /// Days on which at least one puzzle was solved on its own date.
+  /// Days on which at least one puzzle of any kind was solved on its own date.
   Set<CalendarDate> sameDaySolves() {
     final days = <CalendarDate>{};
     for (final key in _prefs.getKeys()) {
       if (!key.startsWith(_resultPrefix)) continue;
       try {
-        final parts = key.substring(_resultPrefix.length).split('|');
-        final date = CalendarDate.parse(parts[0]);
-        final solved = result(date, Difficulty.values.byName(parts[1]));
-        if (solved?.solvedOn == date) days.add(date);
+        // result|puzzle|date|difficulty
+        final parts = key.split('|');
+        final date = CalendarDate.parse(parts[2]);
+        Difficulty.values.byName(parts[3]);
+        if (_read(key, _solveResult)?.solvedOn == date) days.add(date);
       } catch (_) {
         // An unreadable key; skip it.
       }

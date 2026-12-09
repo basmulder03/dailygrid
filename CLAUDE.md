@@ -19,8 +19,12 @@ Every day from `launchDate` on is published. Its board and rival scoreboard must
 
 - `lib/core/prng.dart`, `LightsOutV1` in `lib/core/lights_out.dart` (difficulty bands, generator,
   solver tie-breaks, rival names and costs) and the seed format are frozen.
+- So are all of `lib/core/sudoku.dart` (`SudokuV1`) and `lib/core/takuzu.dart` (`TakuzuV1`): generator, logic
+  solver and its order, fallback bank and rivals. `test/sudoku_pinned_test.dart` and
+  `test/takuzu_pinned_test.dart` guard them. The solvers also give the hints.
 - To change behaviour, add a new engine (`LightsOutV2`) and append it to `lightsOutRegistry` in
-  `lib/core/registry.dart` with a future `effectiveFrom`. Never edit or remove an entry.
+  `lib/core/registry.dart` with a future `effectiveFrom`. Never edit or remove an entry. The same goes for
+  the other puzzles and their registries.
 - `test/pinned_test.dart` guards this. If it fails, fix the code, not the pinned values.
 
 ## Layout

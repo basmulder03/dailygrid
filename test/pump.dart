@@ -1,0 +1,38 @@
+import 'package:dailygrid/data/app_model.dart';
+import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/ui/app.dart';
+import 'package:dailygrid/ui/puzzle_view.dart';
+import 'package:dailygrid/ui/puzzles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// The app on a phone [width] logical pixels wide, with [prefs] stored.
+Future<AppModel> pumpPhone(
+  WidgetTester tester, {
+  Map<String, Object> prefs = const {},
+  Clock? clock,
+  Stopwatch Function() stopwatch = Stopwatch.new,
+  double width = 360,
+  List<PuzzleView<Object?, Object?>> puzzles = puzzleViews,
+}) async {
+  tester.view.physicalSize = Size(width * 3, 1920);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  SharedPreferences.setMockInitialValues(Map.of(prefs));
+  final store = ProgressStore(await SharedPreferences.getInstance());
+  final model = AppModel(
+    store,
+    clock: clock ?? () => DateTime(2026, 12, 8, 12),
+    stopwatch: stopwatch,
+  );
+  await tester.pumpWidget(DailygridApp(model: model, puzzles: puzzles));
+  return model;
+}
+
+Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}

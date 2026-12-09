@@ -1,0 +1,68 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../core/grid.dart';
+import '../core/grid_rules.dart';
+import '../core/puzzle.dart';
+import '../core/takuzu.dart';
+import '../core/takuzu_kind.dart';
+import 'grid_board.dart';
+import 'puzzle_view.dart';
+
+class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
+  const TakuzuView();
+
+  @override
+  PuzzleKind<TakuzuPuzzle, GridMove> get kind => takuzuKind;
+
+  @override
+  List<String> get howTo => const [
+    'Takuzu is a square grid of 0s and 1s. Some cells are already filled. '
+        'Easy is 6 by 6, medium 8 by 8, hard 10 by 10.',
+    'Goal: fill every cell so that no row or column has three equal symbols '
+        'next to each other, each has as many 0s as 1s, and no two rows are '
+        'the same, nor two columns. There is one solution.',
+    'Tap a cell, then 0 or 1. Selecting a cell changes nothing.',
+    'A wrong symbol is marked and counts as a mistake once. Hint fills the '
+        'next cell logic can find, names the technique and locks the cell.',
+    'Undo takes back your last change. Restart clears your entries and keeps '
+        'hinted cells. Neither lowers your time, mistakes or hints.',
+  ];
+
+  @override
+  Widget example(BuildContext context) => Semantics(
+    label:
+        'Example: after two 0s side by side, the next cell must be 1, '
+        'because three equal symbols in a row are not allowed.',
+    excludeSemantics: true,
+    child: const Column(
+      children: [
+        Text('What comes after two 0s?', textAlign: TextAlign.center),
+        SizedBox(height: 8),
+        ExampleCells(['1', '0', '0', '', '', ''], marked: 3),
+        Icon(Icons.arrow_downward),
+        ExampleCells(['1', '0', '0', '1', '', ''], marked: 3),
+        SizedBox(height: 8),
+        Text('A third 0 is not allowed.', textAlign: TextAlign.center),
+      ],
+    ),
+  );
+
+  @override
+  Widget board(PuzzleRules<GridMove> rules, ValueChanged<GridMove> onMove) {
+    final grid = rules as GridRules;
+    final size = sqrt(grid.givens.length).round();
+    return GridBoard(
+      rules: grid,
+      style: GridStyle(
+        size: size,
+        symbols: const ['0', '1'],
+        boxRows: size,
+        boxColumns: size,
+        keysPerRow: 3,
+      ),
+      onMove: onMove,
+    );
+  }
+}

@@ -2,18 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../core/lights_out.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
 import '../data/game_session.dart';
 import 'format.dart';
+import 'how_to.dart';
+import 'puzzle_view.dart';
 import 'scoreboard.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, required this.model, required this.daily});
+  const GameScreen({
+    super.key,
+    required this.model,
+    required this.view,
+    required this.daily,
+  });
 
   final AppModel model;
-  final DailyPuzzle daily;
+  final PuzzleView<Object?, Object?> view;
+  final Daily<Object?, Object?> daily;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -22,15 +29,32 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final GameSession _session = GameSession(widget.model, widget.daily);
   late final Timer _tick;
+  bool _howToOpen = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _session.resume();
+    if (widget.model.store.howToSeen(widget.view.kind)) {
+      _session.resume();
+    } else {
+      // Held from the start, so the clock never runs before the rules show.
+      _session.hold();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showHowTo());
+    }
     _tick = Timer.periodic(const Duration(milliseconds: 500), (_) {
       if (!_session.solved) setState(() {});
     });
+  }
+
+  Future<void> _showHowTo() async {
+    if (!mounted || _howToOpen) return;
+    _howToOpen = true;
+    _session.hold();
+    widget.model.store.markHowToSeen(widget.view.kind);
+    await showHowTo(context, widget.view);
+    _howToOpen = false;
+    if (mounted) _session.release();
   }
 
   @override
@@ -63,7 +87,14 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final daily = widget.daily;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Lights Out, ${difficultyName(daily.difficulty)}'),
+        title: Text('${daily.kind.title}, ${difficultyName(daily.difficulty)}'),
+        actions: [
+          IconButton(
+            tooltip: 'How to play',
+            icon: const Icon(Icons.help_outline),
+            onPressed: _showHowTo,
+          ),
+        ],
       ),
       body: SafeArea(
         child: ListenableBuilder(
@@ -94,81 +125,48 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   List<Widget> _playing(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Text('Time ${duration(_session.elapsedMs)}', style: text.titleMedium),
-          Text('Moves ${_session.moves}', style: text.titleMedium),
-        ],
-      ),
-      const SizedBox(height: 12),
-      GridView.count(
-        crossAxisCount: lightsOutSize,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [
-          for (var cell = 0; cell < lightsOutCells; cell++)
-            _Light(
-              cell: cell,
-              on: _session.board & (1 << cell) != 0,
-              onTap: () => _session.press(cell),
+      SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceEvenly,
+          spacing: 16,
+          children: [
+            Text(
+              'Time ${duration(_session.elapsedMs)}',
+              style: text.titleMedium,
             ),
-        ],
-      ),
-      const SizedBox(height: 16),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          OutlinedButton.icon(
-            icon: const Icon(Icons.undo),
-            label: const Text('Undo'),
-            onPressed: _session.canUndo ? _session.undo : null,
-          ),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.restart_alt),
-            label: const Text('Restart'),
-            onPressed: _session.restart,
-          ),
-        ],
-      ),
-    ];
-  }
-}
-
-class _Light extends StatelessWidget {
-  const _Light({required this.cell, required this.on, required this.onTap});
-
-  final int cell;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      container: true,
-      button: true,
-      label:
-          'Row ${cell ~/ lightsOutSize + 1}, '
-          'column ${cell % lightsOutSize + 1}, light ${on ? 'on' : 'off'}',
-      onTap: onTap,
-      excludeSemantics: true,
-      child: Material(
-        color: on ? colors.primary : colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          key: ValueKey('cell-$cell'),
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          // The icon tells on from off without relying on colour.
-          child: Icon(
-            on ? Icons.lightbulb : Icons.circle_outlined,
-            color: on ? colors.onPrimary : colors.outline,
-          ),
+            for (final stat in playingStats(
+              widget.daily.kind.ranking,
+              moves: _session.moves,
+              mistakes: _session.mistakes,
+              hints: _session.hints,
+            ))
+              Text(stat, style: text.titleMedium),
+          ],
         ),
       ),
-    );
+      const SizedBox(height: 12),
+      widget.view.board(_session.rules, _session.press),
+      const SizedBox(height: 16),
+      SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceEvenly,
+          spacing: 16,
+          children: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.undo),
+              label: const Text('Undo'),
+              onPressed: _session.canUndo ? _session.undo : null,
+            ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.restart_alt),
+              label: const Text('Restart'),
+              onPressed: _session.restart,
+            ),
+          ],
+        ),
+      ),
+    ];
   }
 }
