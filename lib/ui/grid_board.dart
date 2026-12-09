@@ -581,8 +581,13 @@ class _GridBoardState extends State<GridBoard> {
             key: ValueKey('key-$value'),
             style: active
                 ? keyButtonStyle.copyWith(
-                    side: WidgetStatePropertyAll(
-                      BorderSide(color: colors.onSecondaryContainer, width: 3),
+                    side: WidgetStateProperty.resolveWith(
+                      (states) => states.contains(WidgetState.focused)
+                          ? BorderSide(color: colors.primary, width: 2)
+                          : BorderSide(
+                              color: colors.onSecondaryContainer,
+                              width: 3,
+                            ),
                     ),
                     textStyle: const WidgetStatePropertyAll(
                       TextStyle(fontWeight: FontWeight.w900),
@@ -660,7 +665,9 @@ class ExampleCells extends StatelessWidget {
                     ? colors.primaryContainer
                     : colors.surfaceContainerHighest,
                 border: Border.all(
-                  color: i == marked ? colors.tertiary : colors.outlineVariant,
+                  color: i == marked
+                      ? colors.tertiary
+                      : boardLine(colors, heavy: false),
                   width: i == marked ? 3 : 1,
                 ),
               ),

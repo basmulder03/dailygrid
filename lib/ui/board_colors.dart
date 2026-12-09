@@ -43,12 +43,16 @@ CellLook cellLook(
     return CellLook(
       background: colors.errorContainer,
       foreground: colors.onErrorContainer,
+      outline: sameDigit ? colors.onErrorContainer : null,
+      outlineWidth: sameDigit ? 2 : 0,
     );
   }
   if (hinted) {
     return CellLook(
       background: colors.tertiaryContainer,
       foreground: colors.onTertiaryContainer,
+      outline: sameDigit ? colors.onTertiaryContainer : null,
+      outlineWidth: sameDigit ? 2 : 0,
     );
   }
   if (sameDigit) {

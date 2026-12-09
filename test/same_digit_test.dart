@@ -143,4 +143,33 @@ void main() {
     expect(same.outline, isNotNull);
     expect(same.background, isNot(plain.background));
   });
+
+  test('conflict, hinted and wrong cells keep the same-digit ring', () {
+    final colors = ColorScheme.fromSeed(seedColor: Colors.indigo);
+    for (final look in [
+      cellLook(colors, sameDigit: true, conflict: true),
+      cellLook(colors, sameDigit: true, hinted: true),
+      cellLook(colors, sameDigit: true, wrong: true),
+    ]) {
+      expect(look.outline, isNotNull);
+      expect(look.outlineWidth, 2);
+    }
+    expect(cellLook(colors, conflict: true).outline, isNull);
+    expect(cellLook(colors, hinted: true).outline, isNull);
+  });
+
+  testWidgets('a focused active key keeps the primary focus border', (
+    tester,
+  ) async {
+    await _pump(tester, {'sameDigit'});
+    await tester.tap(_key(5));
+    await tester.pump();
+    final side = tester.widget<FilledButton>(_key(5)).style!.side!;
+    final colors = Theme.of(tester.element(_key(5))).colorScheme;
+    final active = side.resolve({})!;
+    final focused = side.resolve({WidgetState.focused})!;
+    expect(focused.color, colors.primary);
+    expect(focused.width, 2);
+    expect(focused, isNot(active));
+  });
 }
