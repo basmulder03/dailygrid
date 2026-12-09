@@ -118,8 +118,8 @@ HintWords hintWords(HintExplanation hint) {
       return HintWords(
         _methods[hint.technique.substring(7)]!,
         '$what That removes it as an option from ${hint.eliminated.length} '
-        'cell${hint.eliminated.length == 1 ? '' : 's'} (highlighted). Keep '
-        'going from there: in the end $place can only be $symbol.',
+        'cell${hint.eliminated.length == 1 ? '' : 's'} (highlighted). The '
+        '$symbol at $place cannot be found without this step.',
       );
     case 'sudoku.beyond':
     case 'crowns.beyond':
@@ -135,7 +135,7 @@ HintWords hintWords(HintExplanation hint) {
         _methods['confinement']!,
         'A crown of $unit has to go in one of the marked cells, and every one '
         'of them rules out the outlined cells. So no crown goes there. '
-        'Keep going from there: in the end the crown goes in $place.',
+        'The crown at $place cannot be found without this step.',
       );
     case 'crowns.group':
       final kind = args['unit']! as String;
@@ -150,8 +150,8 @@ HintWords hintWords(HintExplanation hint) {
         _methods['group']!,
         'The crowns of ${names(kind, '${args['indices']}')} can only go in '
         '${names(other, '${args['otherIndices']}')}, one in each. So no other '
-        'cell there (highlighted) holds a crown. Keep going from there: in the '
-        'end the crown goes in $place.',
+        'cell there (highlighted) holds a crown. The crown at $place cannot be '
+        'found without this step.',
       );
     case 'takuzu.pairs':
       final unit = _unit(args);

@@ -97,14 +97,21 @@ class _Step {
   final Map<int, int> cut;
 }
 
-/// The simplest elimination on [cand]: pointing, claiming, then naked pairs
-/// and triples. Null if none removes anything.
-_Step? _elimination(List<int> board, List<int> cand) {
+/// The eliminations on [cand], simplest first: pointing, claiming, then naked
+/// pairs and triples. Each removes something that is not in [banned] (the
+/// digits per cell that must stay).
+Iterable<_Step> _eliminations(
+  List<int> board,
+  List<int> cand,
+  List<int> banned,
+) sync* {
   int bit(int d) => 1 << (d - 1);
   Map<int, int> cutting(Iterable<int> cells, int mask, Set<int> keep) => {
     for (final c in cells)
-      if (board[c] == 0 && !keep.contains(c) && cand[c] & mask != 0)
-        c: cand[c] & mask,
+      if (board[c] == 0 &&
+          !keep.contains(c) &&
+          cand[c] & mask & ~banned[c] != 0)
+        c: cand[c] & mask & ~banned[c],
   };
   // Pointing (box to line) and claiming (line to box).
   for (final claiming in [false, true]) {
@@ -121,9 +128,7 @@ _Step? _elimination(List<int> board, List<int> cand) {
           if (!at.every(other.contains)) continue;
           final cut = cutting(other, bit(d), at.toSet());
           if (cut.isNotEmpty) {
-            return _Step(claiming ? 'claiming' : 'pointing', unit, at, [
-              d,
-            ], cut);
+            yield _Step(claiming ? 'claiming' : 'pointing', unit, at, [d], cut);
           }
         }
       }
@@ -150,7 +155,7 @@ _Step? _elimination(List<int> board, List<int> cand) {
             if (_count(mask) != k) continue;
             final cut = cutting(unit, mask, cells.toSet());
             if (cut.isNotEmpty) {
-              return _Step(
+              yield _Step(
                 k == 2 ? 'nakedPair' : 'nakedTriple',
                 unit,
                 cells,
@@ -163,18 +168,51 @@ _Step? _elimination(List<int> board, List<int> cand) {
       }
     }
   }
+}
+
+/// Follows the simplest eliminations on [cand] until a single turns up, which
+/// it returns, or null if they give out first. [banned] digits stay.
+(int, int, int)? _chain(List<int> board, List<int> cand, List<int> banned) {
+  final work = List.of(cand);
+  for (var guard = 0; guard < 400; guard++) {
+    final single = _single(board, work);
+    if (single != null) return single;
+    final step = _eliminations(board, work, banned).firstOrNull;
+    if (step == null) return null;
+    step.cut.forEach((c, mask) => work[c] &= ~mask);
+  }
   return null;
 }
 
-/// The explanation of the next hint on [board]: the simplest placement there
-/// is, or else the first elimination of the chain of eliminations that leads
-/// to one (its [HintExplanation.cell] and value are where that chain ends).
-/// Candidates are worked out from the board here; the frozen solver only
-/// supplies the answer for a board that these techniques cannot follow.
-HintExplanation? explainSudoku(List<int> board) {
-  final cand = [
-    for (var c = 0; c < 81; c++) board[c] == 0 ? _allowed(board, c) : 0,
+List<int> _candidates(List<int> board) => [
+  for (var c = 0; c < 81; c++) board[c] == 0 ? _allowed(board, c) : 0,
+];
+
+/// Whether the chain of eliminations still ends in the placement of [hint]
+/// when the options that its elimination step removes are kept (for the
+/// tests of an elimination hint: it should not).
+bool sudokuReachesWithout(List<int> board, HintExplanation hint) {
+  final cand = _candidates(board);
+  final mask = [
+    for (final d in '${hint.args['digits']}'.split(', '))
+      1 << (int.parse(d) - 1),
+  ].fold(0, (a, b) => a | b);
+  final banned = [
+    for (var c = 0; c < 81; c++) hint.eliminated.contains(c) ? mask : 0,
   ];
+  final single = _chain(board, cand, banned);
+  return single != null && single.$1 == hint.cell && single.$2 == hint.value;
+}
+
+/// The explanation of the next hint on [board]: the simplest placement there
+/// is, or else the elimination step that the placement at the end of the
+/// chain of eliminations needs (without its removals the chain no longer
+/// reaches that placement). Its [HintExplanation.cell] and value are where
+/// that chain ends. Candidates are worked out from the board here; the frozen
+/// solver only supplies the answer for a board that these techniques cannot
+/// follow or where no single step is needed.
+HintExplanation? explainSudoku(List<int> board) {
+  final cand = _candidates(board);
   HintExplanation make(
     String technique,
     int cell,
@@ -194,57 +232,59 @@ HintExplanation? explainSudoku(List<int> board) {
     args: {'size': 9, ...args},
   );
 
-  _Step? first;
-  final work = List.of(cand);
-  for (var guard = 0; guard < 400; guard++) {
-    final single = _single(board, work);
-    if (single != null) {
-      final (cell, digit, u) = single;
-      if (first != null) {
-        return make(
-          first.technique,
-          cell,
-          digit,
-          focus: first.focus,
-          evidence: first.pattern,
-          eliminated: first.cut.keys.toList()..sort(),
-          args: {'digits': first.digits.join(', ')},
-        );
-      }
-      if (u < 0) {
-        return make(
-          'nakedSingle',
-          cell,
-          digit,
-          evidence: [
-            for (var other = 1; other <= 9; other++)
-              if (other != digit) _holder(board, cell, other),
-          ],
-        );
-      }
-      final unit = _units[u];
-      final evidence = <int>{};
-      for (final other in unit) {
-        if (other != cell && board[other] == 0) {
-          evidence.add(_holder(board, other, digit));
-        }
-      }
+  final direct = _single(board, cand);
+  if (direct != null) {
+    final (cell, digit, u) = direct;
+    if (u < 0) {
       return make(
-        'hiddenSingle',
+        'nakedSingle',
         cell,
         digit,
-        focus: unit,
-        evidence: evidence.toList()..sort(),
-        args: {
-          'unit': const ['row', 'column', 'box'][u ~/ 9],
-          'index': u % 9,
-        },
+        evidence: [
+          for (var other = 1; other <= 9; other++)
+            if (other != digit) _holder(board, cell, other),
+        ],
       );
     }
-    final step = _elimination(board, work);
-    if (step == null) break;
-    first ??= step;
-    step.cut.forEach((c, mask) => work[c] &= ~mask);
+    final unit = _units[u];
+    final evidence = <int>{};
+    for (final other in unit) {
+      if (other != cell && board[other] == 0) {
+        evidence.add(_holder(board, other, digit));
+      }
+    }
+    return make(
+      'hiddenSingle',
+      cell,
+      digit,
+      focus: unit,
+      evidence: evidence.toList()..sort(),
+      args: {
+        'unit': const ['row', 'column', 'box'][u ~/ 9],
+        'index': u % 9,
+      },
+    );
+  }
+  final none = List.filled(81, 0);
+  final target = _chain(board, cand, none);
+  if (target != null) {
+    final (cell, digit, _) = target;
+    // The first step on the board that the placement cannot do without.
+    for (final step in _eliminations(board, cand, none)) {
+      final banned = [for (var c = 0; c < 81; c++) step.cut[c] ?? 0];
+      final single = _chain(board, cand, banned);
+      if (single == null || single.$1 != cell || single.$2 != digit) {
+        return make(
+          step.technique,
+          cell,
+          digit,
+          focus: step.focus,
+          evidence: step.pattern,
+          eliminated: step.cut.keys.toList()..sort(),
+          args: {'digits': step.digits.join(', ')},
+        );
+      }
+    }
   }
   // Beyond singles, pointing, claiming and naked pairs and triples.
   final hint = sudokuHint(board);

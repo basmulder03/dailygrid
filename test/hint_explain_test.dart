@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:dailygrid/core/crowns.dart';
+import 'package:dailygrid/core/crowns_explain.dart';
 import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/grid.dart';
 import 'package:dailygrid/core/grid_rules.dart';
@@ -47,6 +48,16 @@ List<int> _sudokuPeers(int cell) => [
             (c ~/ 27 == cell ~/ 27 && c % 9 ~/ 3 == cell % 9 ~/ 3)))
       c,
 ];
+
+/// An elimination hint is only shown if the placement needs it: keeping what
+/// it removes, the chain of steps no longer reaches that placement.
+void _checkNeeded(HintExplanation h, List<int> cells, List<int>? regions) {
+  if (h.eliminated.isEmpty) return;
+  final reaches = regions == null
+      ? sudokuReachesWithout(cells, h)
+      : crownsReachesWithout(regions, cells, h);
+  expect(reaches, isFalse, reason: '${h.technique} is not needed');
+}
 
 /// Checks that the premises of [h] hold on [cells] and force its value.
 void _checkPremises(
@@ -435,6 +446,13 @@ void main() {
                 rules.solution,
                 rules is CrownsRules ? rules.regions : null,
               );
+              if (name != 'takuzu') {
+                _checkNeeded(
+                  h,
+                  before,
+                  rules is CrownsRules ? rules.regions : null,
+                );
+              }
               expect(rules.fillHint(h), MoveResult.applied);
               expect(rules.cells[h.cell], rules.solution[h.cell]);
               expect(rules.isHinted(h.cell), isTrue);
@@ -527,6 +545,10 @@ void main() {
         }
         counts[h.technique] = (counts[h.technique] ?? 0) + 1;
         _checkPremises(h, List.of(board), solution);
+        _checkNeeded(h, List.of(board), null);
+        if (h.eliminated.isNotEmpty) {
+          counts['needed'] = (counts['needed'] ?? 0) + 1;
+        }
         board[h.cell] = h.value;
       }
     }

@@ -32,10 +32,23 @@ const _unitNames = ['row', 'column', 'region'];
 
 /// The explanation of the next hint on [board] (1 for a crown), or null. It is
 /// the simplest placement there is (the only cell left in a row, column or
-/// region), or else the first confinement of the chain that leads to one, with
-/// [HintExplanation.cell] where that chain ends. The open cells are worked out
+/// region), or else the confinement or group that the placement at the end of
+/// the chain of steps needs (without its cuts the chain no longer ends in that
+/// cell), with [HintExplanation.cell] where that chain ends. The open cells are worked out
 /// here from the board; the frozen solver only answers when they give out.
-HintExplanation? explainCrowns(List<int> regions, List<int> board) {
+HintExplanation? explainCrowns(List<int> regions, List<int> board) =>
+    _explain(regions, board, null);
+
+/// Whether the chain of steps still ends in the crown of [hint] when the cells
+/// that its step rules out are kept (for the tests of an elimination hint: it
+/// should not).
+bool crownsReachesWithout(
+  List<int> regions,
+  List<int> board,
+  HintExplanation hint,
+) => _explain(regions, board, hint.eliminated.toSet())?.cell == hint.cell;
+
+HintExplanation? _explain(List<int> regions, List<int> board, Set<int>? probe) {
   final size = sqrt(regions.length).round();
   final crowns = [
     for (var i = 0; i < board.length; i++)
@@ -62,10 +75,6 @@ HintExplanation? explainCrowns(List<int> regions, List<int> board) {
       board[i] == 0 && !crowns.any((c) => _rules(regions, size, c, i)),
   ];
   final done = [for (final unit in units) unit.any(crowns.contains)];
-  List<int> openOf(int u) => [
-    for (final c in units[u])
-      if (open[c]) c,
-  ];
   HintExplanation make(
     String technique,
     int cell, {
@@ -84,54 +93,28 @@ HintExplanation? explainCrowns(List<int> regions, List<int> board) {
     args: {'size': size, ...args},
   );
 
-  _Cut? first;
-  for (var guard = 0; guard < 200; guard++) {
-    // Only cell left in a unit without a crown.
-    for (var u = 0; u < units.length; u++) {
-      final cells = openOf(u);
-      if (done[u] || cells.length != 1) continue;
-      final cell = cells.first;
-      if (first != null) {
-        return make(
-          first.technique,
-          cell,
-          focus: first.focus,
-          evidence: first.pattern,
-          eliminated: first.cut,
-          args: first.args,
-        );
-      }
-      final evidence = <int>{};
-      for (final other in units[u]) {
-        if (other != cell) {
-          evidence.add(
-            crowns.firstWhere((c) => _rules(regions, size, c, other)),
-          );
-        }
-      }
-      return make(
-        'single',
-        cell,
-        focus: units[u],
-        evidence: evidence.toList()..sort(),
-        args: {'unit': _unitNames[u ~/ size], 'index': u % size},
-      );
-    }
+  // The elimination steps on the open cells [open], simplest first, that cut
+  // only cells outside [banned].
+  Iterable<_Cut> steps(List<bool> open, Set<int> banned) sync* {
+    List<int> openIn(int u) => [
+      for (final c in units[u])
+        if (open[c]) c,
+    ];
     // Confinement: the open cells of a unit leave no room for a crown outside
     // it where they all rule the cell out.
-    _Cut? step;
-    for (var u = 0; u < units.length && step == null; u++) {
-      final cells = openOf(u);
+    for (var u = 0; u < units.length; u++) {
+      final cells = openIn(u);
       if (done[u] || cells.isEmpty) continue;
       final cut = [
         for (var x = 0; x < open.length; x++)
           if (open[x] &&
+              !banned.contains(x) &&
               !units[u].contains(x) &&
               cells.every((c) => _rules(regions, size, x, c)))
             x,
       ];
       if (cut.isNotEmpty) {
-        step = _Cut('confinement', units[u], cells, {
+        yield _Cut('confinement', units[u], cells, {
           'unit': _unitNames[u ~/ size],
           'index': u % size,
         }, cut);
@@ -139,23 +122,23 @@ HintExplanation? explainCrowns(List<int> regions, List<int> board) {
     }
     // Groups: k units of one kind whose open cells lie in just k units of
     // another kind, which keep their crowns there.
-    for (var k = 2; k <= 3 && step == null; k++) {
-      for (var a = 0; a < 3 && step == null; a++) {
-        for (var b = 0; b < 3 && step == null; b++) {
+    for (var k = 2; k <= 3; k++) {
+      for (var a = 0; a < 3; a++) {
+        for (var b = 0; b < 3; b++) {
           if (a == b) continue;
           for (final combo in _combinations(size, k)) {
             final chosen = [for (final i in combo) a * size + i];
             if (chosen.any((u) => done[u])) continue;
-            final cells = {for (final u in chosen) ...openOf(u)};
+            final cells = {for (final u in chosen) ...openIn(u)};
             final touched = {for (final c in cells) indexOf(b, c)};
             if (touched.length != k) continue;
             final cut = [
               for (final i in touched)
-                for (final c in openOf(b * size + i))
-                  if (!cells.contains(c)) c,
+                for (final c in openIn(b * size + i))
+                  if (!cells.contains(c) && !banned.contains(c)) c,
             ];
             if (cut.isEmpty) continue;
-            step = _Cut(
+            yield _Cut(
               'group',
               [for (final u in chosen) ...units[u]],
               cells.toList()..sort(),
@@ -167,15 +150,75 @@ HintExplanation? explainCrowns(List<int> regions, List<int> board) {
               },
               cut..sort(),
             );
-            break;
           }
         }
       }
     }
-    if (step == null) break;
-    first ??= step;
-    for (final c in step.cut) {
-      open[c] = false;
+  }
+
+  // The first unit without a crown that has one open cell left: (unit, cell).
+  (int, int)? lastCell(List<bool> open) {
+    for (var u = 0; u < units.length; u++) {
+      final cells = [
+        for (final c in units[u])
+          if (open[c]) c,
+      ];
+      if (!done[u] && cells.length == 1) return (u, cells.first);
+    }
+    return null;
+  }
+
+  // Follows the simplest steps until a cell is the last one of a unit.
+  (int, int)? chain(Set<int> banned) {
+    final work = List.of(open);
+    for (var guard = 0; guard < 200; guard++) {
+      final single = lastCell(work);
+      if (single != null) return single;
+      final step = steps(work, banned).firstOrNull;
+      if (step == null) return null;
+      for (final c in step.cut) {
+        work[c] = false;
+      }
+    }
+    return null;
+  }
+
+  if (probe != null) {
+    final end = chain(probe);
+    return end == null ? null : make('single', end.$2);
+  }
+  final direct = lastCell(open);
+  if (direct != null) {
+    final (u, cell) = direct;
+    final evidence = <int>{};
+    for (final other in units[u]) {
+      if (other != cell) {
+        evidence.add(crowns.firstWhere((c) => _rules(regions, size, c, other)));
+      }
+    }
+    return make(
+      'single',
+      cell,
+      focus: units[u],
+      evidence: evidence.toList()..sort(),
+      args: {'unit': _unitNames[u ~/ size], 'index': u % size},
+    );
+  }
+  final target = chain({});
+  if (target != null) {
+    // The first step on the board that the placement cannot do without.
+    for (final step in steps(open, {})) {
+      final single = chain(step.cut.toSet());
+      if (single == null || single.$2 != target.$2) {
+        return make(
+          step.technique,
+          target.$2,
+          focus: step.focus,
+          evidence: step.pattern,
+          eliminated: step.cut,
+          args: step.args,
+        );
+      }
     }
   }
   // Beyond what is explained here.
