@@ -13,6 +13,9 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
   PuzzleKind<LightsOutPuzzle, int> get kind => lightsOutKind;
 
   @override
+  String get icon => 'lights_out';
+
+  @override
   List<String> get howTo => const [
     'Lights Out is a square of 25 lights. Some are on, some are off.',
     'Tap a light to flip it together with the lights directly above, below, '

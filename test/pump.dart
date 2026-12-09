@@ -5,7 +5,8 @@ import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/ui/app.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:dailygrid/ui/puzzles.dart';
-import 'package:flutter/material.dart';
+import 'package:dailygrid/ui/svg_icon.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,6 +21,7 @@ Future<AppModel> pumpPhone(
   Generate? generate,
   bool pregenerate = false,
 }) async {
+  await tester.runAsync(() => SvgIcons.load(rootBundle));
   tester.view.physicalSize = Size(width * 3, 1920);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
