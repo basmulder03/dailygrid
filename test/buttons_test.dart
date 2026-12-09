@@ -90,7 +90,7 @@ void main() {
             );
             final shape = material.shape! as RoundedRectangleBorder;
             final radius = (shape.borderRadius as BorderRadius).topLeft.x;
-            expect(radius, inInclusiveRange(8, 10),);
+            expect(radius, inInclusiveRange(8, 10));
             expect(radius, lessThan(size.height / 2));
           }
         }
