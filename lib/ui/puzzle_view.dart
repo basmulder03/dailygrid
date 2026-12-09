@@ -9,6 +9,9 @@ abstract class PuzzleView<P, M> {
 
   PuzzleKind<P, M> get kind;
 
+  /// The name of the icon in `assets/icons`, without the extension.
+  String get icon;
+
   /// The rules and goal in plain language, one paragraph each, for someone who
   /// has never seen the puzzle.
   List<String> get howTo;

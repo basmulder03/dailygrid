@@ -23,10 +23,10 @@ class FakeEngine implements PuzzleEngine<String, String> {
 }
 
 class FakeKind extends PuzzleKind<String, String> {
-  const FakeKind();
+  const FakeKind({this.id = 'fake'});
 
   @override
-  String get id => 'fake';
+  final String id;
 
   @override
   String get title => 'Fake';
@@ -91,10 +91,15 @@ class FakeRules implements PuzzleRules<String> {
 }
 
 class FakeView extends PuzzleView<String, String> {
-  const FakeView();
+  const FakeView({this.id = 'fake', this.icon = 'app'});
+
+  final String id;
 
   @override
-  PuzzleKind<String, String> get kind => const FakeKind();
+  final String icon;
+
+  @override
+  PuzzleKind<String, String> get kind => FakeKind(id: id);
 
   @override
   List<String> get howTo => const ['Press finish.'];

@@ -10,8 +10,11 @@ import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/data/unlock.dart';
 import 'package:dailygrid/ui/app.dart';
 import 'package:dailygrid/ui/puzzles.dart';
+import 'package:dailygrid/ui/svg_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'pump.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const today = CalendarDate(2026, 12, 8);
@@ -285,11 +288,13 @@ void main() {
   });
 
   testWidgets('locked levels are disabled and say why', (tester) async {
+    await tester.runAsync(() => SvgIcons.load(rootBundle));
     SharedPreferences.setMockInitialValues({});
     final store = ProgressStore(await SharedPreferences.getInstance());
     final model = AppModel(store, clock: () => DateTime(2026, 12, 8, 12));
     await tester.pumpWidget(DailygridApp(model: model, puzzles: puzzleViews));
     await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byKey(const ValueKey('tile-lightsout')));
     final medium = find.byKey(const ValueKey('difficulty-medium')).first;
     await tester.ensureVisible(medium);
     expect(find.text('Medium, Solve Easy first'), findsWidgets);
@@ -297,7 +302,7 @@ void main() {
     expect(tester.widget<ButtonStyleButton>(medium).onPressed, isNull);
     await tester.tap(medium, warnIfMissed: false);
     await tester.pumpAndSettle();
-    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.text('Moves 0'), findsNothing);
   });
 }

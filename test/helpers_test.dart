@@ -488,6 +488,7 @@ void main() {
         prefs: {'seen|howto|fake': true},
         puzzles: const [FakeHelperView()],
       );
+      await openDifficulty(tester, 'fake');
       await tapAndSettle(tester, find.byKey(const ValueKey('difficulty-easy')));
       expect(find.text('helper on'), findsOneWidget);
       model.setHelper(const FakeKind(), FakeHelperView.helper.id, false);

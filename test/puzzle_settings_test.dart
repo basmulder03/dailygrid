@@ -1,3 +1,4 @@
+import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
@@ -17,6 +18,7 @@ import 'pump.dart';
 final _easy = find.byKey(const ValueKey('difficulty-easy'));
 const _seen = {
   'seen|howto|fake': true,
+  'seen|howto|lightsout': true,
   'seen|howto|sudoku': true,
   'seen|howto|takuzu': true,
 };
@@ -28,6 +30,7 @@ Future<void> _openSudoku(
   AppModel model, {
   PuzzleKind<Object?, Object?> kind = sudokuKind,
 }) async {
+  await openDifficulty(tester, kind.id);
   await tester.ensureVisible(_easy);
   await tester.pumpAndSettle();
   await tester.tap(_easy);
@@ -71,6 +74,7 @@ void main() {
       puzzles: const [FakeHelperView()],
       width: 320,
     );
+    await openDifficulty(tester, 'fake');
     await tapAndSettle(tester, _easy);
     expect(find.text('helper on'), findsOneWidget);
     await tapAndSettle(tester, _settings);
@@ -130,6 +134,7 @@ void main() {
       return value;
     }
 
+    await openDifficulty(tester, 'fake');
     await tapAndSettle(tester, _easy);
     await tester.pump(const Duration(seconds: 1));
     await tapAndSettle(tester, _settings);
@@ -148,6 +153,7 @@ void main() {
 
   testWidgets('no button without helpers', (tester) async {
     await pumpPhone(tester, prefs: _seen, puzzles: const [FakeView()]);
+    await openDifficulty(tester, 'fake');
     await tapAndSettle(tester, _easy);
     expect(find.byTooltip('How to play'), findsOneWidget);
     expect(_settings, findsNothing);
@@ -155,6 +161,7 @@ void main() {
 
   testWidgets('no button for Lights Out', (tester) async {
     await pumpPhone(tester, puzzles: const [LightsOutView()]);
+    await openDifficulty(tester, 'lightsout');
     await tapAndSettle(tester, _easy);
     await tapAndSettle(tester, find.text('Got it'));
     expect(_settings, findsNothing);
@@ -201,7 +208,16 @@ void main() {
     for (final puzzle in <(String, PuzzleView<Object?, Object?>, PuzzleKind)>[
       ('Sudoku', const SudokuView(), sudokuKind),
       ('Takuzu', const TakuzuView(), takuzuKind),
+      // The game screen's own row, for boards that do not host the actions.
+      ('Lights Out', const LightsOutView(), lightsOutKind),
+      ('Fake with helper', const FakeHelperView(), const FakeKind()),
     ]) {
+      final tips = [
+        if (puzzle.$2 is SudokuView || puzzle.$2 is TakuzuView) 'Hint',
+        'Undo',
+        'Restart',
+        if (puzzle.$2.helpers.isNotEmpty) 'Puzzle settings',
+      ];
       testWidgets('${puzzle.$1} action row stays on one line at 2x text '
           '${dark ? 'dark' : 'light'}', (tester) async {
         tester.platformDispatcher.textScaleFactorTestValue = 2;
@@ -216,10 +232,7 @@ void main() {
           puzzles: [puzzle.$2],
         );
         await _openSudoku(tester, model, kind: puzzle.$3);
-        final buttons = [
-          for (final tip in ['Hint', 'Undo', 'Restart', 'Puzzle settings'])
-            find.byTooltip(tip),
-        ];
+        final buttons = [for (final tip in tips) find.byTooltip(tip)];
         await tester.ensureVisible(buttons.last);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);

@@ -5,7 +5,9 @@ import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/ui/app.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:dailygrid/ui/puzzles.dart';
+import 'package:dailygrid/ui/svg_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,13 +18,20 @@ Future<AppModel> pumpPhone(
   Clock? clock,
   Stopwatch Function() stopwatch = Stopwatch.new,
   double width = 360,
+  double height = 640,
+  double textScale = 1,
   List<PuzzleView<Object?, Object?>> puzzles = puzzleViews,
   Generate? generate,
   bool pregenerate = false,
 }) async {
-  tester.view.physicalSize = Size(width * 3, 1920);
+  await tester.runAsync(() => SvgIcons.load(rootBundle));
+  tester.view.physicalSize = Size(width * 3, height * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  if (textScale != 1) {
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
   SharedPreferences.setMockInitialValues(Map.of(prefs));
   final store = ProgressStore(await SharedPreferences.getInstance());
   final model = AppModel(
@@ -54,3 +63,7 @@ Map<String, Object> unlockedTo(
     'result|${kind.id}|$date|${d.name}':
         '{"moves":1,"elapsedMs":1,"solvedOn":"$date"}',
 };
+
+/// Opens the difficulty sheet of the puzzle [kindId] from the home screen.
+Future<void> openDifficulty(WidgetTester tester, String kindId) =>
+    tapAndSettle(tester, find.byKey(ValueKey('tile-$kindId')));

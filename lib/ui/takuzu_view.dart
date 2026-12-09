@@ -18,6 +18,9 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
   PuzzleKind<TakuzuPuzzle, GridMove> get kind => takuzuKind;
 
   @override
+  String get icon => 'takuzu';
+
+  @override
   List<String> get howTo => const [
     'Takuzu is a square grid of 0s and 1s. Some cells are already filled. '
         'Easy is 6 by 6, medium 8 by 8, hard 10 by 10.',

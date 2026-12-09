@@ -15,6 +15,9 @@ typedef Clock = DateTime Function();
 /// Which colours to use; [system] follows the device.
 enum ThemeSetting { system, light, dark }
 
+/// How far a day or a puzzle is: nothing done, a game under way, or all solved.
+enum DayStatus { untouched, inProgress, solved }
+
 /// Today's date, the day being looked at, and the progress on disk.
 class AppModel extends ChangeNotifier {
   AppModel(
@@ -75,6 +78,35 @@ class AppModel extends ChangeNotifier {
     Difficulty difficulty, {
     PuzzleKind<Object?, Object?> kind = lightsOutKind,
   }) => store.result(date, difficulty, kind: kind);
+
+  /// Per difficulty of [kind] on [date]: solved, or a game still open.
+  List<DayStatus> difficultyStatus(
+    PuzzleKind<Object?, Object?> kind,
+    CalendarDate date,
+  ) => [
+    for (final d in Difficulty.values)
+      result(date, d, kind: kind) != null
+          ? DayStatus.solved
+          : store.hasSavedGame(date, d, kind: kind)
+          ? DayStatus.inProgress
+          : DayStatus.untouched,
+  ];
+
+  /// How far [kind] is on [date]: solved when all difficulties are, in
+  /// progress when an unsolved one has a saved game.
+  DayStatus status(PuzzleKind<Object?, Object?> kind, CalendarDate date) {
+    final each = difficultyStatus(kind, date);
+    if (each.every((s) => s == DayStatus.solved)) return DayStatus.solved;
+    return each.contains(DayStatus.inProgress)
+        ? DayStatus.inProgress
+        : DayStatus.untouched;
+  }
+
+  /// Whether any of [kinds] has an unsolved game saved on [date].
+  bool hasUnfinished(
+    CalendarDate date,
+    List<PuzzleKind<Object?, Object?>> kinds,
+  ) => kinds.any((k) => status(k, date) == DayStatus.inProgress);
 
   final Map<String, (int, int)?> _oldRivals = {};
   final Set<String> _loading = {};

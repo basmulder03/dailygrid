@@ -180,6 +180,14 @@ class ProgressStore {
     );
   }
 
+  /// Whether a game of [kind] is saved for [date] and [difficulty], without
+  /// reading it.
+  bool hasSavedGame(
+    CalendarDate date,
+    Difficulty difficulty, {
+    required PuzzleKind<Object?, Object?> kind,
+  }) => _prefs.containsKey(_key('game', kind, date, difficulty));
+
   SavedGame? savedGame(
     CalendarDate date,
     Difficulty difficulty, {

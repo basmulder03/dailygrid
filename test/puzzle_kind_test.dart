@@ -4,7 +4,9 @@ import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/ui/app.dart';
+import 'package:dailygrid/ui/svg_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -36,6 +38,7 @@ void main() {
     tester.view.physicalSize = const Size(1080, 1920);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    await tester.runAsync(() => SvgIcons.load(rootBundle));
     SharedPreferences.setMockInitialValues({'seen|howto|fake': true});
     final prefs = await SharedPreferences.getInstance();
     final model = AppModel(
@@ -55,6 +58,7 @@ void main() {
 
     expect(find.text('Fake'), findsOneWidget);
     expect(find.text('Lights Out'), findsNothing);
+    await tap(find.byKey(const ValueKey('tile-fake')));
     await tap(find.byKey(const ValueKey('difficulty-easy')));
     expect(find.text('Fake, Easy'), findsOneWidget);
     await tap(find.text('wrong'));
@@ -72,6 +76,7 @@ void main() {
     // Leaving and coming back keeps the counts.
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await tap(find.byKey(const ValueKey('tile-fake')));
     await tap(find.byKey(const ValueKey('difficulty-easy')));
     expect(find.text('Mistakes 1'), findsOneWidget);
     await tap(find.text('finish'));

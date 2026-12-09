@@ -23,16 +23,42 @@ class DateStrip extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     return SizedBox(
       height: 28 + scaler.scale(56),
-      // Reversed: offset zero is today, at the right-hand end.
-      child: ListView.builder(
-        key: const ValueKey('date-strip'),
-        scrollDirection: Axis.horizontal,
-        reverse: true,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        itemExtent: max(56, scaler.scale(44)),
-        itemCount: model.today.daysSince(launchDate) + 1,
-        itemBuilder: (context, index) =>
-            _day(context, model.today.addDays(-index)),
+      child: Row(
+        children: [
+          Expanded(
+            // Reversed: offset zero is today, at the right-hand end.
+            child: ListView.builder(
+              key: const ValueKey('date-strip'),
+              scrollDirection: Axis.horizontal,
+              reverse: true,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              itemExtent: max(56, scaler.scale(44)),
+              itemCount: model.today.daysSince(launchDate) + 1,
+              itemBuilder: (context, index) =>
+                  _day(context, model.today.addDays(-index)),
+            ),
+          ),
+          _streak(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _streak(BuildContext context) {
+    final streak = model.streak;
+    return Semantics(
+      key: const ValueKey('streak'),
+      label: 'Streak: $streak ${streak == 1 ? 'day' : 'days'}',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 4, right: 12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.local_fire_department),
+            Text('$streak', style: Theme.of(context).textTheme.titleMedium),
+          ],
+        ),
       ),
     );
   }
@@ -53,6 +79,9 @@ class DateStrip extends StatelessWidget {
     final selected = day == model.selected;
     final today = day == model.today;
     final done = _done(day);
+    final unfinished = model.hasUnfinished(day, [
+      for (final view in puzzles) view.kind,
+    ]);
     final foreground = selected ? colors.onPrimary : colors.onSurface;
     final small = theme.textTheme.labelSmall?.copyWith(color: foreground);
     final radius = BorderRadius.circular(12);
@@ -64,6 +93,7 @@ class DateStrip extends StatelessWidget {
         if (today) 'today',
         if (done == _Done.all) 'all solved',
         if (done == _Done.partly) 'partly solved',
+        if (unfinished) 'unfinished game',
       ].join(', '),
       onTap: () => model.select(day),
       excludeSemantics: true,
@@ -97,19 +127,32 @@ class DateStrip extends StatelessWidget {
                 Text(monthNames[day.month - 1].substring(0, 3), style: small),
                 SizedBox(
                   height: 14,
-                  child: switch (done) {
-                    _Done.none => null,
-                    _Done.partly => Icon(
-                      Icons.timelapse,
-                      size: 14,
-                      color: foreground,
-                    ),
-                    _Done.all => Icon(
-                      Icons.check_circle,
-                      size: 14,
-                      color: foreground,
-                    ),
-                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      switch (done) {
+                        _Done.none => const SizedBox.shrink(),
+                        _Done.partly => Icon(
+                          Icons.timelapse,
+                          size: 14,
+                          color: foreground,
+                        ),
+                        _Done.all => Icon(
+                          Icons.check_circle,
+                          size: 14,
+                          color: foreground,
+                        ),
+                      },
+                      // A small open diamond: a game is waiting here.
+                      if (unfinished)
+                        Icon(
+                          Icons.diamond_outlined,
+                          key: ValueKey('day-marker-$day'),
+                          size: 10,
+                          color: foreground,
+                        ),
+                    ],
+                  ),
                 ),
               ],
             ),

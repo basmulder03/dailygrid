@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
-import 'daily_screen.dart';
 import 'date_strip.dart';
+import 'difficulty_sheet.dart';
 import 'format.dart';
 import 'puzzle_view.dart';
 import 'settings_screen.dart';
+import 'svg_icon.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.model, required this.puzzles});
@@ -35,47 +35,27 @@ class HomeScreen extends StatelessWidget {
       child: ListenableBuilder(
         listenable: model,
         builder: (context, _) {
-          final text = Theme.of(context).textTheme;
-          final streak = model.streak;
+          final wide = MediaQuery.widthOf(context) >= 600;
           return Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
+              constraints: const BoxConstraints(maxWidth: 900),
               child: Column(
                 children: [
                   if (model.launched) DateStrip(model: model, puzzles: puzzles),
                   Expanded(
-                    child: ListView(
+                    child: SingleChildScrollView(
                       key: const ValueKey('home-list'),
                       padding: const EdgeInsets.all(16),
-                      children: [
-                        Text('Today', style: text.labelLarge),
-                        Text(longDate(model.today), style: text.headlineSmall),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            const Icon(Icons.local_fire_department),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                'Streak: $streak '
-                                '${streak == 1 ? 'day' : 'days'}',
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: model.launched
+                            ? _tiles(context, wide)
+                            : Text(
+                                'The first puzzles arrive on '
+                                '${longDate(launchDate)}.',
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        if (model.launched)
-                          for (final view in puzzles) ...[
-                            _PuzzleCard(model: model, view: view),
-                            const SizedBox(height: 16),
-                          ]
-                        else
-                          Text(
-                            'The first puzzles arrive on '
-                            '${longDate(launchDate)}.',
-                          ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
@@ -86,73 +66,123 @@ class HomeScreen extends StatelessWidget {
       ),
     ),
   );
+
+  Widget _tiles(BuildContext context, bool wide) {
+    const gap = 8.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          longDate(model.selected),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: gap),
+        LayoutBuilder(
+          builder: (context, box) {
+            final width = wide ? (box.maxWidth - gap) / 2 : box.maxWidth;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final view in puzzles)
+                  SizedBox(
+                    width: width,
+                    child: _PuzzleTile(model: model, view: view),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
 }
 
-class _PuzzleCard extends StatelessWidget {
-  const _PuzzleCard({required this.model, required this.view});
+class _PuzzleTile extends StatelessWidget {
+  const _PuzzleTile({required this.model, required this.view});
 
   final AppModel model;
   final PuzzleView<Object?, Object?> view;
 
   @override
   Widget build(BuildContext context) {
+    final id = view.kind.id;
     final date = model.selected;
     final text = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(view.kind.title, style: text.titleLarge),
-            Text(longDate(date), style: text.bodyMedium),
-            const SizedBox(height: 4),
-            Text(view.kind.goal),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+    final colors = Theme.of(context).colorScheme;
+    final each = model.difficultyStatus(view.kind, date);
+    final status = model.status(view.kind, date);
+    final solved = each.where((s) => s == DayStatus.solved).length;
+    final action = status == DayStatus.inProgress
+        ? 'Continue'
+        : status == DayStatus.solved
+        ? 'Done'
+        : 'Play';
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label:
+          '${view.kind.title}, $solved of ${each.length} solved'
+          '${status == DayStatus.inProgress ? ', in progress' : ''}',
+      onTap: () => showDifficultySheet(context, model: model, view: view),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: InkWell(
+          key: ValueKey('tile-$id'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => showDifficultySheet(context, model: model, view: view),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
               children: [
-                for (final difficulty in Difficulty.values)
-                  _button(context, difficulty),
+                SvgIcon(view.icon),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(view.kind.title, style: text.titleMedium),
+                      const SizedBox(height: 2),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          for (final s in each) _pip(s, colors),
+                          if (status == DayStatus.inProgress)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 4),
+                              child: Icon(
+                                Icons.pending_outlined,
+                                key: ValueKey('tile-marker-$id'),
+                                size: 14,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(action, style: text.labelLarge),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _button(BuildContext context, Difficulty difficulty) {
-    final solved =
-        model.result(model.selected, difficulty, kind: view.kind) != null;
-    final name = difficultyName(difficulty);
-    final lock = model.lockReason(view.kind, model.selected, difficulty);
-    if (lock != null) {
-      return FilledButton.tonalIcon(
-        key: ValueKey('difficulty-${difficulty.name}'),
-        icon: const Icon(Icons.lock),
-        label: Text('$name, ${lock.message}'),
-        onPressed: null,
-      );
-    }
-    return FilledButton.tonalIcon(
-      key: ValueKey('difficulty-${difficulty.name}'),
-      icon: Icon(solved ? Icons.check_circle : Icons.play_arrow),
-      label: Text(solved ? '$name, solved' : name),
-      onPressed: () {
-        final date = model.selected;
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => DailyScreen(
-              model: model,
-              view: view,
-              date: date,
-              difficulty: difficulty,
-            ),
-          ),
-        );
+  /// Shape, not colour, tells the states apart: check, half ring, outline.
+  Widget _pip(DayStatus status, ColorScheme colors) => Padding(
+    padding: const EdgeInsets.only(right: 4),
+    child: Icon(
+      switch (status) {
+        DayStatus.solved => Icons.check_circle,
+        DayStatus.inProgress => Icons.timelapse,
+        DayStatus.untouched => Icons.circle_outlined,
       },
-    );
-  }
+      size: 16,
+      color: colors.onSurface,
+    ),
+  );
 }

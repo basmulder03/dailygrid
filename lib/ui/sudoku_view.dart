@@ -23,6 +23,9 @@ class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
   PuzzleKind<SudokuPuzzle, GridMove> get kind => sudokuKind;
 
   @override
+  String get icon => 'sudoku';
+
+  @override
   List<String> get howTo => const [
     'Sudoku is a grid of 9 by 9 cells, split into nine boxes of 3 by 3. Some '
         'cells are already filled.',
