@@ -90,3 +90,75 @@ CellLook cellLook(
 /// The thin line between cells, and the heavy one between boxes.
 Color boardLine(ColorScheme colors, {required bool heavy}) =>
     heavy ? colors.onSurface : colors.outline;
+
+/// Fill of Crowns region [region] (0 to 7). Eight hues that also differ in
+/// lightness; regions are never told apart by colour alone (see the thick
+/// borders and the letters). Every [regionInk] and [regionMuted] reaches 4.5:1
+/// against every fill, and the board lines and selection ring reach 3:1.
+Color regionFill(Brightness brightness, int region) =>
+    (brightness == Brightness.light ? _lightFills : _darkFills)[region % 8];
+
+/// Crowns, crosses and letters on a region fill.
+Color regionInk(Brightness brightness) =>
+    brightness == Brightness.light ? const Color(0xFF1A1A1A) : Colors.white;
+
+/// The calm ink of the crosses the auto-cross helper shows.
+Color regionMuted(Brightness brightness) => brightness == Brightness.light
+    ? const Color(0xFF4D4D4D)
+    : const Color(0xFFD4D4D4);
+
+/// The thin line between cells of a region fill, 3:1 against every fill.
+Color regionLine(Brightness brightness) => brightness == Brightness.light
+    ? const Color(0xFF666666)
+    : const Color(0xFFB4B4B4);
+
+const _lightFills = [
+  Color(0xFFFFD0D0),
+  Color(0xFFFFE0B0),
+  Color(0xFFF4EE9E),
+  Color(0xFFC6EDB8),
+  Color(0xFFB4E8E0),
+  Color(0xFFBFD6FF),
+  Color(0xFFD8C6FF),
+  Color(0xFFF3C0E2),
+];
+
+const _darkFills = [
+  Color(0xFF6A2A2A),
+  Color(0xFF65461A),
+  Color(0xFF55531A),
+  Color(0xFF2A562A),
+  Color(0xFF1B5650),
+  Color(0xFF2A4777),
+  Color(0xFF4A3777),
+  Color(0xFF692C58),
+];
+
+/// The look of a Crowns cell: its region's fill, with the usual states on top.
+/// A selected cell keeps the fill and gets a heavy ring; a mistake turns the
+/// cell red like everywhere else.
+CellLook crownsLook(
+  ColorScheme colors,
+  int region, {
+  bool selected = false,
+  bool wrong = false,
+  bool hinted = false,
+}) {
+  final brightness = colors.brightness;
+  if (wrong) {
+    return CellLook(
+      background: colors.errorContainer,
+      foreground: colors.onErrorContainer,
+      outline: selected ? colors.error : null,
+      outlineWidth: selected ? 3 : 0,
+    );
+  }
+  return CellLook(
+    background: regionFill(brightness, region),
+    foreground: regionInk(brightness),
+    outline: selected
+        ? colors.primary
+        : (hinted ? regionInk(brightness) : null),
+    outlineWidth: selected ? 3 : (hinted ? 2 : 0),
+  );
+}

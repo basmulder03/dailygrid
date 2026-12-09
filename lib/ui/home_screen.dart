@@ -110,6 +110,7 @@ class _PuzzleTile extends StatelessWidget {
     final date = model.selected;
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    if (view.kind.withheldOn(date)) return _unreleased(context);
     final each = model.difficultyStatus(view.kind, date);
     final status = model.status(view.kind, date);
     final solved = each.where((s) => s == DayStatus.solved).length;
@@ -166,6 +167,49 @@ class _PuzzleTile extends StatelessWidget {
                 Text(action, style: text.labelLarge),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// A day before the puzzle exists: the tile stays, says why, and opens
+  /// nothing.
+  Widget _unreleased(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final id = view.kind.id;
+    final reason = 'Arrives on ${longDate(view.kind.firstDate)}';
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      label: '${view.kind.title}, not released yet. $reason',
+      child: Card(
+        key: ValueKey('tile-$id'),
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              Icon(Icons.lock_outline, color: colors.onSurfaceVariant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(view.kind.title, style: text.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(
+                      key: ValueKey('tile-reason-$id'),
+                      reason,
+                      style: text.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

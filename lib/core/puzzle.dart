@@ -1,6 +1,7 @@
 /// The contract every puzzle implements.
 library;
 
+import 'calendar_date.dart';
 import 'registry.dart';
 
 enum Difficulty { easy, medium, hard }
@@ -113,6 +114,15 @@ abstract class PuzzleKind<P, M> {
 
   /// Generator versions, append only.
   List<GeneratorEntry<P, M>> get registry;
+
+  /// The first day this kind is offered: that of its first generator version.
+  CalendarDate get firstDate => registry.first.effectiveFrom;
+
+  /// Whether [date] is a day of the app on which this kind does not exist yet:
+  /// after [launchDate], before [firstDate]. Never true for a kind that starts
+  /// at launch.
+  bool withheldOn(CalendarDate date) =>
+      !date.isBefore(launchDate) && date.isBefore(firstDate);
 
   int get rivalCount;
 

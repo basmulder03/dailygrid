@@ -1,3 +1,4 @@
+import 'crowns_view.dart';
 import 'lights_out_view.dart';
 import 'puzzle_view.dart';
 import 'sudoku_view.dart';
@@ -8,4 +9,5 @@ const List<PuzzleView<Object?, Object?>> puzzleViews = [
   LightsOutView(),
   SudokuView(),
   TakuzuView(),
+  CrownsView(),
 ];

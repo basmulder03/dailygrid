@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:dailygrid/core/calendar_date.dart';
+import 'package:dailygrid/core/crowns.dart';
+import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
@@ -16,6 +18,7 @@ const kinds = <PuzzleKind<Object?, Object?>>[
   lightsOutKind,
   sudokuKind,
   takuzuKind,
+  crownsKind,
 ];
 
 Future<SharedPreferences> prefsWith(Map<String, Object> values) {
@@ -50,6 +53,16 @@ void expectSame(Daily<Object?, Object?> a, Daily<Object?, Object?> b) {
         expect(q.steps[i].cell, p.steps[i].cell);
         expect(q.steps[i].value, p.steps[i].value);
       }
+    case (final CrownsPuzzle p, final CrownsPuzzle q):
+      expect(q.regions, p.regions);
+      expect(q.solution, p.solution);
+      expect(q.fromBank, p.fromBank);
+      expect(q.difficulty, p.difficulty);
+      expect(q.steps.length, p.steps.length);
+      for (var i = 0; i < p.steps.length; i++) {
+        expect(q.steps[i].technique, p.steps[i].technique);
+        expect(q.steps[i].cell, p.steps[i].cell);
+      }
     default:
       expect(q.runtimeType, p.runtimeType);
       expect(a.kind.encodePuzzle(q), a.kind.encodePuzzle(p));
@@ -73,7 +86,7 @@ void main() {
     final cache = PuzzleCache(await prefsWith({}));
     for (final kind in kinds) {
       for (var i = 0; i < 6; i++) {
-        final date = launchDate.addDays(i * 41 + i);
+        final date = kind.firstDate.addDays(i * 41 + i);
         for (final difficulty in Difficulty.values) {
           final fresh = Daily(kind, date, difficulty);
           await cache.write(fresh);

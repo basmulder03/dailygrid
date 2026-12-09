@@ -26,7 +26,7 @@ List<PregenJob> pregenerationOrder({
   List<PregenJob> missing(CalendarDate date) => [
     if (!date.isBefore(launchDate))
       for (final kind in kinds)
-        if (kind.generatesInBackground)
+        if (kind.generatesInBackground && !kind.withheldOn(date))
           for (final difficulty in Difficulty.values)
             if (!isReady(kind, date, difficulty)) (kind, date, difficulty),
   ];

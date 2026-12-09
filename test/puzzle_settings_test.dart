@@ -1,9 +1,11 @@
+import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:dailygrid/ui/sudoku_view.dart';
@@ -17,6 +19,7 @@ import 'pump.dart';
 
 final _easy = find.byKey(const ValueKey('difficulty-easy'));
 const _seen = {
+  'seen|howto|crowns': true,
   'seen|howto|fake': true,
   'seen|howto|lightsout': true,
   'seen|howto|sudoku': true,
@@ -63,6 +66,34 @@ void main() {
       expect(find.text(helper.title), findsOneWidget);
       expect(find.text(helper.description), findsOneWidget);
     }
+  });
+
+  testWidgets('Crowns lists its one helper, on, and the switch is stored', (
+    tester,
+  ) async {
+    final model = await pumpPhone(
+      tester,
+      prefs: _seen,
+      clock: () => DateTime(2026, 12, 12, 12),
+      puzzles: const [CrownsView()],
+    );
+    await _openSudoku(tester, model, kind: crownsKind);
+    await tapAndSettle(tester, _settings);
+    expect(find.byType(SwitchListTile), findsNWidgets(1));
+    for (final helper in const CrownsView().helpers) {
+      expect(find.text(helper.title), findsOneWidget);
+      expect(find.text(helper.description), findsOneWidget);
+    }
+    final tile = find.widgetWithText(
+      SwitchListTile,
+      'Cross out cells a crown rules out',
+    );
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+    await tapAndSettle(tester, tile);
+    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+    expect(model.helperOn(crownsKind, 'auto_cross', defaultOn: true), isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('setting|helper|crowns|auto_cross'), isFalse);
   });
 
   testWidgets('a toggle updates the board, the settings and storage', (
@@ -208,12 +239,16 @@ void main() {
     for (final puzzle in <(String, PuzzleView<Object?, Object?>, PuzzleKind)>[
       ('Sudoku', const SudokuView(), sudokuKind),
       ('Takuzu', const TakuzuView(), takuzuKind),
+      ('Crowns', const CrownsView(), crownsKind),
       // The game screen's own row, for boards that do not host the actions.
       ('Lights Out', const LightsOutView(), lightsOutKind),
       ('Fake with helper', const FakeHelperView(), const FakeKind()),
     ]) {
       final tips = [
-        if (puzzle.$2 is SudokuView || puzzle.$2 is TakuzuView) 'Hint',
+        if (puzzle.$2 is SudokuView ||
+            puzzle.$2 is TakuzuView ||
+            puzzle.$2 is CrownsView)
+          'Hint',
         'Undo',
         'Restart',
         if (puzzle.$2.helpers.isNotEmpty) 'Puzzle settings',
@@ -230,6 +265,8 @@ void main() {
           tester,
           prefs: _seen,
           puzzles: [puzzle.$2],
+          // After the release of Crowns, so that every kind is playable.
+          clock: () => DateTime(2026, 12, 12, 12),
         );
         await _openSudoku(tester, model, kind: puzzle.$3);
         final buttons = [for (final tip in tips) find.byTooltip(tip)];

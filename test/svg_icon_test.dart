@@ -80,16 +80,32 @@ void main() {
     }
   });
 
+  test('the crowns icon is on the 24 grid and stays inside it', () {
+    final d = SvgDrawing.parse(
+      File('assets/icons/crowns.svg').readAsStringSync(),
+    );
+    expect(SvgIcons.names, contains('crowns'));
+    for (final shape in d.shapes) {
+      final b = shape.path.getBounds();
+      expect(b.left, greaterThanOrEqualTo(1));
+      expect(b.top, greaterThanOrEqualTo(1));
+      expect(b.right, lessThanOrEqualTo(23));
+      expect(b.bottom, lessThanOrEqualTo(23));
+    }
+  });
+
   testWidgets('paints in the colour of the IconTheme', (tester) async {
     await tester.runAsync(() => SvgIcons.load(rootBundle));
-    for (final color in [Colors.black, Colors.white]) {
-      await tester.pumpWidget(
-        IconTheme(
-          data: IconThemeData(color: color),
-          child: const SvgIcon('sudoku', size: 48),
-        ),
-      );
-      expect(find.byType(SvgIcon), paints..path(color: color));
+    for (final name in ['sudoku', 'crowns']) {
+      for (final color in [Colors.black, Colors.white]) {
+        await tester.pumpWidget(
+          IconTheme(
+            data: IconThemeData(color: color),
+            child: SvgIcon(name, size: 48),
+          ),
+        );
+        expect(find.byType(SvgIcon), paints..path(color: color));
+      }
     }
   });
 }

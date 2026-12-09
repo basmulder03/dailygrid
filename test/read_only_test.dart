@@ -1,9 +1,11 @@
 import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
+import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:dailygrid/ui/sudoku_view.dart';
@@ -137,4 +139,91 @@ void main() {
       }
     });
   }
+
+  group('Crowns', () {
+    // The first day Crowns exists, and a clock after it.
+    final day = crownsReleaseDate;
+    final stored = {
+      'seen|howto|crowns': true,
+      'result|crowns|$day|easy': _result(
+        crownsKind,
+      ).replaceAll(_day.toString(), day.toString()),
+      'game|crowns|$day|easy': 'unreadable',
+    };
+
+    Future<void> openSolved(WidgetTester tester, {double width = 360}) async {
+      await pumpPhone(
+        tester,
+        prefs: stored,
+        puzzles: const [CrownsView()],
+        generate: _generate,
+        width: width,
+        clock: () => DateTime(day.year, day.month, day.day, 12),
+      );
+      await openDifficulty(tester, 'crowns');
+      await tapAndSettle(tester, find.byKey(const ValueKey('difficulty-easy')));
+    }
+
+    testWidgets(
+      'opens read-only with crowns and region letters, writes nothing',
+      (tester) async {
+        await openSolved(tester);
+        final before = await _snapshot();
+        expect(find.text('Solved · read only'), findsOneWidget);
+        expect(find.text('Simulated rival'), findsNWidgets(5));
+        for (final label in [
+          'Undo',
+          'Restart',
+          'Hint',
+          'Notes',
+          'Puzzle settings',
+        ]) {
+          expect(find.byTooltip(label), findsNothing);
+        }
+        expect(find.byKey(const ValueKey('key-1')), findsNothing);
+        expect(find.textContaining('Time '), findsNothing);
+        expect(find.text('Play again'), findsNothing);
+
+        // One letter per region, drawn on the finished board.
+        final puzzle = Daily(crownsKind, day, Difficulty.easy).puzzle;
+        for (var r = 0; r < puzzle.size; r++) {
+          expect(
+            find.byKey(ValueKey('region-${String.fromCharCode(65 + r)}')),
+            findsOneWidget,
+          );
+        }
+        expect(find.byType(CustomPaint), findsAtLeastNWidgets(puzzle.size));
+
+        // Input is ignored.
+        await tester.tap(
+          find.byKey(const ValueKey('cell-0')),
+          warnIfMissed: false,
+        );
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.digit1);
+        await tester.pumpAndSettle();
+        expect(find.text('Solved · read only'), findsOneWidget);
+
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(await _snapshot(), before);
+        expect(await _snapshot(), stored);
+      },
+    );
+
+    for (final dark in [false, true]) {
+      testWidgets('fits at 360 dp, 2x text, ${dark ? 'dark' : 'light'}', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        tester.platformDispatcher.platformBrightnessTestValue = dark
+            ? Brightness.dark
+            : Brightness.light;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await openSolved(tester);
+        expect(find.text('Solved · read only'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }

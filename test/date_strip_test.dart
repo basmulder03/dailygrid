@@ -1,3 +1,5 @@
+import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,6 +112,27 @@ void main() {
     );
     expect(icon('2026-12-07', Icons.timelapse), findsOneWidget);
     expect(icon('2026-12-07', Icons.check_circle), findsNothing);
+  });
+
+  testWidgets('a day before Crowns does not wait for Crowns to be complete', (
+    tester,
+  ) async {
+    await pumpPhone(
+      tester,
+      clock: () => DateTime(2026, 12, 12, 12),
+      prefs: {
+        for (final date in ['2026-12-09', '2026-12-10'])
+          for (final difficulty in ['easy', 'medium', 'hard'])
+            'result|lightsout|$date|$difficulty': solve(date),
+      },
+      puzzles: const [LightsOutView(), CrownsView()],
+    );
+    expect(crownsReleaseDate.toString(), '2026-12-10');
+    // The day before the release has no Crowns: Lights Out alone completes it.
+    expect(icon('2026-12-09', Icons.check_circle), findsOneWidget);
+    // On the release day Crowns is part of the day.
+    expect(icon('2026-12-10', Icons.timelapse), findsOneWidget);
+    expect(icon('2026-12-10', Icons.check_circle), findsNothing);
   });
 
   testWidgets('fits large text on a narrow phone', (tester) async {

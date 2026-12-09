@@ -1,5 +1,8 @@
 import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
+import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/core/crowns_kind.dart';
+import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +43,38 @@ void main() {
     await tapAndSettle(tester, medium);
     expect(title, findsNothing);
     expect(find.text('Moves 0'), findsOneWidget);
+  });
+
+  testWidgets('Crowns shows its rules and a picture the first time', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final model = await pumpPhone(
+      tester,
+      width: 320,
+      textScale: 2,
+      clock: () => DateTime(2026, 12, 12, 12),
+      puzzles: const [CrownsView()],
+      generate: (kind, date, difficulty) async =>
+          Daily(kind, date, difficulty).puzzle,
+    );
+    await openDifficulty(tester, 'crowns');
+    await tapAndSettle(tester, easy);
+    expect(find.text('How to play Crowns'), findsOneWidget);
+    expect(
+      find.textContaining('one crown in every row, every column and every'),
+      findsOneWidget,
+    );
+    expect(find.text('Where can the next crown not go?'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Example: a crown in the middle')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('per mistake'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tapAndSettle(tester, find.text('Got it'));
+    expect(model.store.howToSeen(crownsKind), isTrue);
+    semantics.dispose();
   });
 
   testWidgets('the clock stands still while the rules are open', (

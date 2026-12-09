@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:dailygrid/core/calendar_date.dart';
+import 'package:dailygrid/core/crowns.dart';
+import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/grid.dart';
 import 'package:dailygrid/core/grid_rules.dart';
 import 'package:dailygrid/core/puzzle.dart';
@@ -10,6 +12,7 @@ import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/game_session.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/play_helper.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:dailygrid/ui/puzzles.dart';
@@ -424,6 +427,149 @@ void main() {
       expect(results, [MoveResult.applied, MoveResult.applied]);
       expect(rules.encode().board, containsPair('wrong', isEmpty));
       expect(rules.encode().board, containsPair('hinted', isEmpty));
+    });
+  });
+
+  group('crowns auto cross', () {
+    const crowns = CrownsView();
+    final puzzle = Daily(crownsKind, crownsReleaseDate, Difficulty.easy).puzzle;
+    final n = puzzle.size;
+
+    CrownsRules fresh([CrownsPuzzle? p]) => CrownsRules(p ?? puzzle);
+
+    /// What crowns at [placed] rule out, from nothing but their positions.
+    Set<int> ruledOut(Iterable<int> placed) => {
+      for (final crown in placed)
+        for (var c = 0; c < n * n; c++)
+          if (c != crown &&
+              (c ~/ n == crown ~/ n ||
+                  c % n == crown % n ||
+                  puzzle.regions[c] == puzzle.regions[crown] ||
+                  ((c ~/ n - crown ~/ n).abs() <= 1 &&
+                      (c % n - crown % n).abs() <= 1)))
+            c,
+    }..removeAll(placed);
+
+    Set<int> crossed(WidgetTester tester) => {
+      for (var i = 0; i < n * n; i++)
+        if (tester.getSemantics(_cell(i)).label.contains('crossed out')) i,
+    };
+
+    Future<void> place(WidgetTester tester, int cell) async {
+      await _tap(tester, _cell(cell));
+      await _tap(tester, find.byKey(const ValueKey('key-1')));
+    }
+
+    /// The board with [on] helpers; [only] auto cross when true.
+    Future<void> pump(
+      WidgetTester tester,
+      CrownsRules rules, {
+      bool on = true,
+      List<MoveResult>? results,
+    }) =>
+        _pump(tester, crowns, rules, {if (on) 'auto_cross'}, results: results);
+
+    test('it is declared, and on unless switched off', () {
+      expect(crowns.helpers, hasLength(1));
+      expect(crowns.helpers.single.id, 'auto_cross');
+      expect(crowns.helpers.single.defaultOn, isTrue);
+    });
+
+    testWidgets('on: a crown crosses out its row, column, region and ring', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final rules = fresh();
+      final results = <MoveResult>[];
+      await pump(tester, rules, results: results);
+      expect(crossed(tester), isEmpty);
+      final crown = puzzle.solution.indexOf(1);
+      await place(tester, crown);
+      expect(crossed(tester), ruledOut([crown]));
+      expect(crossed(tester), isNotEmpty);
+      // Display only: nothing stored, nothing counted.
+      expect(rules.notes.every((v) => v == 0), isTrue);
+      expect(rules.encode().board, containsPair('wrong', isEmpty));
+      expect(results, [MoveResult.applied]);
+      // A second crown adds its own; erasing it takes them away again.
+      final other = [
+        for (var i = 0; i < n * n; i++)
+          if (puzzle.solution[i] == 1 && i != crown) i,
+      ].first;
+      await place(tester, other);
+      expect(crossed(tester), ruledOut([crown, other]));
+      await _tap(tester, find.byKey(const ValueKey('key-0')));
+      expect(crossed(tester), ruledOut([crown]));
+      semantics.dispose();
+    });
+
+    testWidgets('off: nothing is crossed out', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final rules = fresh();
+      await pump(tester, rules, on: false);
+      await place(tester, puzzle.solution.indexOf(1));
+      expect(crossed(tester), isEmpty);
+      semantics.dispose();
+    });
+
+    testWidgets('a note wins over the quiet cross, and stays a note', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final rules = fresh();
+      await pump(tester, rules);
+      final crown = puzzle.solution.indexOf(1);
+      await place(tester, crown);
+      final noted = ruledOut([crown]).first;
+      await _tap(tester, _cell(noted));
+      await _tap(tester, find.byTooltip('Notes'));
+      await _tap(tester, find.byKey(const ValueKey('key-1')));
+      expect(rules.notes[noted], 1);
+      expect(crossed(tester), ruledOut([crown])..remove(noted));
+      semantics.dispose();
+    });
+
+    testWidgets('a wrong crown crosses out its own cells and reveals nothing', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final rules = fresh();
+      final results = <MoveResult>[];
+      await pump(tester, rules, results: results);
+      final wrong = puzzle.solution.indexOf(0);
+      await place(tester, wrong);
+      // The normal mistake rule, once, and nothing more.
+      expect(results, [MoveResult.mistake]);
+      final seen = crossed(tester);
+      expect(seen, ruledOut([wrong]));
+      final mistakes = [
+        for (var i = 0; i < n * n; i++)
+          if (tester.getSemantics(_cell(i)).label.contains('mistake')) i,
+      ];
+      expect(mistakes, [wrong]);
+      // Crossed cells that really hold crowns look like any other crossed cell.
+      for (final i in seen) {
+        final label = tester.getSemantics(_cell(i)).label;
+        expect(label, isNot(contains('mistake')));
+        expect(label, isNot(contains('hint')));
+      }
+      expect(rules.notes.every((v) => v == 0), isTrue);
+
+      // The same crown on a board whose solution is elsewhere (here: nowhere)
+      // gives exactly the same crosses: it never looks at the solution.
+      await tester.pumpWidget(const SizedBox());
+      final blind = fresh(
+        CrownsPuzzle(
+          regions: puzzle.regions,
+          solution: List.filled(n * n, 0),
+          difficulty: puzzle.difficulty,
+          steps: puzzle.steps,
+        ),
+      );
+      await pump(tester, blind);
+      await place(tester, wrong);
+      expect(crossed(tester), seen);
+      semantics.dispose();
     });
   });
 
