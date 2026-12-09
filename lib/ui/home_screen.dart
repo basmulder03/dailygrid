@@ -127,6 +127,15 @@ class _PuzzleCard extends StatelessWidget {
     final solved =
         model.result(model.selected, difficulty, kind: view.kind) != null;
     final name = difficultyName(difficulty);
+    final lock = model.lockReason(view.kind, model.selected, difficulty);
+    if (lock != null) {
+      return FilledButton.tonalIcon(
+        key: ValueKey('difficulty-${difficulty.name}'),
+        icon: const Icon(Icons.lock),
+        label: Text('$name, ${lock.message}'),
+        onPressed: null,
+      );
+    }
     return FilledButton.tonalIcon(
       key: ValueKey('difficulty-${difficulty.name}'),
       icon: Icon(solved ? Icons.check_circle : Icons.play_arrow),

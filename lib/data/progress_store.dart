@@ -14,10 +14,16 @@ class SolveResult {
     required this.solvedOn,
     this.mistakes,
     this.hints,
+    this.rivalsBeaten,
+    this.rivalCount,
   });
 
   final int moves;
   final int elapsedMs;
+
+  /// Rivals this result beat out of [rivalCount]; null in older results.
+  final int? rivalsBeaten;
+  final int? rivalCount;
 
   /// Null for puzzles that are not scored on them.
   final int? mistakes;
@@ -118,7 +124,32 @@ class ProgressStore {
     solvedOn: CalendarDate.parse(json['solvedOn'] as String),
     mistakes: json['mistakes'] as int?,
     hints: json['hints'] as int?,
+    rivalsBeaten: json['rivalsBeaten'] as int?,
+    rivalCount: json['rivalCount'] as int?,
   );
+
+  /// Every stored hard result of [kind], by date. Unreadable ones are left out.
+  Map<CalendarDate, SolveResult> hardResults(
+    PuzzleKind<Object?, Object?> kind,
+  ) {
+    final found = <CalendarDate, SolveResult>{};
+    final prefix = '$_resultPrefix${kind.id}|';
+    for (final key in _prefs.getKeys()) {
+      if (!key.startsWith(prefix) ||
+          !key.endsWith('|${Difficulty.hard.name}')) {
+        continue;
+      }
+      try {
+        final result = _read(key, _solveResult);
+        if (result != null) {
+          found[CalendarDate.parse(key.split('|')[2])] = result;
+        }
+      } catch (_) {
+        // An unreadable key; skip it.
+      }
+    }
+    return found;
+  }
 
   SolveResult? result(
     CalendarDate date,
@@ -143,6 +174,8 @@ class ProgressStore {
         'solvedOn': result.solvedOn.toString(),
         'mistakes': ?result.mistakes,
         'hints': ?result.hints,
+        'rivalsBeaten': ?result.rivalsBeaten,
+        'rivalCount': ?result.rivalCount,
       }),
     );
   }

@@ -7,6 +7,7 @@ import '../core/registry.dart';
 import 'daily_loader.dart';
 import 'pregeneration.dart';
 import 'progress_store.dart';
+import 'unlock.dart';
 import 'puzzle_cache.dart';
 
 typedef Clock = DateTime Function();
@@ -74,6 +75,65 @@ class AppModel extends ChangeNotifier {
     Difficulty difficulty, {
     PuzzleKind<Object?, Object?> kind = lightsOutKind,
   }) => store.result(date, difficulty, kind: kind);
+
+  final Map<String, (int, int)?> _oldRivals = {};
+
+  /// Rivals beaten and rivals in all for a hard result; null if not known yet.
+  (int, int)? _beaten(
+    PuzzleKind<Object?, Object?> kind,
+    CalendarDate date,
+    SolveResult result,
+  ) {
+    final stored = result.rivalsBeaten;
+    final count = result.rivalCount;
+    if (stored != null && count != null) return (stored, count);
+    final key = '${kind.id}|$date';
+    final known = _oldRivals[key];
+    if (known != null) return known;
+    // Old result: only use a puzzle that is at hand, never generate here.
+    final daily = dailies.ready(kind, date, Difficulty.hard);
+    if (daily == null) return null;
+    final you = RivalResult(
+      name: 'You',
+      moves: result.moves,
+      timeMs: result.elapsedMs,
+      mistakes: result.mistakes ?? 0,
+      hints: result.hints ?? 0,
+    );
+    final rivals = daily.rivals();
+    return _oldRivals[key] = (
+      rivals.where((r) => kind.ranking.compare(you, r) < 0).length,
+      rivals.length,
+    );
+  }
+
+  /// Whether the last hard solves of [kind] open every difficulty.
+  bool hasShortcut(PuzzleKind<Object?, Object?> kind) {
+    final solves = <HardSolve>[];
+    for (final entry in store.hardResults(kind).entries) {
+      final beaten = _beaten(kind, entry.key, entry.value);
+      solves.add(
+        HardSolve(
+          date: entry.key,
+          hints: entry.value.hints,
+          beaten: beaten?.$1,
+          rivals: beaten?.$2,
+        ),
+      );
+    }
+    return unlockShortcut(solves);
+  }
+
+  /// Why [difficulty] of [kind] on [date] cannot be opened, or null if it can.
+  Lock? lockReason(
+    PuzzleKind<Object?, Object?> kind,
+    CalendarDate date,
+    Difficulty difficulty,
+  ) => lockFor(
+    difficulty,
+    solved: (d) => result(date, d, kind: kind) != null,
+    shortcut: hasShortcut(kind),
+  );
 
   CalendarDate _clamp(CalendarDate date) {
     if (date.isAfter(_today)) date = _today;

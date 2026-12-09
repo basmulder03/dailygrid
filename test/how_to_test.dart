@@ -17,6 +17,7 @@ void main() {
       tester,
       width: 320,
       puzzles: const [LightsOutView()],
+      prefs: unlockedTo(lightsOutKind, Difficulty.medium, '2026-12-08'),
     );
     await tapAndSettle(tester, easy);
     expect(title, findsOneWidget);
