@@ -9,7 +9,9 @@ import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/ui/app.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
+import 'package:dailygrid/ui/svg_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,6 +27,7 @@ Future<AppModel> pumpApp(
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   // The first-open rules dialog is covered in how_to_test.dart.
+  await tester.runAsync(() => SvgIcons.load(rootBundle));
   SharedPreferences.setMockInitialValues({
     'seen|howto|lightsout': true,
     ...extra,
@@ -49,7 +52,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pumpApp(tester, () => DateTime(2026, 12, 8, 12));
     expect(find.text('Tuesday 8 December 2026'), findsWidgets);
-    expect(find.text('Streak: 0 days'), findsOneWidget);
+    expect(find.bySemanticsLabel('Streak: 0 days'), findsOneWidget);
     expect(find.byKey(const ValueKey('day-2026-12-08')), findsOneWidget);
     expect(find.byKey(const ValueKey('day-2026-12-09')), findsNothing);
     // The first day is off the left end of the date strip.
@@ -60,6 +63,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('day-2026-12-01')), findsOneWidget);
 
+    await openDifficulty(tester, 'lightsout');
     await tapVisible(tester, find.byKey(const ValueKey('difficulty-easy')));
     expect(find.text('Moves 0'), findsOneWidget);
     expect(
@@ -78,14 +82,8 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Easy, solved'), findsOneWidget);
-    // The list is still scrolled to the button; the streak is above it.
-    await tester.drag(
-      find.byKey(const ValueKey('home-list')),
-      const Offset(0, 1000),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Streak: 1 day'), findsOneWidget);
+    expect(find.bySemanticsLabel('Lights Out, 1 of 3 solved'), findsOneWidget);
+    expect(find.bySemanticsLabel('Streak: 1 day'), findsOneWidget);
     semantics.dispose();
   });
 
@@ -95,11 +93,13 @@ void main() {
       () => DateTime(2026, 12, 8, 12),
       extra: unlockedTo(lightsOutKind, Difficulty.hard, '2026-12-08'),
     );
+    await openDifficulty(tester, 'lightsout');
     await tapVisible(tester, find.byKey(const ValueKey('difficulty-hard')));
     await tapVisible(tester, find.byKey(const ValueKey('cell-0')));
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(model.store.savedGame(model.today, Difficulty.hard)!.moves, 1);
+    await openDifficulty(tester, 'lightsout');
     await tapVisible(tester, find.byKey(const ValueKey('difficulty-hard')));
     expect(find.text('Moves 1'), findsOneWidget);
   });
@@ -112,6 +112,7 @@ void main() {
       () => DateTime(2026, 12, 8, 12),
       extra: unlockedTo(lightsOutKind, Difficulty.hard, '2026-12-08'),
     );
+    await openDifficulty(tester, 'lightsout');
     await tapVisible(tester, find.byKey(const ValueKey('difficulty-hard')));
     int saved() =>
         model.store.savedGame(model.today, Difficulty.hard)!.elapsedMs;

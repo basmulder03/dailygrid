@@ -21,6 +21,7 @@ void main() {
       prefs: unlockedTo(lightsOutKind, Difficulty.medium, '2026-12-08'),
     );
     // Easy is a stored result here, which opens read-only: use medium.
+    await openDifficulty(tester, 'lightsout');
     await tapAndSettle(tester, medium);
     expect(title, findsOneWidget);
     expect(find.text('Goal: turn every light off.'), findsOneWidget);
@@ -35,6 +36,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await openDifficulty(tester, 'lightsout');
     await tapAndSettle(tester, medium);
     expect(title, findsNothing);
     expect(find.text('Moves 0'), findsOneWidget);
@@ -66,6 +68,7 @@ void main() {
       change(AppLifecycleState.resumed);
     }
 
+    await openDifficulty(tester, 'lightsout');
     await tapAndSettle(tester, easy);
     await awayAndBack();
     // No time at all, so there is nothing to save.
@@ -97,6 +100,7 @@ void main() {
 
   testWidgets('help activated twice opens one dialog', (tester) async {
     await pumpPhone(tester, puzzles: const [LightsOutView()]);
+    await openDifficulty(tester, 'lightsout');
     await tapAndSettle(tester, easy);
     await tapAndSettle(tester, find.text('Got it'));
     // Called directly: the navigator swallows a second pointer tap, but not a

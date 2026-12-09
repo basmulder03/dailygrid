@@ -12,6 +12,7 @@ const views = [FakeBackgroundView()];
 final easy = find.byKey(const ValueKey('difficulty-easy'));
 
 Future<void> open(WidgetTester tester) async {
+  await openDifficulty(tester, 'fakebg');
   await tester.ensureVisible(easy);
   await tester.pumpAndSettle();
   await tester.tap(easy);

@@ -31,7 +31,9 @@ void main() {
     expect(day('2026-12-01'), findsNothing);
     expect(
       tester.getBottomLeft(strip).dy,
-      lessThanOrEqualTo(tester.getTopLeft(find.text('Today')).dy),
+      lessThanOrEqualTo(
+        tester.getTopLeft(find.byKey(const ValueKey('tile-lightsout'))).dy,
+      ),
     );
 
     await tester.scrollUntilVisible(

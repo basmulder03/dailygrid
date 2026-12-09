@@ -30,6 +30,7 @@ void gridWidgetTests(
 
   /// Opens today's puzzle, waiting for the real isolate that makes it.
   Future<GridRules> open(WidgetTester tester, AppModel model) async {
+    await openDifficulty(tester, kind.id);
     await tester.ensureVisible(button);
     await tester.pumpAndSettle();
     await tester.tap(button);
@@ -141,6 +142,7 @@ void gridWidgetTests(
       () => model.dailies.load(kind, model.today, Difficulty.hard),
     );
     expect(daily, isNotNull);
+    await openDifficulty(tester, kind.id);
     await tapAndSettle(tester, find.byKey(const ValueKey('difficulty-hard')));
     expect(find.byTooltip('Hint'), findsOneWidget);
     expect(tester.takeException(), isNull);

@@ -61,6 +61,7 @@ void main() {
       generate: _generate,
       width: width,
     );
+    await openDifficulty(tester, kind.id);
     await tapAndSettle(tester, find.byKey(const ValueKey('difficulty-easy')));
   }
 
