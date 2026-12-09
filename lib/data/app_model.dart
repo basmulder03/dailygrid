@@ -5,7 +5,9 @@ import '../core/lights_out_kind.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import 'daily_loader.dart';
+import 'pregeneration.dart';
 import 'progress_store.dart';
+import 'puzzle_cache.dart';
 
 typedef Clock = DateTime Function();
 
@@ -18,7 +20,12 @@ class AppModel extends ChangeNotifier {
     this.store, {
     this.clock = DateTime.now,
     this.stopwatch = Stopwatch.new,
-  }) : _today = CalendarDate.of(clock()) {
+    Generate? generate,
+  }) : _today = CalendarDate.of(clock()),
+       dailies = DailyLoader(
+         cache: PuzzleCache(store.prefs),
+         generate: generate,
+       ) {
     _selected = _clamp(_today);
   }
 
@@ -27,9 +34,11 @@ class AppModel extends ChangeNotifier {
 
   /// Makes the timer of a game.
   final Stopwatch Function() stopwatch;
-  final DailyLoader dailies = DailyLoader();
+  final DailyLoader dailies;
   CalendarDate _today;
   late CalendarDate _selected;
+  List<PuzzleKind<Object?, Object?>> _kinds = [];
+  (PuzzleKind<Object?, Object?>, Difficulty)? _lastOpened;
 
   ThemeSetting get theme =>
       ThemeSetting.values.asNameMap()[store.theme] ?? ThemeSetting.system;
@@ -61,6 +70,7 @@ class AppModel extends ChangeNotifier {
 
   void select(CalendarDate date) {
     _selected = _clamp(date);
+    _pregenerate();
     notifyListeners();
   }
 
@@ -71,7 +81,42 @@ class AppModel extends ChangeNotifier {
     final followToday = _selected == _clamp(_today);
     _today = now;
     _selected = _clamp(followToday ? now : _selected);
+    _pregenerate();
     notifyListeners();
+  }
+
+  /// Starts making the puzzles of [kinds] in the background, most wanted first.
+  void startPregeneration(List<PuzzleKind<Object?, Object?>> kinds) {
+    _kinds = kinds;
+    _pregenerate();
+  }
+
+  /// Remembers which puzzle was opened, to make its neighbours first.
+  void opened(PuzzleKind<Object?, Object?> kind, Difficulty difficulty) =>
+      _lastOpened = (kind, difficulty);
+
+  /// The app went to the background: no new job starts.
+  void pausePregeneration() => dailies.pause();
+
+  /// The app is back: look again at what is missing and carry on.
+  void resumePregeneration() {
+    _pregenerate();
+    dailies.resume();
+  }
+
+  void _pregenerate() {
+    if (_kinds.isEmpty || !launched) return;
+    dailies.cache?.prune(_today).ignore();
+    dailies.schedule(
+      pregenerationOrder(
+        today: _today,
+        selected: _selected,
+        kinds: _kinds,
+        isReady: (kind, date, difficulty) =>
+            dailies.ready(kind, date, difficulty) != null,
+        lastOpened: _lastOpened,
+      ),
+    );
   }
 
   /// Call after progress changed.

@@ -48,6 +48,14 @@ Lights Out, Sudoku and Takuzu are playable.
   is entered, or counted, by passing through it.
 - Mistakes, hints, undo, restart, replay, ranking and the fallback bank work as in Sudoku. No pencil notes.
 
+### Pregeneration
+
+- Sudoku and Takuzu are made in a background isolate, never on the UI thread, while the app is open: today's
+  missing puzzles first (the one opened last first), then tomorrow's, then the selected past day. Opening a
+  puzzle that is not ready makes it at once and the queue waits.
+- Made puzzles are cached on the device (`puzzle1|...` keys, last 7 days to tomorrow); an entry is checked
+  on reading and dropped if it is not exactly what generating gives.
+
 ## Commands
 
 Only Docker is needed; the toolchain is in the `Dockerfile`. The first run downloads several GB.

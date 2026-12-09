@@ -29,6 +29,35 @@ class LightsOutKind extends PuzzleKind<LightsOutPuzzle, int> {
   Ranking get ranking => Ranking.movesThenTime;
 
   @override
+  Object? encodePuzzle(LightsOutPuzzle puzzle) => {
+    'board': puzzle.board,
+    'optimum': puzzle.optimum,
+  };
+
+  @override
+  LightsOutPuzzle decodePuzzle(Object? json, Difficulty difficulty) {
+    final map = json as Map<String, dynamic>;
+    final board = map['board'] as int;
+    final optimum = map['optimum'] as int;
+    final (low, high) = LightsOutV1.band(difficulty);
+    if (board < 0 ||
+        board >= 1 << lightsOutCells ||
+        optimum < low ||
+        optimum > high) {
+      throw const FormatException('not a Lights Out of this difficulty');
+    }
+    final presses = minimalPresses(board);
+    if (presses == null || bitCount(presses) != optimum) {
+      throw const FormatException('wrong optimum');
+    }
+    return LightsOutPuzzle(
+      board: board,
+      optimum: optimum,
+      difficulty: difficulty,
+    );
+  }
+
+  @override
   LightsOutRules rules(LightsOutPuzzle puzzle) => LightsOutRules(puzzle);
 
   @override
