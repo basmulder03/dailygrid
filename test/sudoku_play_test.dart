@@ -94,5 +94,34 @@ void main() {
       rules.undo();
       expect(rules.notes[peer] & (1 << (digit - 1)), 0);
     });
+
+    test('a peer is recorded even if its number equals a saved mask', () {
+      // Cell 0 and its row peers 1 and 3: the mask 3 of peer 1 is also the
+      // number of peer 3.
+      const cell = 0;
+      const a = 1;
+      const b = 3;
+      final rules = GridRules(
+        givens: List.filled(81, 0),
+        solution: List.filled(81, 1),
+        symbols: 9,
+        nextHint: (_) => null,
+        notesAllowed: true,
+      );
+      rules
+        ..apply(GridMove.note(a, 1))
+        ..apply(GridMove.note(a, 2))
+        ..apply(GridMove.note(b, 1));
+      expect(rules.notes[a], 3);
+      // Clearing a records (a, 3); b must still be recorded although b == 3
+      // is in the list.
+      expect(rules.clearNote(a, 1), isTrue);
+      expect(rules.clearNote(a, 2), isTrue);
+      expect(rules.clearNote(b, 1), isTrue);
+      rules.apply(GridMove.enter(cell, 1));
+      expect(rules.undo(), isTrue);
+      expect(rules.notes[a], 3);
+      expect(rules.notes[b], 1);
+    });
   });
 }

@@ -110,7 +110,11 @@ class GridRules implements PuzzleRules<GridMove> {
   bool clearNote(int cell, int value) {
     final bit = 1 << (value - 1);
     if (_cells[cell] != 0 || _notes[cell] & bit == 0) return false;
-    if (!_cleared.contains(cell)) _cleared.addAll([cell, _notes[cell]]);
+    var recorded = false;
+    for (var i = 0; i < _cleared.length; i += 2) {
+      if (_cleared[i] == cell) recorded = true;
+    }
+    if (!recorded) _cleared.addAll([cell, _notes[cell]]);
     _notes[cell] &= ~bit;
     return true;
   }
