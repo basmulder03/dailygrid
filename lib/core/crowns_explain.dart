@@ -32,23 +32,20 @@ const _unitNames = ['row', 'column', 'region'];
 
 /// The explanation of the next hint on [board] (1 for a crown), or null. It is
 /// the simplest placement there is (the only cell left in a row, column or
-/// region), or else the confinement or group that the placement at the end of
-/// the chain of steps needs (without its cuts the chain no longer ends in that
-/// cell), with [HintExplanation.cell] where that chain ends. The open cells are worked out
-/// here from the board; the frozen solver only answers when they give out.
-HintExplanation? explainCrowns(List<int> regions, List<int> board) =>
-    _explain(regions, board, null);
-
-/// Whether the chain of steps still ends in the crown of [hint] when the cells
-/// that its step rules out are kept (for the tests of an elimination hint: it
-/// should not).
-bool crownsReachesWithout(
+/// region), or else the first confinement or group on the board, with
+/// [HintExplanation.cell] where the chain of such steps ends (the solution's
+/// crown; the step is not claimed to be needed for it). The open cells are
+/// worked out here from the board; the frozen solver only answers when they
+/// give out.
+///
+/// [skip] names techniques (`confinement`, `group`) that are not offered as the
+/// elimination step, so that tests can reach the rarer one, which a board
+/// seldom shows while a simpler step is still there. The app skips none.
+HintExplanation? explainCrowns(
   List<int> regions,
-  List<int> board,
-  HintExplanation hint,
-) => _explain(regions, board, hint.eliminated.toSet())?.cell == hint.cell;
-
-HintExplanation? _explain(List<int> regions, List<int> board, Set<int>? probe) {
+  List<int> board, {
+  Set<String> skip = const {},
+}) {
   final size = sqrt(regions.length).round();
   final crowns = [
     for (var i = 0; i < board.length; i++)
@@ -93,9 +90,8 @@ HintExplanation? _explain(List<int> regions, List<int> board, Set<int>? probe) {
     args: {'size': size, ...args},
   );
 
-  // The elimination steps on the open cells [open], simplest first, that cut
-  // only cells outside [banned].
-  Iterable<_Cut> steps(List<bool> open, Set<int> banned) sync* {
+  // The elimination steps on the open cells [open], simplest first.
+  Iterable<_Cut> steps(List<bool> open) sync* {
     List<int> openIn(int u) => [
       for (final c in units[u])
         if (open[c]) c,
@@ -108,7 +104,6 @@ HintExplanation? _explain(List<int> regions, List<int> board, Set<int>? probe) {
       final cut = [
         for (var x = 0; x < open.length; x++)
           if (open[x] &&
-              !banned.contains(x) &&
               !units[u].contains(x) &&
               cells.every((c) => _rules(regions, size, x, c)))
             x,
@@ -135,7 +130,7 @@ HintExplanation? _explain(List<int> regions, List<int> board, Set<int>? probe) {
             final cut = [
               for (final i in touched)
                 for (final c in openIn(b * size + i))
-                  if (!cells.contains(c) && !banned.contains(c)) c,
+                  if (!cells.contains(c)) c,
             ];
             if (cut.isEmpty) continue;
             yield _Cut(
@@ -169,12 +164,12 @@ HintExplanation? _explain(List<int> regions, List<int> board, Set<int>? probe) {
   }
 
   // Follows the simplest steps until a cell is the last one of a unit.
-  (int, int)? chain(Set<int> banned) {
+  (int, int)? chain() {
     final work = List.of(open);
     for (var guard = 0; guard < 200; guard++) {
       final single = lastCell(work);
       if (single != null) return single;
-      final step = steps(work, banned).firstOrNull;
+      final step = steps(work).firstOrNull;
       if (step == null) return null;
       for (final c in step.cut) {
         work[c] = false;
@@ -183,10 +178,6 @@ HintExplanation? _explain(List<int> regions, List<int> board, Set<int>? probe) {
     return null;
   }
 
-  if (probe != null) {
-    final end = chain(probe);
-    return end == null ? null : make('single', end.$2);
-  }
   final direct = lastCell(open);
   if (direct != null) {
     final (u, cell) = direct;
@@ -204,22 +195,19 @@ HintExplanation? _explain(List<int> regions, List<int> board, Set<int>? probe) {
       args: {'unit': _unitNames[u ~/ size], 'index': u % size},
     );
   }
-  final target = chain({});
-  if (target != null) {
-    // The first step on the board that the placement cannot do without.
-    for (final step in steps(open, {})) {
-      final single = chain(step.cut.toSet());
-      if (single == null || single.$2 != target.$2) {
-        return make(
-          step.technique,
-          target.$2,
-          focus: step.focus,
-          evidence: step.pattern,
-          eliminated: step.cut,
-          args: step.args,
-        );
-      }
-    }
+  final target = chain();
+  final step = steps(
+    open,
+  ).where((s) => !skip.contains(s.technique)).firstOrNull;
+  if (target != null && step != null) {
+    return make(
+      step.technique,
+      target.$2,
+      focus: step.focus,
+      evidence: step.pattern,
+      eliminated: step.cut,
+      args: step.args,
+    );
   }
   // Beyond what is explained here.
   final hint = crownsHint(regions, board);

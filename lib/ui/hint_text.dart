@@ -84,7 +84,8 @@ HintWords hintWords(HintExplanation hint) {
       return HintWords(
         'Naked single',
         'The cell in $place sees every digit except $symbol in its row, '
-            'column and box (highlighted), so it must be $symbol.',
+            'column and box (the cells holding them are strongly '
+            'highlighted), so it must be $symbol.',
       );
     case 'sudoku.hiddenSingle':
       final unit = _unit(args);
@@ -94,48 +95,54 @@ HintWords hintWords(HintExplanation hint) {
             ? 'The $symbol of $unit has to go in the one empty cell left, '
                   '$place.'
             : 'In $unit, the $symbol can only go in $place: every other '
-                  'empty cell there already sees a $symbol (highlighted).',
+                  'empty cell there already sees a $symbol (strongly highlighted).',
       );
     case 'sudoku.pointing':
     case 'sudoku.claiming':
     case 'sudoku.nakedPair':
     case 'sudoku.nakedTriple':
       final digits = '${args['digits']}';
+      final pair = hint.technique.endsWith('Pair');
+      final single = hint.technique.endsWith('ing');
       final what = switch (hint.technique) {
         'sudoku.pointing' =>
-          'In the highlighted box the $digits can only go in the marked '
-              'cells, which share one line, so no other cell of that line can '
-              'hold it.',
+          'In the lightly highlighted box the $digits can only go in the '
+              'strongly highlighted cells, which share one line, so no other '
+              'cell of that line can hold it.',
         'sudoku.claiming' =>
-          'In the highlighted line the $digits can only go in the marked '
-              'cells, which share one box, so no other cell of that box can '
-              'hold it.',
+          'In the lightly highlighted line the $digits can only go in the '
+              'strongly highlighted cells, which share one box, so no other '
+              'cell of that box can hold it.',
         _ =>
-          'The marked cells can only hold ${hint.technique.endsWith('Pair') ? 'two' : 'three'} '
-              'digits between them ($digits), so no other cell of the '
-              'highlighted group can hold those digits.',
+          'The strongly highlighted cells can only hold '
+              '${pair ? 'two' : 'three'} digits between them ($digits), so no '
+              'other cell of the lightly highlighted group can hold '
+              '${pair ? 'either' : 'any'} of them.',
       };
+      final n = hint.eliminated.length;
       return HintWords(
         _methods[hint.technique.substring(7)]!,
-        '$what That removes it as an option from ${hint.eliminated.length} '
-        'cell${hint.eliminated.length == 1 ? '' : 's'} (highlighted). The '
-        '$symbol at $place cannot be found without this step.',
+        '$what So this step removes ${single ? 'it as an option' : 'them as options'} '
+        'from $n cell${n == 1 ? '' : 's'} (lightly highlighted). It does '
+        'not place anything yet. The solution has $symbol at $place.',
       );
     case 'sudoku.beyond':
     case 'crowns.beyond':
       return HintWords(
         'Harder step',
-        'The next step needs a pattern that this hint does not explain '
-            '(more than singles, pairs, triples, pointing or confinement). Still, '
-            'the solution has ${crown ? 'a crown' : 'a $symbol'} in $place.',
+        'The next step needs a pattern that this hint does not explain. '
+            'The solution has ${crown ? 'a crown' : 'a $symbol'} in $place.',
       );
     case 'crowns.confinement':
       final unit = _unit(args);
       return HintWords(
         _methods['confinement']!,
-        'A crown of $unit has to go in one of the marked cells, and every one '
-        'of them rules out the outlined cells. So no crown goes there. '
-        'The crown at $place cannot be found without this step.',
+        'A crown of $unit has to go in one of the strongly highlighted '
+        'cells, its only open ones, and every one of them shares a row, '
+        'column or region with, or touches, each cell outside $unit that '
+        'loses its crown option (lightly highlighted). So no crown goes in '
+        'those cells. It does not place anything yet. The solution has a '
+        'crown at $place.',
       );
     case 'crowns.group':
       final kind = args['unit']! as String;
@@ -148,17 +155,19 @@ HintWords hintWords(HintExplanation hint) {
       ].join(', ');
       return HintWords(
         _methods['group']!,
-        'The crowns of ${names(kind, '${args['indices']}')} can only go in '
-        '${names(other, '${args['otherIndices']}')}, one in each. So no other '
-        'cell there (highlighted) holds a crown. The crown at $place cannot be '
-        'found without this step.',
+        'The crowns of ${names(kind, '${args['indices']}')} can only go in the '
+        'strongly highlighted cells, which lie in '
+        '${names(other, '${args['otherIndices']}')}, one crown in each. So '
+        'no other open cell of those (lightly highlighted) holds a crown, and '
+        'this step rules it out there. It does not place anything yet. The '
+        'solution has a crown at $place.',
       );
     case 'takuzu.pairs':
       final unit = _unit(args);
       final other = '${(1 - (hint.value - 1))}';
       return HintWords(
         _takuzuTitles['pairs']!,
-        '$unit has two $other next to each other (highlighted), and three '
+        '$unit has two $other next to each other (strongly highlighted), and three '
         'equal symbols may not be in a row. So $place must be $symbol.',
       );
     case 'takuzu.sandwich':
@@ -166,15 +175,16 @@ HintWords hintWords(HintExplanation hint) {
       final other = '${(1 - (hint.value - 1))}';
       return HintWords(
         _takuzuTitles['sandwich']!,
-        '$unit has a $other on both sides of $place (highlighted), and three '
-        'equal symbols may not be in a row. So it must be $symbol.',
+        '$unit has a $other on each side of $place (strongly highlighted), '
+        'and three equal symbols may not be in a row. So $place must be '
+        '$symbol.',
       );
     case 'takuzu.balance':
       final unit = _unit(args);
       final other = '${(1 - (hint.value - 1))}';
       return HintWords(
         _takuzuTitles['balance']!,
-        '$unit already has all its ${size ~/ 2} $other (highlighted), and '
+        '$unit already has all its ${size ~/ 2} $other (strongly highlighted), and '
         'each symbol must appear ${size ~/ 2} times. So every empty '
         'cell left in it, including $place, is $symbol.',
       );
@@ -184,24 +194,26 @@ HintWords hintWords(HintExplanation hint) {
       final twin = '$kind ${(args['twin']! as int) + 1}';
       return HintWords(
         _takuzuTitles['uniqueLines']!,
-        '$unit has two cells left, one 0 and one 1. Filling $place the other '
-        'way round would make it identical to $twin (highlighted), and '
-        'no two ${kind}s may be the same. So it must be $symbol.',
+        '$unit has two empty cells left, which must hold one 0 and one 1. '
+        'Filling $place the other way round would make $unit identical to '
+        '$twin (strongly highlighted), and no two ${kind}s may be the same. '
+        'So $place must be $symbol.',
       );
     case 'takuzu.elimination':
       final unit = _unit(args);
       final other = '${(1 - (hint.value - 1))}';
       return HintWords(
         _takuzuTitles['elimination']!,
-        'If $place were $other, $unit would have all its $other and every '
-        'empty cell left would be $symbol, three in a row. That is not '
-        'allowed, so $place must be $symbol.',
+        'If $place were $other, $unit would have all its $other, so every '
+        'empty cell left would have to be $symbol, and $unit would then have '
+        'three equal symbols in a row. That is not allowed, so $place must be '
+        '$symbol.',
       );
     case 'crowns.single':
       final unit = _unit(args);
       return HintWords(
         _methods['single']!,
-        'Every other cell of $unit is ruled out by a crown (highlighted) '
+        'Every other cell of $unit is ruled out by a crown (strongly highlighted) '
         'that shares its row, column or region, or touches it. So the '
         'crown of $unit goes in $place.',
       );

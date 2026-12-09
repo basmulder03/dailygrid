@@ -19,7 +19,9 @@ import 'package:dailygrid/ui/board_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'brute_crowns.dart';
 import 'brute_sudoku.dart';
+import 'brute_takuzu.dart';
 
 typedef Make = GridRules Function(String seed, Difficulty difficulty);
 
@@ -49,14 +51,16 @@ List<int> _sudokuPeers(int cell) => [
       c,
 ];
 
-/// An elimination hint is only shown if the placement needs it: keeping what
-/// it removes, the chain of steps no longer reaches that placement.
-void _checkNeeded(HintExplanation h, List<int> cells, List<int>? regions) {
-  if (h.eliminated.isEmpty) return;
-  final reaches = regions == null
-      ? sudokuReachesWithout(cells, h)
-      : crownsReachesWithout(regions, cells, h);
-  expect(reaches, isFalse, reason: '${h.technique} is not needed');
+/// The unique solution of the puzzle on [cells], by brute force in code that
+/// shares nothing with the explanations (see the brute_*.dart files).
+List<int> _bruteSolution(List<int> cells, List<int>? regions, bool takuzu) {
+  final (count, solution) = regions != null
+      ? bruteCrowns(regions, _side(cells.length))
+      : takuzu
+      ? bruteTakuzu(cells, _side(cells.length))
+      : bruteSudoku(cells);
+  expect(count, 1, reason: 'the puzzle has exactly one solution');
+  return solution!;
 }
 
 /// Checks that the premises of [h] hold on [cells] and force its value.
@@ -71,9 +75,15 @@ void _checkPremises(
   final v = h.value;
   expect(cells[target], 0);
   expect(v, solution[target]);
-  for (final c in [...h.focus, ...h.evidence]) {
+  expect(target, inInclusiveRange(0, cells.length - 1));
+  for (final c in [...h.focus, ...h.evidence, ...h.eliminated]) {
     expect(c, inInclusiveRange(0, cells.length - 1));
   }
+  // Eliminated cells are empty, and only listed once.
+  for (final c in h.eliminated) {
+    expect(cells[c], 0, reason: 'eliminated cell $c is filled');
+  }
+  expect(h.eliminated.toSet(), hasLength(h.eliminated.length));
   if (h.eliminated.isEmpty) expect(h.evidence, isNot(contains(target)));
   // An elimination step's evidence is the pattern: open cells.
   if (h.eliminated.isEmpty) {
@@ -225,6 +235,15 @@ void _checkPremises(
           expect(h.focus, isNot(contains(c)));
           expect(h.evidence.every((e) => rules2(e, c)), isTrue);
         }
+        // Nothing the pattern rules out is left out, and no crown is in it.
+        expect(h.eliminated.toSet(), {
+          for (var c = 0; c < cells.length; c++)
+            if (isOpen(c) &&
+                !h.focus.contains(c) &&
+                h.evidence.every((e) => rules2(e, c)))
+              c,
+        });
+        expect(h.focus.any((c) => cells[c] == 1), isFalse);
       } else {
         final kinds = ['row', 'column', 'region'];
         int at(String kind, int c) => switch (kind) {
@@ -259,6 +278,16 @@ void _checkPremises(
           expect(touched, contains(at(b, c)));
           expect(chosen.contains(at(a, c)), isFalse);
         }
+        // Every other open cell of the touched units loses its crown option.
+        expect(h.eliminated.toSet(), {
+          for (var c = 0; c < cells.length; c++)
+            if (isOpen(c) &&
+                touched.contains(at(b, c)) &&
+                !h.evidence.contains(c))
+              c,
+        });
+        // The chosen units hold exactly as many units of the other kind.
+        expect(touched, hasLength(chosen.length));
       }
     case 'takuzu.pairs' ||
         'takuzu.sandwich' ||
@@ -398,6 +427,35 @@ bool _sudokuSingle(List<int> cells, List<int> cand) {
   return false;
 }
 
+/// Sentences that claim more than the steps' premises give.
+void _checkWords(HintExplanation h) {
+  final body = hintWords(h).body;
+  for (final claim in ['without this step', 'cannot be found', 'marked']) {
+    expect(body, isNot(contains(claim)), reason: '${h.technique}: $claim');
+  }
+}
+
+/// Sudoku boards (81 cells, one solution) whose first available elimination,
+/// once pointing, claiming and naked pairs are put aside, is a naked triple.
+/// Found by playing sparse hard puzzles forward with the simplest steps.
+const _tripleBoards = [
+  '8,1,5,0,3,2,0,0,0,6,0,0,8,0,9,0,0,5,2,0,9,1,6,5,0,0,0,3,5,0,0,8,0,0,0,6,9,0,0,5,0,0,8,3,7,0,0,8,3,9,0,0,5,0,0,9,0,6,0,4,0,0,0,0,8,0,0,0,3,0,0,0,5,0,3,9,1,8,7,0,2',
+  '7,6,0,9,0,0,0,0,0,8,0,0,6,7,0,9,0,0,0,0,4,8,0,0,6,7,1,0,2,0,0,0,6,7,9,0,1,7,6,5,0,9,0,0,3,0,4,0,0,0,0,1,6,0,4,0,0,0,6,0,3,8,9,6,0,0,0,3,0,0,0,7,0,0,7,4,9,0,5,1,6',
+];
+
+/// Crowns boards (regions, crowns placed) of 8x8 whose first available
+/// elimination, once confinement is put aside, is a group.
+const _groupBoards = [
+  (
+    '4,3,1,1,1,1,1,1,4,3,1,3,3,3,1,5,4,3,3,3,3,5,1,5,4,4,4,6,3,5,1,5,4,4,4,6,3,5,5,5,2,6,6,6,3,7,7,5,6,6,7,7,7,7,0,0,6,6,6,7,7,7,7,0',
+    '0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0',
+  ),
+  (
+    '2,4,4,4,6,6,0,6,2,2,2,4,4,6,6,6,2,6,6,6,6,6,6,6,2,2,2,2,1,1,6,5,3,2,1,1,1,6,6,5,1,1,1,1,6,6,5,5,1,1,1,1,5,5,5,5,1,1,1,7,7,5,5,5',
+    '0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0',
+  ),
+];
+
 void main() {
   _clashTests();
   final fallbacks = <String, List<int>>{};
@@ -410,6 +468,13 @@ void main() {
           for (var seed = 0; seed < seeds; seed++) {
             final random = Random(seed);
             final rules = make('explain|$seed', difficulty);
+            final regions = rules is CrownsRules ? rules.regions : null;
+            final oracle = _bruteSolution(
+              rules.cells,
+              regions,
+              name == 'takuzu',
+            );
+            expect(oracle, rules.solution);
             var steps = 0;
             while (!rules.solved) {
               // Some correct entries of the player's own, for varied boards.
@@ -440,19 +505,8 @@ void main() {
               final tally = fallbacks.putIfAbsent(name, () => [0, 0]);
               tally[1]++;
               if (h.technique.endsWith('.beyond')) tally[0]++;
-              _checkPremises(
-                h,
-                before,
-                rules.solution,
-                rules is CrownsRules ? rules.regions : null,
-              );
-              if (name != 'takuzu') {
-                _checkNeeded(
-                  h,
-                  before,
-                  rules is CrownsRules ? rules.regions : null,
-                );
-              }
+              _checkPremises(h, before, oracle, regions);
+              _checkWords(h);
               expect(rules.fillHint(h), MoveResult.applied);
               expect(rules.cells[h.cell], rules.solution[h.cell]);
               expect(rules.isHinted(h.cell), isTrue);
@@ -520,41 +574,117 @@ void main() {
     );
   }
 
-  test('sudoku: sparse boards use the elimination steps, each true', () {
-    final counts = <String, int>{};
-    for (var seed = 0; seed < 150; seed++) {
-      final random = Random(seed);
-      final solution = const SudokuV1()
-          .generate('sparse|$seed', Difficulty.hard)
-          .solution;
-      // Take givens away while the solution stays the only one.
-      final board = List.of(solution);
-      final order = List.generate(81, (i) => i)..shuffle(random);
-      for (final c in order) {
-        if (board.where((x) => x != 0).length <= 24) break;
-        final keep = board[c];
-        board[c] = 0;
-        if (bruteSudoku(board).$1 != 1) board[c] = keep;
-      }
-      while (board.contains(0)) {
-        final h = explainSudoku(board);
-        if (h == null) {
-          // Beyond all logic, which needs guessing: nothing to explain.
-          counts['stuck'] = (counts['stuck'] ?? 0) + 1;
-          break;
+  for (final difficulty in Difficulty.values) {
+    test('sudoku ${difficulty.name}: sparse boards use the elimination steps, '
+        'each true', () {
+      final counts = <String, int>{};
+      for (var seed = 0; seed < 60; seed++) {
+        final random = Random(seed);
+        final puzzle = const SudokuV1().generate('sparse|$seed', difficulty);
+        // Take givens away while the solution stays the only one.
+        final board = List.of(puzzle.solution);
+        final order = List.generate(81, (i) => i)..shuffle(random);
+        for (final c in order) {
+          if (board.where((x) => x != 0).length <= 24) break;
+          final keep = board[c];
+          board[c] = 0;
+          if (bruteSudoku(board).$1 != 1) board[c] = keep;
         }
-        counts[h.technique] = (counts[h.technique] ?? 0) + 1;
-        _checkPremises(h, List.of(board), solution);
-        _checkNeeded(h, List.of(board), null);
-        if (h.eliminated.isNotEmpty) {
-          counts['needed'] = (counts['needed'] ?? 0) + 1;
+        final solution = _bruteSolution(board, null, false);
+        while (board.contains(0)) {
+          final h = explainSudoku(board);
+          if (h == null) {
+            // Beyond all logic, which needs guessing: nothing to explain.
+            counts['stuck'] = (counts['stuck'] ?? 0) + 1;
+            break;
+          }
+          counts[h.technique] = (counts[h.technique] ?? 0) + 1;
+          _checkPremises(h, List.of(board), solution);
+          _checkWords(h);
+          board[h.cell] = h.value;
         }
-        board[h.cell] = h.value;
       }
+      // ignore: avoid_print
+      print('sparse sudoku ${difficulty.name}: $counts');
+      if (difficulty == Difficulty.hard) {
+        expect(counts.keys, contains('sudoku.pointing'));
+      }
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test(
+      'crowns ${difficulty.name}: boards with any few crowns, each true',
+      () {
+        final counts = <String, int>{};
+        for (var seed = 0; seed < 60; seed++) {
+          final random = Random(seed);
+          final puzzle = const CrownsV1().generate('few|$seed', difficulty);
+          final regions = puzzle.regions;
+          final solution = _bruteSolution(
+            List.filled(regions.length, 0),
+            regions,
+            false,
+          );
+          expect(solution, puzzle.solution);
+          final crowns = [
+            for (var c = 0; c < solution.length; c++)
+              if (solution[c] == 1) c,
+          ];
+          for (var t = 0; t < 8; t++) {
+            final board = List.filled(regions.length, 0);
+            crowns.shuffle(random);
+            for (final c in crowns.take(random.nextInt(puzzle.size - 1))) {
+              board[c] = 1;
+            }
+            final h = explainCrowns(regions, board)!;
+            counts[h.technique] = (counts[h.technique] ?? 0) + 1;
+            _checkPremises(h, board, solution, regions);
+            _checkWords(h);
+          }
+        }
+        // ignore: avoid_print
+        print('few crowns ${difficulty.name}: $counts');
+      },
+    );
+  }
+
+  // On generated boards a simpler step is nearly always still there, so these
+  // two techniques are reached by asking for them (skip) on boards found by
+  // searching, kept here as they are.
+  test('sudoku: a naked triple step, reached on purpose, is true', () {
+    for (final line in _tripleBoards) {
+      final board = line.split(',').map(int.parse).toList();
+      final solution = _bruteSolution(board, null, false);
+      final h = explainSudoku(
+        board,
+        skip: {'pointing', 'claiming', 'nakedPair'},
+      )!;
+      expect(h.technique, 'sudoku.nakedTriple');
+      expect(h.eliminated, isNotEmpty);
+      _checkPremises(h, board, solution);
+      _checkWords(h);
+      // Skipping nothing, the app still tells a true (simpler) step.
+      _checkPremises(explainSudoku(board)!, board, solution);
     }
-    // ignore: avoid_print
-    print('sparse sudoku: $counts');
-    expect(counts.keys, contains('sudoku.pointing'));
+  });
+
+  test('crowns: a group step, reached on purpose, is true', () {
+    for (final (regionList, boardList) in _groupBoards) {
+      final regions = regionList.split(',').map(int.parse).toList();
+      final board = boardList.split(',').map(int.parse).toList();
+      final solution = _bruteSolution(
+        List.filled(regions.length, 0),
+        regions,
+        false,
+      );
+      for (var c = 0; c < board.length; c++) {
+        if (board[c] == 1) expect(solution[c], 1);
+      }
+      final h = explainCrowns(regions, board, skip: {'confinement'})!;
+      expect(h.technique, 'crowns.group');
+      _checkPremises(h, board, solution, regions);
+      _checkWords(h);
+      _checkPremises(explainCrowns(regions, board)!, board, solution, regions);
+    }
   });
 
   tearDownAll(() {
