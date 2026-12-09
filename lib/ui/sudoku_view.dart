@@ -63,7 +63,8 @@ class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
   static const _sameDigit = PlayHelper(
     'sameDigit',
     'Highlight the same digit',
-    'Shades every cell holding the digit of the selected cell.',
+    'Outlines every cell holding the digit of the selected cell or of the '
+        'number key you pressed, and marks that key.',
   );
   static const _fullKeys = PlayHelper(
     'fullKeys',
