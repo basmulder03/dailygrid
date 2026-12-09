@@ -28,8 +28,9 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
         'next to each other, each has as many 0s as 1s, and no two rows are '
         'the same, nor two columns. There is one solution.',
     'Tap a cell, then 0 or 1. Selecting a cell changes nothing.',
-    'A wrong symbol is marked and counts as a mistake once. Hint fills the '
-        'next cell logic can find, names the technique and locks the cell.',
+    'A wrong symbol is marked and counts as a mistake once. Hint explains '
+        'the next cell logic can find; Fill it in then puts it there and locks '
+        'the cell. A hint counts when it is shown.',
     'Undo takes back your last change. Restart clears your entries and keeps '
         'hinted cells. Neither lowers your time, mistakes or hints.',
   ];

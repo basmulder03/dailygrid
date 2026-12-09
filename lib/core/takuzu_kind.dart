@@ -6,6 +6,7 @@ import 'grid_rules.dart';
 import 'puzzle.dart';
 import 'registry.dart';
 import 'takuzu.dart';
+import 'takuzu_explain.dart';
 
 const takuzuKind = TakuzuKind();
 
@@ -32,6 +33,9 @@ class TakuzuKind extends PuzzleKind<TakuzuPuzzle, GridMove> {
 
   @override
   Ranking get ranking => Ranking.timeWithPenalties;
+
+  @override
+  bool get explainsHints => true;
 
   @override
   Object? encodePuzzle(TakuzuPuzzle puzzle) => {
@@ -73,6 +77,8 @@ class TakuzuKind extends PuzzleKind<TakuzuPuzzle, GridMove> {
     solution: puzzle.solution,
     symbols: 2,
     nextHint: takuzuHint,
+    explain: explainTakuzu,
+    clashes: takuzuClashes,
   );
 
   @override

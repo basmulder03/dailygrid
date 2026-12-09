@@ -29,6 +29,8 @@ CellLook cellLook(
   bool conflict = false,
   bool greyed = false,
   bool given = false,
+  bool hintFocus = false,
+  bool hintEvidence = false,
 }) {
   if (selected) {
     return CellLook(
@@ -45,6 +47,18 @@ CellLook cellLook(
       foreground: colors.onErrorContainer,
       outline: sameDigit ? colors.onErrorContainer : null,
       outlineWidth: sameDigit ? 2 : 0,
+    );
+  }
+  if (hintEvidence || hintFocus) {
+    final brightness = colors.brightness;
+    return CellLook(
+      background: hintEvidence
+          ? hintEvidenceFill(brightness)
+          : hintFocusFill(brightness),
+      foreground: hintInk(brightness),
+      // Not by tint alone: the cells the reasoning uses get a heavier ring.
+      outline: hintInk(brightness),
+      outlineWidth: hintEvidence ? 3 : 1,
     );
   }
   if (hinted) {
@@ -86,6 +100,21 @@ CellLook cellLook(
     foreground: given ? colors.onSurface : colors.primary,
   );
 }
+
+/// Fill of the cells an explained hint looks at (a row, column, box or
+/// region), and of the cells whose contents it uses. Text and rings in
+/// [hintInk] reach 4.5:1 against both, and the cells differ in ring weight as
+/// well as tint.
+Color hintFocusFill(Brightness brightness) => brightness == Brightness.light
+    ? const Color(0xFFFFF3C4)
+    : const Color(0xFF4A4420);
+
+Color hintEvidenceFill(Brightness brightness) => brightness == Brightness.light
+    ? const Color(0xFFFFCF70)
+    : const Color(0xFF7A5A10);
+
+Color hintInk(Brightness brightness) =>
+    brightness == Brightness.light ? const Color(0xFF1A1A1A) : Colors.white;
 
 /// The thin line between cells, and the heavy one between boxes.
 Color boardLine(ColorScheme colors, {required bool heavy}) =>
@@ -143,6 +172,8 @@ CellLook crownsLook(
   bool selected = false,
   bool wrong = false,
   bool hinted = false,
+  bool hintFocus = false,
+  bool hintEvidence = false,
 }) {
   final brightness = colors.brightness;
   if (wrong) {
@@ -156,9 +187,12 @@ CellLook crownsLook(
   return CellLook(
     background: regionFill(brightness, region),
     foreground: regionInk(brightness),
+    // The cells of an explained hint keep their fill and get a ring.
     outline: selected
         ? colors.primary
-        : (hinted ? regionInk(brightness) : null),
-    outlineWidth: selected ? 3 : (hinted ? 2 : 0),
+        : (hinted || hintEvidence || hintFocus ? regionInk(brightness) : null),
+    outlineWidth: selected
+        ? 3
+        : (hintEvidence ? 3 : (hinted || hintFocus ? 2 : 0)),
   );
 }

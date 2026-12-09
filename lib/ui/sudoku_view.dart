@@ -33,8 +33,9 @@ class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
         'exactly once. There is one solution, and you never need to guess.',
     'Tap a cell, then a digit. Turn on Notes to pencil in possibilities; '
         'notes are never mistakes.',
-    'A wrong digit is marked and counts as a mistake once. Hint fills the '
-        'next cell logic can find, names the technique and locks the cell.',
+    'A wrong digit is marked and counts as a mistake once. Hint explains '
+        'the next cell logic can find; Fill it in then puts it there and locks '
+        'the cell. A hint counts when it is shown.',
     'Undo takes back your last change. Restart clears your entries and keeps '
         'hinted cells. Neither lowers your time, mistakes or hints.',
   ];

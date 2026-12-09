@@ -46,6 +46,9 @@ class FakeKind extends PuzzleKind<String, String> {
   Ranking get ranking => Ranking.timeWithPenalties;
 
   @override
+  bool get explainsHints => false;
+
+  @override
   FakeRules rules(String puzzle) => FakeRules();
 
   @override

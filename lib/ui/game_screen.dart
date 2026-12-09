@@ -164,6 +164,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         onUndo: _session.undo,
         onRestart: _session.restart,
         onSettings: widget.view.helpers.isNotEmpty ? _showSettings : null,
+        openHint: _session.openHint,
+        onHint: widget.daily.kind.explainsHints ? _session.showHint : null,
+        onFillHint: _session.fillHint,
+        onCloseHint: _session.closeHint,
         child: widget.view.board(
           _session.rules,
           _session.press,

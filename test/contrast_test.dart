@@ -109,6 +109,71 @@ void main() {
         expect(regionMuted(brightness), isNot(regionInk(brightness)));
       });
 
+      test('explained hint: highlights 4.5 text and 3 rings, panel 4.5', () {
+        for (var bits = 0; bits < 1024; bits++) {
+          bool on(int i) => bits & (1 << i) != 0;
+          final looks = [
+            cellLook(
+              colors,
+              selected: on(0),
+              wrong: on(1),
+              hinted: on(2),
+              sameDigit: on(3),
+              peer: on(4),
+              conflict: on(5),
+              greyed: on(6),
+              given: on(7),
+              hintFocus: on(8),
+              hintEvidence: on(9),
+            ),
+            for (var r = 0; r < 8; r++)
+              crownsLook(
+                colors,
+                r,
+                selected: on(0),
+                wrong: on(1),
+                hinted: on(2),
+                hintFocus: on(8),
+                hintEvidence: on(9),
+              ),
+          ];
+          for (final look in looks) {
+            expect(look.background.a, 1, reason: 'states $bits');
+            expect(
+              contrast(look.foreground, look.background),
+              greaterThanOrEqualTo(4.5),
+              reason: 'text, states $bits',
+            );
+            if (look.outline != null) {
+              expect(
+                contrast(look.outline!, look.background),
+                greaterThanOrEqualTo(3),
+                reason: 'outline, states $bits',
+              );
+            }
+          }
+        }
+        final focus = hintFocusFill(brightness);
+        final evidence = hintEvidenceFill(brightness);
+        expect(focus, isNot(evidence));
+        final pairs = <String, (Color, Color, double)>{
+          'focus text': (hintInk(brightness), focus, 4.5),
+          'evidence text': (hintInk(brightness), evidence, 4.5),
+          'evidence against the board': (evidence, colors.surface, 1.0),
+          'panel text': (colors.onSurface, colors.surfaceContainerHigh, 4.5),
+          'panel edge': (colors.outline, colors.surfaceContainerHigh, 3),
+          'fill button': (colors.onPrimary, colors.primary, 4.5),
+          'close button': (colors.primary, colors.surfaceContainerHigh, 4.5),
+        };
+        pairs.forEach((name, p) {
+          expect(
+            contrast(p.$1, p.$2),
+            greaterThanOrEqualTo(p.$3),
+            reason: name,
+          );
+        });
+      });
+
       test('Lights Out, date strip, scoreboard, buttons and focus', () {
         final pairs = <String, (Color, Color, double)>{
           'lit icon': (colors.onPrimary, colors.primary, 3),

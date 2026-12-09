@@ -134,8 +134,9 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
         'solution, and you never need to guess.',
     'Tap a cell, then the crown key. Turn on Notes to mark a cell with a '
         'cross for "no crown here"; notes are never mistakes.',
-    'A wrong crown is marked and counts as a mistake once. Hint places the '
-        'next crown logic can find, names the technique and locks the cell.',
+    'A wrong crown is marked and counts as a mistake once. Hint explains '
+        'the next crown logic can find; Fill it in then places it and locks '
+        'the cell. A hint counts when it is shown.',
     'Undo takes back your last change. Restart clears your crowns and notes '
         'and keeps hinted cells. Neither lowers your time, mistakes or hints.',
   ];

@@ -85,9 +85,24 @@ void gridWidgetTests(
     expect(find.text('Mistakes 1'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(', mistake')), findsOneWidget);
 
+    // With a wrong entry on the board, the hint explains that and fills nothing.
     await tapAndSettle(tester, find.byTooltip('Hint'));
     expect(find.text('Hints 1'), findsOneWidget);
-    expect(find.textContaining(RegExp(r': .+ in row \d+')), findsOneWidget);
+    expect(find.text('Fill it in'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(', hint, locked')), findsNothing);
+    await tapAndSettle(tester, find.text('Got it'));
+    expect(find.bySemanticsLabel(RegExp(', mistake')), findsOneWidget);
+    await tapAndSettle(tester, keyFor(rules.solution[empty.last]));
+    expect(find.bySemanticsLabel(RegExp(', mistake')), findsNothing);
+
+    // Then the hint is counted when its explanation shows, and the cell is
+    // filled in on request.
+    await tapAndSettle(tester, find.byTooltip('Hint'));
+    expect(find.text('Hints 2'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(', hint, locked')), findsNothing);
+    expect(find.text('Fill it in'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Fill it in'));
+    expect(find.text('Hints 2'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(', hint, locked')), findsOneWidget);
 
     for (final i in empty) {
@@ -105,10 +120,10 @@ void gridWidgetTests(
     await tester.pumpAndSettle();
     expect(find.text('Solved!'), findsOneWidget);
     expect(find.text('Simulated rival'), findsNWidgets(kind.rivalCount));
-    expect(find.textContaining('1 mistake, 1 hint'), findsOneWidget);
+    expect(find.textContaining('1 mistake, 2 hints'), findsOneWidget);
     final result = model.result(model.today, difficulty, kind: kind)!;
     expect(result.mistakes, 1);
-    expect(result.hints, 1);
+    expect(result.hints, 2);
     expect(model.result(model.today, difficulty), isNull);
     semantics.dispose();
   });

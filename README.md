@@ -5,6 +5,10 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 ## Decisions
 
 - Puzzles: Lights Out, Sudoku, Takuzu, Crowns. Each implements `generate(seed, difficulty)`, `validate`, `solve`, `simulateRival`.
+- Puzzle contract, hints: every puzzle kind says `explainsHints`, and a kind with hints must explain them: its rules
+  implement `ExplainsHints` (`lib/core/hint.dart`) and the explanation is worked out in its own file
+  (`<puzzle>_explain.dart`), never inside a frozen solver. This holds for every future puzzle, such as Bridges and
+  Mines, from its first release. Lights Out has no explained hint: its hint stays as it was.
 - Seed = date + puzzle + difficulty + generator version, with our own PRNG. A published day never changes:
   a new generator version applies only from a later date and old versions stay in the app.
 - Every day unlocks each puzzle at local midnight. Per puzzle type and day, easy is always open, solving easy
@@ -36,8 +40,17 @@ Lights Out, Sudoku, Takuzu and Crowns are playable.
   XY-Wing. A puzzle is rated by the hardest technique a solver that never guesses needs.
 - A mistake is an entry that differs from the solution. The same digit in the same cell counts once. It stays
   marked while it is there. Pencil notes never count.
-- A hint fills the next cell the logic solver would fill (ignoring wrong entries), names the technique, counts
-  one and locks the cell.
+- Explained hints: Hint shows why the next cell can be filled in, then fills it in on request. The cell and value are
+  the logic solver's (ignoring nothing: a wrong entry comes first); the panel under the board names the technique
+  and one or two sentences, and the cells that matter are highlighted (the looked-at row, column, box or region
+  lighter, the cells whose contents are used heavier) with the target cell selected. The simplest technique that
+  proves the cell is the one told (a naked or hidden single before anything harder). 'Fill it in' places the value
+  and locks the cell; Close hides the panel and fills nothing. The hint counts one when it is shown, whichever
+  is chosen, and the timer stands still while the panel is open. If the board holds a wrong entry, the hint points
+  at it and explains the conflict ('Got it' closes it) and never overwrites it; it still counts. The panel
+  replaces the keys in their space, so nothing around it moves or wraps (360 dp, 2x text). Explanations are
+  structured data (technique id, cells, values) turned into English in `lib/ui/hint_text.dart`, so they can be
+  translated later. Text and highlights meet WCAG AA in light and dark, and the panel is read by screen readers.
 - Undo and restart never lower time, mistakes or hints. Restart clears entries and notes and keeps hinted cells.
   A replay starts fresh; the first result stays.
 - The scoreboard ranks by time plus 20 s per mistake and 60 s per hint.
@@ -65,7 +78,7 @@ Lights Out, Sudoku, Takuzu and Crowns are playable.
   All colours meet WCAG AA in light and dark.
 - Tapping a cell only selects it; the crown key enters a crown, so none is entered by passing through. Notes mark a
   cell with an X, "no crown here", and never count.
-- Mistakes, hints (the next crown logic finds, with its technique), undo, restart, replay, ranking and the
+- Mistakes, hints (the next crown logic finds, explained as above), undo, restart, replay, ranking and the
   fallback bank work as in Sudoku.
 - Helper "Cross out cells a crown rules out" (`auto_cross`, on by default, in the puzzle settings): shows a quiet
   cross in empty cells that share a row, column or region with a crown you placed, or touch it. It follows only
