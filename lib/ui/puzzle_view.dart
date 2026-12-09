@@ -31,4 +31,10 @@ abstract class PuzzleView<P, M> {
     ValueChanged<M> onMove,
     bool Function(PlayHelper helper) isOn,
   );
+
+  /// The finished board for the read-only view of a solved puzzle: it takes no
+  /// moves and shows no helper. Override it to leave out controls (keys,
+  /// buttons) that make no sense there. The screen already blocks all input.
+  Widget readOnlyBoard(PuzzleRules<M> rules) =>
+      board(rules, (_) {}, (_) => false);
 }

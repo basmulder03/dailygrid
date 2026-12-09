@@ -113,4 +113,12 @@ class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
       conflicts: isOn(_conflicts),
     ),
   );
+
+  @override
+  Widget readOnlyBoard(PuzzleRules<GridMove> rules) => GridBoard(
+    rules: rules as GridRules,
+    style: _style,
+    onMove: (_) {},
+    readOnly: true,
+  );
 }

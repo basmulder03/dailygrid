@@ -62,14 +62,17 @@ class DailyLoader {
     return cached;
   }
 
+  /// With [store] false, a puzzle made here is kept in memory only: nothing is
+  /// written to the device cache.
   Future<AnyDaily> load(
     PuzzleKind<Object?, Object?> kind,
     CalendarDate date,
-    Difficulty difficulty,
-  ) {
+    Difficulty difficulty, {
+    bool store = true,
+  }) {
     final done = ready(kind, date, difficulty);
     if (done != null) return Future.value(done);
-    return _start(kind, date, difficulty);
+    return _start(kind, date, difficulty, store: store);
   }
 
   /// Replaces the background jobs by [jobs], in order. Nothing running stops.
@@ -89,15 +92,16 @@ class DailyLoader {
   Future<AnyDaily> _start(
     PuzzleKind<Object?, Object?> kind,
     CalendarDate date,
-    Difficulty difficulty,
-  ) {
+    Difficulty difficulty, {
+    bool store = true,
+  }) {
     final key = _key(kind, date, difficulty);
     return _pending[key] ??= Future.sync(() => _generate(kind, date, difficulty))
         .then((puzzle) {
           final daily = Daily(kind, date, difficulty, generated: puzzle);
           _ready[key] = daily;
           // Only an optimisation: failing to store it is no failure.
-          cache?.write(daily).ignore();
+          if (store) cache?.write(daily).ignore();
           return daily;
         })
         .whenComplete(() {

@@ -9,6 +9,7 @@ import 'pump.dart';
 void main() {
   final title = find.text('How to play Lights Out');
   final easy = find.byKey(const ValueKey('difficulty-easy'));
+  final medium = find.byKey(const ValueKey('difficulty-medium'));
 
   testWidgets('rules open the first time only, and from the help button', (
     tester,
@@ -19,7 +20,8 @@ void main() {
       puzzles: const [LightsOutView()],
       prefs: unlockedTo(lightsOutKind, Difficulty.medium, '2026-12-08'),
     );
-    await tapAndSettle(tester, easy);
+    // Easy is a stored result here, which opens read-only: use medium.
+    await tapAndSettle(tester, medium);
     expect(title, findsOneWidget);
     expect(find.text('Goal: turn every light off.'), findsOneWidget);
     expect(find.text('Tap the middle light'), findsOneWidget);
@@ -33,8 +35,9 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tapAndSettle(tester, find.byKey(const ValueKey('difficulty-medium')));
+    await tapAndSettle(tester, medium);
     expect(title, findsNothing);
+    expect(find.text('Moves 0'), findsOneWidget);
   });
 
   testWidgets('the clock stands still while the rules are open', (
