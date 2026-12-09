@@ -109,7 +109,8 @@ void main() {
   });
 
   // No date from 2026-12-01 to early 2031 falls back, so these use made-up
-  // seeds. Per difficulty the four of them pick all four bank entries.
+  // seeds. Per difficulty they pick all four bank entries, and each of the four
+  // transform flags is both on and off and differs from every other somewhere.
   test('fallback grids, rivals and solver step order', () {
     const pinned = [
       (
@@ -132,6 +133,13 @@ void main() {
         '020010100200000200001002011002200020',
         2335088547,
         1657304572,
+      ),
+      (
+        Difficulty.easy,
+        'pin|3',
+        '220101200001001020000010110002110202',
+        2087418372,
+        1650914295,
       ),
       (
         Difficulty.easy,
@@ -163,6 +171,13 @@ void main() {
       ),
       (
         Difficulty.medium,
+        'pin|3',
+        '0002000020020200001000100000000001000010000000000101011020010010',
+        3004129177,
+        3442291697,
+      ),
+      (
+        Difficulty.medium,
         'pin|6',
         '2010000001000020000200002002002000000100011000200000000120020201',
         2635321387,
@@ -188,6 +203,13 @@ void main() {
         '0000100220000010002000020000000000000000010000000201020120020010010010000200000000001000200100000001',
         855200287,
         489868309,
+      ),
+      (
+        Difficulty.hard,
+        'pin|3',
+        '0020010002020001000000002002001020000010000000101000000200021000001001002200000000110200000000200001',
+        3363518262,
+        2972847931,
       ),
       (
         Difficulty.hard,
