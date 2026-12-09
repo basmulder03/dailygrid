@@ -1,8 +1,15 @@
+import 'dart:convert';
+
+import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/grid.dart';
 import 'package:dailygrid/core/grid_rules.dart';
 import 'package:dailygrid/core/puzzle.dart';
+import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
+import 'package:dailygrid/data/app_model.dart';
+import 'package:dailygrid/data/game_session.dart';
+import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/ui/play_helper.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:dailygrid/ui/puzzles.dart';
@@ -311,26 +318,72 @@ void main() {
   });
 
   group('helpers never change the score', () {
-    test('same moves, same results with all helpers on or off', () {
-      List<Object> play(bool helpers) {
-        final rules = _rules(_sudokuSolution, 9, {
-          for (var i = 2; i < 81; i++) i,
-        });
-        final out = <Object>[];
-        for (final move in [
-          const GridMove.note(0, 5),
-          const GridMove.note(1, 5),
-          const GridMove.enter(0, 5),
-          const GridMove.enter(1, 5),
-          const GridMove.enter(1, 3),
-          const GridMove.hint(),
-        ]) {
-          out.add(rules.apply(move));
+    testWidgets('same moves, same results with all helpers on or off', (
+      tester,
+    ) async {
+      Future<List<Object?>> play(bool helpers) async {
+        SharedPreferences.setMockInitialValues({});
+        final model = AppModel(
+          ProgressStore(await SharedPreferences.getInstance()),
+          clock: () => DateTime(2026, 12, 8, 12),
+        );
+        final session = GameSession(
+          model,
+          Daily(sudokuKind, CalendarDate(2026, 12, 8), Difficulty.easy),
+        );
+        final rules = session.rules as GridRules;
+        final open = [
+          for (var c = 0; c < 81; c++)
+            if (!rules.isGiven(c)) c,
+        ];
+        int right(int cell) => rules.solution[cell];
+        int wrong(int cell) => rules.solution[cell] % 9 + 1;
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: sudoku.board(
+                  rules,
+                  (move) => session.press(move),
+                  _only(helpers ? {for (final h in sudoku.helpers) h.id} : {}),
+                ),
+              ),
+            ),
+          ),
+        );
+        Future<void> key(int cell, int value) async {
+          await _tap(tester, _cell(cell));
+          await _tap(tester, find.byKey(ValueKey('key-$value')));
         }
-        return out;
+
+        // A note, a mistake, the right entry, another mistake and an undo,
+        // then a hint. No note is in a peer of an entry, which the clearing
+        // helper would rightly change.
+        await _tap(tester, find.text('Notes'));
+        await key(open[0], wrong(open[0]));
+        await _tap(tester, find.text('Notes'));
+        await key(open[0], wrong(open[0]));
+        await key(open[0], right(open[0]));
+        await key(open[1], wrong(open[1]));
+        session.undo();
+        await _tap(tester, find.text('Hint'));
+        return [
+          session.mistakes,
+          session.hints,
+          session.moves,
+          session.solved,
+          jsonEncode(rules.encode().board),
+          jsonEncode(rules.encode().history),
+        ];
       }
 
-      expect(play(true), play(false));
+      final on = await play(true);
+      expect(on[0], 2);
+      expect(on[1], 1);
+      expect(await play(false), on);
     });
 
     testWidgets('typing through the board with helpers on', (tester) async {
