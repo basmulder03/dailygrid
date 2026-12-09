@@ -276,21 +276,43 @@ void main() {
       testWidgets('remaining counts ${on ? 'on' : 'off'}', (tester) async {
         final rules = _rules(_takuzuSolution, 2, givens({0, 1}));
         await _pump(tester, takuzu, rules, on ? {'counts'} : {});
-        // Row 0 has 1 0 2 and... cells 2..5 are 1 2 1 2 -> 0s: 2, 1s: 2 so
-        // with two cells empty (a 0 and a 1) one of each is still needed.
-        expect(find.text('1/1'), on ? findsWidgets : findsNothing);
+        // Nothing is beside the lines, and nothing is shown until a cell is
+        // selected.
+        expect(find.textContaining('Row'), findsNothing);
+        await _tap(tester, _cell(0));
+        // Row 1 still needs one 0 and one 1; column 1 one 0 and no 1.
+        expect(
+          find.text('Row 1: 1\u00d70 1\u00d71'),
+          on ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.text('Column 1: 1\u00d70 0\u00d71'),
+          on ? findsOneWidget : findsNothing,
+        );
+        // Only the selected row and column, never the others.
+        expect(find.textContaining('Row 2'), findsNothing);
+        expect(find.textContaining('Column 2'), findsNothing);
       });
 
       testWidgets('completed lines ${on ? 'on' : 'off'}', (tester) async {
         final rules = _rules(_takuzuSolution, 2, givens({0}));
         await _pump(tester, takuzu, rules, on ? {'complete'} : {});
-        // Everything but cell 0 is given: only the full lines tick, not
-        // row 0 or column 0.
-        final ticks = find.byIcon(Icons.check);
-        expect(ticks, on ? findsNWidgets(10) : findsNothing);
+        // Everything but cell 0 is given, so every other cell is in a full line
+        // and is greyed. Greyed given cells are lighter than bold.
+        FontWeight? weight(int i) => tester
+            .widget<Text>(
+              find.descendant(of: _cell(i), matching: find.byType(Text)),
+            )
+            .style
+            ?.fontWeight;
+        expect(weight(7), on ? FontWeight.w500 : FontWeight.bold);
+        expect(weight(1), on ? FontWeight.w500 : FontWeight.bold);
         await _tap(tester, _cell(0));
         await _tap(tester, find.byKey(const ValueKey('key-1')));
-        expect(ticks, on ? findsNWidgets(12) : findsNothing);
+        await _tap(tester, _cell(7));
+        expect(weight(0), on ? FontWeight.w300 : FontWeight.normal);
+        expect(weight(1), on ? FontWeight.w500 : FontWeight.bold);
+        expect(find.byIcon(Icons.check), findsNothing);
       });
 
       testWidgets('three in a row ${on ? 'on' : 'off'}', (tester) async {
@@ -362,14 +384,14 @@ void main() {
         // A note, a mistake, the right entry, another mistake and an undo,
         // then a hint. No note is in a peer of an entry, which the clearing
         // helper would rightly change.
-        await _tap(tester, find.text('Notes'));
+        await _tap(tester, find.byTooltip('Notes'));
         await key(open[0], wrong(open[0]));
-        await _tap(tester, find.text('Notes'));
+        await _tap(tester, find.byTooltip('Notes'));
         await key(open[0], wrong(open[0]));
         await key(open[0], right(open[0]));
         await key(open[1], wrong(open[1]));
         session.undo();
-        await _tap(tester, find.text('Hint'));
+        await _tap(tester, find.byTooltip('Hint'));
         return [
           session.mistakes,
           session.hints,

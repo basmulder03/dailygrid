@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/grid.dart';
 import '../core/grid_rules.dart';
 import 'buttons.dart';
+import 'game_actions.dart';
 
 /// How the grid of one puzzle looks.
 class GridStyle {
@@ -12,6 +13,7 @@ class GridStyle {
     required this.boxRows,
     required this.boxColumns,
     this.keysPerRow = 5,
+    this.reserveCounts = false,
   });
 
   /// Cells along each side.
@@ -24,6 +26,10 @@ class GridStyle {
   final int boxRows;
   final int boxColumns;
   final int keysPerRow;
+
+  /// Keep a slim strip under the grid for the counts of the selected row and
+  /// column, whether they are shown or not, so the layout never changes.
+  final bool reserveCounts;
 }
 
 /// Which play helpers a grid shows. They only read the board as it is on
@@ -56,10 +62,10 @@ class GridHelpers {
   /// Mark entries that repeat in a row, column or box.
   final bool conflicts;
 
-  /// Show what each row and column still needs of every symbol.
+  /// Show what the selected row and column still need of every symbol.
   final bool counts;
 
-  /// Mark rows and columns that are full and balanced.
+  /// Grey out rows and columns that are full and break no rule.
   final bool complete;
 
   /// Mark three equal symbols in a row.
@@ -160,6 +166,48 @@ class _GridBoardState extends State<GridBoard> {
         ].every((n) => n == each);
   }
 
+  bool _hasTriple(List<int> line) {
+    final cells = rules.cells;
+    for (var i = 0; i + 2 < line.length; i++) {
+      final value = cells[line[i]];
+      if (value != 0 &&
+          cells[line[i + 1]] == value &&
+          cells[line[i + 2]] == value) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// The cells of rows and columns that are full and break no rule: evenly
+  /// shared symbols, no three equal in a row, and no identical full line of
+  /// the same direction. Whatever the other helpers are set to.
+  Set<int> _completeCells() {
+    final cells = rules.cells;
+    final done = <int>{};
+    for (final rows in [true, false]) {
+      final lines = [for (var i = 0; i < style.size; i++) _line(i, rows)];
+      final filled = [
+        for (final line in lines)
+          [for (final cell in line) cells[cell]].every((v) => v != 0),
+      ];
+      for (var i = 0; i < lines.length; i++) {
+        if (!_balanced(lines[i]) || _hasTriple(lines[i])) continue;
+        var twin = false;
+        for (var j = 0; j < lines.length && !twin; j++) {
+          twin =
+              j != i &&
+              filled[j] &&
+              [
+                for (var k = 0; k < style.size; k++) k,
+              ].every((k) => cells[lines[i][k]] == cells[lines[j][k]]);
+        }
+        if (!twin) done.addAll(lines[i]);
+      }
+    }
+    return done;
+  }
+
   bool _keyFull(int value) =>
       helpers.fullKeys &&
       value != 0 &&
@@ -201,6 +249,7 @@ class _GridBoardState extends State<GridBoard> {
     final editable = selected != null && !rules.isLocked(selected);
     final hint = rules.lastHint;
     final conflicts = _conflicts();
+    final greyed = helpers.complete ? _completeCells() : const <int>{};
     final peers = selected != null && helpers.peers
         ? _peers(selected)
         : const <int>{};
@@ -222,6 +271,7 @@ class _GridBoardState extends State<GridBoard> {
                         row * style.size + column,
                         conflict: conflicts.contains(row * style.size + column),
                         peer: peers.contains(row * style.size + column),
+                        greyed: greyed.contains(row * style.size + column),
                         sameDigit:
                             helpers.sameDigit &&
                             digit != 0 &&
@@ -234,44 +284,10 @@ class _GridBoardState extends State<GridBoard> {
         ],
       ),
     );
-    final lines = helpers.counts || helpers.complete;
     return Column(
       children: [
-        AspectRatio(
-          aspectRatio: 1,
-          // The labels take one more row and column of the same cell size.
-          child: !lines
-              ? grid
-              : Column(
-                  children: [
-                    Expanded(
-                      flex: style.size,
-                      child: Row(
-                        children: [
-                          Expanded(flex: style.size, child: grid),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                for (var i = 0; i < style.size; i++)
-                                  Expanded(child: _lineLabel(i, true)),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < style.size; i++)
-                            Expanded(child: _lineLabel(i, false)),
-                          const Expanded(child: SizedBox.shrink()),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-        ),
+        AspectRatio(aspectRatio: 1, child: grid),
+        if (style.reserveCounts) _countsBar(selected),
         const SizedBox(height: 8),
         if (hint != null)
           Text(
@@ -282,63 +298,97 @@ class _GridBoardState extends State<GridBoard> {
         const SizedBox(height: 4),
         ..._keys(editable),
         const SizedBox(height: 8),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            if (rules.notesAllowed)
-              FilterChip(
-                label: const Text('Notes'),
-                selected: _noting,
-                onSelected: (on) => setState(() => _noting = on),
-              ),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.lightbulb_outline),
-              label: const Text('Hint'),
-              onPressed: _hint,
-            ),
-          ],
-        ),
+        _actions(),
       ],
     );
   }
 
-  /// What row or column [index] still needs, or a tick once it is complete.
-  Widget _lineLabel(int index, bool row) {
+  /// Every action on one row, as icons with tooltips so that they fit at any
+  /// text size. Undo and restart come from the game screen.
+  Widget _actions() {
+    final game = GameActions.maybeOf(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        if (rules.notesAllowed)
+          IconButton.filledTonal(
+            tooltip: 'Notes',
+            isSelected: _noting,
+            icon: const Icon(Icons.edit_outlined),
+            selectedIcon: const Icon(Icons.edit),
+            onPressed: () => setState(() => _noting = !_noting),
+          ),
+        IconButton.outlined(
+          tooltip: 'Hint',
+          icon: const Icon(Icons.lightbulb_outline),
+          onPressed: _hint,
+        ),
+        if (game != null) ...[
+          IconButton.outlined(
+            tooltip: 'Undo',
+            icon: const Icon(Icons.undo),
+            onPressed: game.canUndo ? game.onUndo : null,
+          ),
+          IconButton.outlined(
+            tooltip: 'Restart',
+            icon: const Icon(Icons.restart_alt),
+            onPressed: game.onRestart,
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// What the selected row and column still need, in a strip of fixed height.
+  Widget _countsBar(int? selected) {
+    const height = 28.0;
+    if (selected == null || !helpers.counts) {
+      return const SizedBox(height: height);
+    }
     final colors = Theme.of(context).colorScheme;
     final cells = rules.cells;
-    final line = _line(index, row);
-    final name = '${row ? 'Row' : 'Column'} ${index + 1}';
-    if (helpers.complete && _balanced(line)) {
-      return Semantics(
-        label: '$name complete',
-        excludeSemantics: true,
-        child: Icon(Icons.check, size: 14, color: colors.primary),
-      );
-    }
-    if (!helpers.counts) return const SizedBox.shrink();
-    final each = line.length / style.symbols.length;
-    final left = [
-      for (var v = 1; v <= style.symbols.length; v++)
-        each.round() - line.where((cell) => cells[cell] == v).length,
-    ];
-    final over = left.any((n) => n < 0);
-    return Semantics(
-      label:
-          '$name needs ${[for (final (i, n) in left.indexed) '$n of '
-                '${style.symbols[i]}'].join(', ')}',
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.all(2),
-        child: FittedBox(
-          child: Text(
-            left.join('/'),
-            style: TextStyle(
-              color: over ? colors.error : colors.onSurfaceVariant,
+    Widget part(String name, List<int> line) {
+      final each = line.length ~/ style.symbols.length;
+      final left = [
+        for (var v = 1; v <= style.symbols.length; v++)
+          each - line.where((cell) => cells[cell] == v).length,
+      ];
+      final over = left.any((n) => n < 0);
+      return Expanded(
+        child: Semantics(
+          label:
+              '$name needs ${[for (final (i, n) in left.indexed) '$n of '
+                    '${style.symbols[i]}'].join(', ')}',
+          excludeSemantics: true,
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$name: ${[for (final (i, n) in left.indexed) '$n\u00d7'
+                      '${style.symbols[i]}'].join(' ')}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: over ? colors.error : colors.onSurfaceVariant,
+                ),
+              ),
             ),
           ),
         ),
+      );
+    }
+
+    return SizedBox(
+      height: height,
+      child: Row(
+        children: [
+          part(
+            'Row ${selected ~/ style.size + 1}',
+            _line(selected ~/ style.size, true),
+          ),
+          part(
+            'Column ${selected % style.size + 1}',
+            _line(selected % style.size, false),
+          ),
+        ],
       ),
     );
   }
@@ -348,6 +398,7 @@ class _GridBoardState extends State<GridBoard> {
     required bool conflict,
     required bool peer,
     required bool sameDigit,
+    required bool greyed,
   }) {
     final colors = Theme.of(context).colorScheme;
     final value = rules.cells[cell];
@@ -363,9 +414,17 @@ class _GridBoardState extends State<GridBoard> {
         : hinted
         ? colors.tertiaryContainer
         : sameDigit
-        ? colors.secondaryContainer
+        ? colors.secondaryContainer.withValues(alpha: 0.6)
         : peer
-        ? colors.primaryContainer.withValues(alpha: 0.4)
+        ? colors.primaryContainer.withValues(alpha: 0.25)
+        : conflict
+        ? colors.errorContainer.withValues(alpha: 0.3)
+        : greyed
+        // Opaque, so the text keeps its contrast.
+        ? Color.alphaBlend(
+            colors.onSurface.withValues(alpha: 0.08),
+            colors.surface,
+          )
         : given
         ? colors.surfaceContainerHighest
         : colors.surface;
@@ -376,11 +435,10 @@ class _GridBoardState extends State<GridBoard> {
         ? colors.onErrorContainer
         : hinted
         ? colors.onTertiaryContainer
-        : conflict
-        ? colors.error
-        : given
+        : given || greyed
         ? colors.onSurface
         : colors.primary;
+    final quiet = greyed && !wrong && !hinted && !selected;
     final row = cell ~/ style.size;
     final column = cell % style.size;
     BorderSide line(bool heavy) => BorderSide(
@@ -428,7 +486,12 @@ class _GridBoardState extends State<GridBoard> {
                       style.symbols[value - 1],
                       style: TextStyle(
                         color: foreground,
-                        fontWeight: given ? FontWeight.bold : FontWeight.normal,
+                        // Greyed cells are lighter but keep their contrast.
+                        fontWeight: quiet
+                            ? (given ? FontWeight.w500 : FontWeight.w300)
+                            : given
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         // Marks a mistake without relying on colour.
                         decoration: wrong && conflict
                             ? TextDecoration.combine([
@@ -440,8 +503,8 @@ class _GridBoardState extends State<GridBoard> {
                             : conflict
                             ? TextDecoration.underline
                             : null,
-                        decorationColor: foreground,
-                        decorationThickness: 2,
+                        decorationColor: wrong ? foreground : colors.error,
+                        decorationThickness: wrong ? 2 : 1,
                       ),
                     ),
                   ),

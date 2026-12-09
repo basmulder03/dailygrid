@@ -58,13 +58,13 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
   static const _counts = PlayHelper(
     'counts',
     'Show remaining 0s and 1s',
-    'Beside each row and under each column: how many 0s and 1s it still '
-        'needs.',
+    'Under the board: how many 0s and 1s the selected row and column still '
+        'need.',
   );
   static const _complete = PlayHelper(
     'complete',
     'Mark completed rows and columns',
-    'Ticks a row or column that is full with as many 0s as 1s.',
+    'Softly greys a row or column that is full and breaks no rule.',
   );
   static const _triples = PlayHelper(
     'triples',
@@ -72,6 +72,9 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
     'Marks three equal symbols next to each other. This is not a mistake '
         'and does not check against the solution.',
   );
+
+  @override
+  bool get hostsGameActions => true;
 
   @override
   List<PlayHelper> get helpers => const [_peers, _counts, _complete, _triples];
@@ -92,6 +95,7 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
         boxRows: size,
         boxColumns: size,
         keysPerRow: 3,
+        reserveCounts: true,
       ),
       onMove: onMove,
       helpers: GridHelpers(
