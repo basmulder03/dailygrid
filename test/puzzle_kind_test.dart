@@ -2,6 +2,10 @@ import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/crowns.dart';
 import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/grid.dart';
+import 'package:dailygrid/core/hint.dart';
+import 'package:dailygrid/core/lights_out_kind.dart';
+import 'package:dailygrid/core/sudoku_kind.dart';
+import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/data/app_model.dart';
@@ -16,6 +20,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_puzzle.dart';
 
 void main() {
+  test(
+    'a kind that explains hints has rules that do, and Lights Out has none',
+    () {
+      const date = CalendarDate(2026, 12, 12);
+      for (final kind in <PuzzleKind<Object?, Object?>>[
+        sudokuKind,
+        takuzuKind,
+        crownsKind,
+        lightsOutKind,
+      ]) {
+        final rules = kind.rules(Daily(kind, date, Difficulty.easy).puzzle);
+        expect(rules is ExplainsHints, kind.explainsHints, reason: kind.id);
+      }
+      expect(lightsOutKind.explainsHints, isFalse);
+      for (final kind in <PuzzleKind<Object?, Object?>>[
+        sudokuKind,
+        takuzuKind,
+        crownsKind,
+      ]) {
+        expect(kind.explainsHints, isTrue, reason: kind.id);
+      }
+    },
+  );
+
   test('time ranking adds 20 s per mistake and 60 s per hint', () {
     RivalResult r(String name, int ms, {int mistakes = 0, int hints = 0}) =>
         RivalResult(

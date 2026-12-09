@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../core/grid.dart';
 import '../core/grid_rules.dart';
+import '../core/hint.dart';
 import 'board_colors.dart';
 import 'buttons.dart';
 import 'game_actions.dart';
+import 'hint_panel.dart';
 
 /// Drawn marks that stand in for the symbol text, for puzzles whose symbols are
 /// pictures (Crowns). Each is painted in the colour it is given, which has been
@@ -139,6 +141,21 @@ class _GridBoardState extends State<GridBoard> {
   /// A digit chosen on the number pad, which the same-digit helper shows.
   int? _padDigit;
   bool _noting = false;
+
+  /// The explained hint whose target was last selected.
+  HintExplanation? _seenHint;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final hint = GameActions.maybeOf(context)?.openHint;
+    if (hint != null && !identical(hint, _seenHint)) {
+      // Mark the target cell, so it is the one the eye finds first.
+      _selected = hint.cell;
+      _padDigit = null;
+    }
+    _seenHint = hint;
+  }
 
   GridRules get rules => widget.rules;
   GridStyle get style => widget.style;
@@ -311,6 +328,11 @@ class _GridBoardState extends State<GridBoard> {
   }
 
   void _hint() {
+    final show = GameActions.maybeOf(context)?.onHint;
+    if (show != null) {
+      show();
+      return;
+    }
     widget.onMove(const GridMove.hint());
     setState(() {
       _selected = rules.lastHint?.cell ?? _selected;
@@ -326,7 +348,11 @@ class _GridBoardState extends State<GridBoard> {
     final colors = Theme.of(context).colorScheme;
     final selected = _selected;
     final editable = selected != null && !rules.isLocked(selected);
+    final game = GameActions.maybeOf(context);
     final hint = rules.lastHint;
+    final open = game?.openHint;
+    final focus = {...?open?.focus};
+    final evidence = {...?open?.evidence};
     final conflicts = _conflicts();
     final greyed = helpers.complete ? _completeCells() : const <int>{};
     final crossed = _crossed();
@@ -353,6 +379,8 @@ class _GridBoardState extends State<GridBoard> {
                         peer: peers.contains(row * style.size + column),
                         greyed: greyed.contains(row * style.size + column),
                         crossed: crossed.contains(row * style.size + column),
+                        focus: focus.contains(row * style.size + column),
+                        evidence: evidence.contains(row * style.size + column),
                         sameDigit:
                             helpers.sameDigit &&
                             digit != 0 &&
@@ -371,17 +399,48 @@ class _GridBoardState extends State<GridBoard> {
         AspectRatio(aspectRatio: 1, child: grid),
         if (style.reserveCounts) _countsBar(selected),
         const SizedBox(height: 8),
-        if (hint != null)
+        if (hint != null && game?.onHint == null)
           Text(
             '${hint.technique}: ${style.symbols[hint.value - 1]} in '
             '${_place(hint.cell)}.',
             textAlign: TextAlign.center,
           ),
         const SizedBox(height: 4),
-        ..._keys(editable),
+        if (game?.onHint != null && game?.onFillHint != null)
+          _keysOrHint(editable, open, game!)
+        else
+          ..._keys(editable),
         const SizedBox(height: 8),
         _actions(),
       ],
+    );
+  }
+
+  /// The keys, which an open hint covers with its panel. The keys stay, hidden,
+  /// so the panel has exactly their space, and a little more if they are few,
+  /// and nothing around it moves.
+  Widget _keysOrHint(bool editable, HintExplanation? open, GameActions game) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 176),
+      child: Stack(
+        children: [
+          Visibility(
+            visible: open == null,
+            maintainSize: true,
+            maintainState: true,
+            maintainAnimation: true,
+            child: Column(children: _keys(editable)),
+          ),
+          if (open != null)
+            Positioned.fill(
+              child: HintPanel(
+                hint: open,
+                onFill: game.onFillHint!,
+                onClose: game.onCloseHint ?? game.onFillHint!,
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -488,6 +547,8 @@ class _GridBoardState extends State<GridBoard> {
     required bool sameDigit,
     required bool greyed,
     required bool crossed,
+    bool focus = false,
+    bool evidence = false,
   }) {
     final colors = Theme.of(context).colorScheme;
     final value = rules.cells[cell];
@@ -505,6 +566,8 @@ class _GridBoardState extends State<GridBoard> {
             selected: selected,
             wrong: wrong,
             hinted: hinted,
+            hintFocus: focus,
+            hintEvidence: evidence,
           )
         : cellLook(
             colors,
@@ -516,6 +579,8 @@ class _GridBoardState extends State<GridBoard> {
             conflict: conflict,
             greyed: greyed,
             given: given,
+            hintFocus: focus,
+            hintEvidence: evidence,
           );
     final foreground = look.foreground;
     final quiet = greyed && !wrong && !hinted && !selected;
@@ -551,6 +616,12 @@ class _GridBoardState extends State<GridBoard> {
         if (regions != null)
           'region ${String.fromCharCode(65 + regions[cell])}',
         if (hinted) 'hint, locked',
+        if (GameActions.maybeOf(context)?.openHint?.cell == cell)
+          'hint target'
+        else if (evidence)
+          'used by the hint'
+        else if (focus)
+          'looked at by the hint',
         if (wrong) 'mistake',
         if (conflict) 'conflict',
         if (notes != 0 && value == 0 && style.noteWord != null)

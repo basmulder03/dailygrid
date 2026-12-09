@@ -4,17 +4,20 @@ library;
 import 'dart:collection';
 
 import 'grid.dart';
+import 'hint.dart';
 import 'puzzle.dart';
 
 /// Entries, pencil notes and hints on a board with givens. A wrong entry is a
 /// mistake the first time it is made. Hinted cells are locked, and they and the
 /// mistakes already counted survive [restart]; a replay starts new rules.
-class GridRules implements PuzzleRules<GridMove> {
+class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
   GridRules({
     required this.givens,
     required this.solution,
     required this.symbols,
     required this.nextHint,
+    this.explain,
+    this.clashes,
     this.notesAllowed = false,
   }) : _cells = List.of(givens),
        _notes = List.filled(givens.length, 0);
@@ -28,6 +31,14 @@ class GridRules implements PuzzleRules<GridMove> {
 
   /// The logic solver's next cell on a board without wrong entries.
   final GridHint? Function(List<int> board) nextHint;
+
+  /// Why [nextHint] gives the cell it gives, on the same board. Without it a
+  /// hint is explained by the technique's name alone.
+  final HintExplanation? Function(List<int> board)? explain;
+
+  /// The cells that break a rule together with the entry in a cell, for the
+  /// explanation of a wrong entry. Empty if it breaks none by itself.
+  final List<int> Function(List<int> board, int cell)? clashes;
 
   List<int> _cells;
   List<int> _notes;
@@ -77,6 +88,11 @@ class GridRules implements PuzzleRules<GridMove> {
 
   MoveResult _apply(GridMove move) {
     if (move.action == GridAction.hint) return _hint();
+    if (move.action == GridAction.fill) {
+      return _fill(move.cell, move.value, 'Hint') == null
+          ? MoveResult.ignored
+          : MoveResult.applied;
+    }
     final cell = move.cell;
     final value = move.value;
     if (cell < 0 || cell >= _cells.length || value < 0 || value > symbols) {
@@ -136,13 +152,87 @@ class GridRules implements PuzzleRules<GridMove> {
       if (cell < 0) return MoveResult.ignored;
       hint = GridHint(cell, solution[cell], 'Solution');
     }
+    _lock(hint);
+    return MoveResult.hint;
+  }
+
+  void _lock(GridHint hint) {
     _cells[hint.cell] = hint.value;
     _notes[hint.cell] = 0;
     _hinted.add(hint.cell);
     // Undo must not reach a locked cell.
-    _history.removeWhere((entry) => entry[0] == hint!.cell);
+    _history.removeWhere((entry) => entry[0] == hint.cell);
     _lastHint = hint;
-    return MoveResult.hint;
+  }
+
+  /// Locks [cell] with its solution [value] if that is an empty, unlocked
+  /// cell; null if it is not.
+  GridHint? _fill(int cell, int value, String technique) {
+    if (cell < 0 ||
+        cell >= _cells.length ||
+        _cells[cell] != 0 ||
+        isLocked(cell) ||
+        value != solution[cell]) {
+      return null;
+    }
+    final hint = GridHint(cell, value, technique);
+    _lock(hint);
+    return hint;
+  }
+
+  @override
+  HintExplanation? explainHint() {
+    for (var cell = 0; cell < _cells.length; cell++) {
+      if (!isWrong(cell)) continue;
+      final clash = clashes?.call(_cells, cell) ?? const <int>[];
+      return HintExplanation(
+        technique: 'conflict',
+        kind: HintKind.conflict,
+        cell: cell,
+        value: _cells[cell],
+        evidence: clash,
+        args: {'size': _size, 'clash': clash.isNotEmpty},
+      );
+    }
+    final board = List.of(_cells);
+    final explained = explain?.call(board);
+    if (explained != null) return explained;
+    final hint = nextHint(board);
+    if (hint != null) {
+      return HintExplanation(
+        technique: 'logic',
+        kind: HintKind.place,
+        cell: hint.cell,
+        value: hint.value,
+        args: {'size': _size, 'label': hint.technique},
+      );
+    }
+    // Logic is stuck, which its own puzzles never leave it: just show one.
+    final cell = board.indexOf(0);
+    if (cell < 0) return null;
+    return HintExplanation(
+      technique: 'solution',
+      kind: HintKind.place,
+      cell: cell,
+      value: solution[cell],
+      args: {'size': _size},
+    );
+  }
+
+  int get _size {
+    var side = 1;
+    while (side * side < _cells.length) {
+      side++;
+    }
+    return side;
+  }
+
+  @override
+  MoveResult fillHint(HintExplanation hint) {
+    if (hint.kind != HintKind.place) return MoveResult.ignored;
+    return _fill(hint.cell, hint.value, hint.technique) == null
+        ? MoveResult.ignored
+        : MoveResult.applied;
   }
 
   @override

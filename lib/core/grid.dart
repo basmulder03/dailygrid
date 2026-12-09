@@ -3,7 +3,7 @@
 /// A board is a row-major list of cells; 0 is empty, 1 and up are the symbols.
 library;
 
-enum GridAction { enter, note, hint }
+enum GridAction { enter, note, hint, fill }
 
 class GridMove {
   /// Writes [value] into [cell]; 0 erases it.
@@ -14,6 +14,10 @@ class GridMove {
 
   /// Asks for the next cell.
   const GridMove.hint() : action = GridAction.hint, cell = 0, value = 0;
+
+  /// Fills [cell] with [value] as a hint that was explained first: it is
+  /// locked like any hinted cell. Only valid when [value] is its solution.
+  const GridMove.fill(this.cell, this.value) : action = GridAction.fill;
 
   final GridAction action;
   final int cell;

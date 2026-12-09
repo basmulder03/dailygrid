@@ -6,6 +6,7 @@ import 'grid_rules.dart';
 import 'puzzle.dart';
 import 'registry.dart';
 import 'sudoku.dart';
+import 'sudoku_explain.dart';
 
 const sudokuKind = SudokuKind();
 
@@ -32,6 +33,9 @@ class SudokuKind extends PuzzleKind<SudokuPuzzle, GridMove> {
 
   @override
   Ranking get ranking => Ranking.timeWithPenalties;
+
+  @override
+  bool get explainsHints => true;
 
   @override
   Object? encodePuzzle(SudokuPuzzle puzzle) => {
@@ -72,6 +76,8 @@ class SudokuKind extends PuzzleKind<SudokuPuzzle, GridMove> {
     symbols: 9,
     notesAllowed: true,
     nextHint: sudokuHint,
+    explain: explainSudoku,
+    clashes: sudokuClashes,
   );
 
   @override

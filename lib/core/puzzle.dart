@@ -131,6 +131,11 @@ abstract class PuzzleKind<P, M> {
 
   Ranking get ranking;
 
+  /// Whether a hint explains itself: true means [rules] returns an
+  /// `ExplainsHints` (see `hint.dart`). Every new puzzle must say, and a
+  /// puzzle with hints must explain them.
+  bool get explainsHints;
+
   PuzzleRules<M> rules(P puzzle);
 
   /// Reads the JSON values of a saved game. Throws if they are not valid.

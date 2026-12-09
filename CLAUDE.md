@@ -27,6 +27,15 @@ Every day from `launchDate` on is published. Its board and rival scoreboard must
   the other puzzles and their registries.
 - `test/pinned_test.dart` guards this. If it fails, fix the code, not the pinned values.
 
+## Every puzzle explains its hints
+
+`PuzzleKind.explainsHints` has no default. A kind that returns true has rules that implement `ExplainsHints`
+(`lib/core/hint.dart`): `explainHint()` gives a `HintExplanation` (technique id, cell, value, focus and evidence
+cells, args; never English text) and changes nothing, and `fillHint` applies it. Put the explanation in a new file
+(`lib/core/<puzzle>_explain.dart`) that calls the frozen solver for the cell and value and works out the cells
+from the board; never edit a frozen solver for it. The English is in `lib/ui/hint_text.dart`. This applies to every
+future puzzle (Bridges, Mines): a new kind is not done without it. Lights Out returns false and keeps its hint.
+
 ## Layout
 
 - `lib/core`: pure Dart, no Flutter imports.

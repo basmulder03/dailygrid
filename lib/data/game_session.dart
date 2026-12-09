@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../core/calendar_date.dart';
+import '../core/hint.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import 'app_model.dart';
@@ -40,6 +41,11 @@ class GameSession<P, M> extends ChangeNotifier {
   bool _solved = false;
   bool _held = false;
   SolveResult? _result;
+  HintExplanation? _openHint;
+
+  /// The explained hint on screen, until it is filled in or closed. The timer
+  /// stands still meanwhile.
+  HintExplanation? get openHint => _openHint;
 
   /// The board in its saved form.
   Object get board => rules.encode().board;
@@ -78,7 +84,7 @@ class GameSession<P, M> extends ChangeNotifier {
   }
 
   void resume() {
-    if (!_solved && !_held) _watch.start();
+    if (!_solved && !_held && _openHint == null) _watch.start();
   }
 
   /// Stops the timer until [release], even if [resume] is called meanwhile.
@@ -98,8 +104,46 @@ class GameSession<P, M> extends ChangeNotifier {
     _save();
   }
 
+  /// Shows why the next cell can be filled in, or what is wrong. It counts as
+  /// a hint from now on, whatever happens to it next.
+  void showHint() {
+    final Object explaining = rules;
+    if (_solved || _openHint != null || explaining is! ExplainsHints) return;
+    final hint = explaining.explainHint();
+    if (hint == null) return;
+    _openHint = hint;
+    _hints++;
+    // Saves too, so the count is kept.
+    pause();
+    notifyListeners();
+  }
+
+  /// Puts the open hint's value in its cell and locks it. It counts as a move,
+  /// like the hint did before it was explained; the hint itself was counted
+  /// when it was shown.
+  void fillHint() {
+    final hint = _openHint;
+    final Object explaining = rules;
+    if (hint == null || explaining is! ExplainsHints) return;
+    _openHint = null;
+    resume();
+    if (explaining.fillHint(hint) == MoveResult.ignored) {
+      notifyListeners();
+      return;
+    }
+    _moved();
+  }
+
+  /// Hides the open hint without filling it in. It stays counted.
+  void closeHint() {
+    if (_openHint == null) return;
+    _openHint = null;
+    resume();
+    notifyListeners();
+  }
+
   void press(M move) {
-    if (_solved) return;
+    if (_solved || _openHint != null) return;
     switch (rules.apply(move)) {
       case MoveResult.ignored:
         return;
@@ -115,13 +159,22 @@ class GameSession<P, M> extends ChangeNotifier {
 
   /// Takes back the last move. It counts as a move.
   void undo() {
-    if (!canUndo || !rules.undo()) return;
+    if (_openHint != null) {
+      _openHint = null;
+      resume();
+    }
+    if (!canUndo || !rules.undo()) {
+      notifyListeners();
+      return;
+    }
     _moved();
   }
 
   /// Back to the starting board; time and counts carry on.
   void restart() {
     if (_solved) return;
+    _openHint = null;
+    resume();
     rules.restart();
     _save();
     notifyListeners();
@@ -131,6 +184,7 @@ class GameSession<P, M> extends ChangeNotifier {
   /// first result stays.
   void replay() {
     _solved = false;
+    _openHint = null;
     rules = daily.kind.rules(daily.puzzle);
     _moves = 0;
     _mistakes = 0;

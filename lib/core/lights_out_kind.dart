@@ -29,6 +29,9 @@ class LightsOutKind extends PuzzleKind<LightsOutPuzzle, int> {
   Ranking get ranking => Ranking.movesThenTime;
 
   @override
+  bool get explainsHints => false;
+
+  @override
   Object? encodePuzzle(LightsOutPuzzle puzzle) => {
     'board': puzzle.board,
     'optimum': puzzle.optimum,

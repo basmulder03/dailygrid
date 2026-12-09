@@ -2,6 +2,7 @@
 library;
 
 import 'crowns.dart';
+import 'crowns_explain.dart';
 import 'grid.dart';
 import 'grid_rules.dart';
 import 'puzzle.dart';
@@ -32,6 +33,9 @@ class CrownsKind extends PuzzleKind<CrownsPuzzle, GridMove> {
 
   @override
   Ranking get ranking => Ranking.timeWithPenalties;
+
+  @override
+  bool get explainsHints => true;
 
   @override
   Object? encodePuzzle(CrownsPuzzle puzzle) => {
@@ -84,6 +88,8 @@ class CrownsRules extends GridRules {
         solution: puzzle.solution,
         symbols: 1,
         nextHint: (board) => crownsHint(puzzle.regions, board),
+        explain: (board) => explainCrowns(puzzle.regions, board),
+        clashes: (board, cell) => crownsClashes(puzzle.regions, board, cell),
         notesAllowed: true,
       );
 
