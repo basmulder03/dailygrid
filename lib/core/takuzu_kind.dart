@@ -34,6 +34,40 @@ class TakuzuKind extends PuzzleKind<TakuzuPuzzle, GridMove> {
   Ranking get ranking => Ranking.timeWithPenalties;
 
   @override
+  Object? encodePuzzle(TakuzuPuzzle puzzle) => {
+    'givens': puzzle.givens,
+    'bank': puzzle.fromBank,
+  };
+
+  @override
+  TakuzuPuzzle decodePuzzle(Object? json, Difficulty difficulty) {
+    final map = json as Map<String, dynamic>;
+    final givens = List<int>.from(map['givens'] as List<dynamic>);
+    final fromBank = map['bank'] as bool;
+    final size = takuzuSize(difficulty);
+    if (givens.length != size * size || givens.any((v) => v < 0 || v > 2)) {
+      throw const FormatException('not a Takuzu board');
+    }
+    final analysis = analyseTakuzu(givens);
+    if (!analysis.solved ||
+        analysis.level != difficulty.index + 1 ||
+        !isTakuzuSolution(analysis.values) ||
+        [
+          for (var i = 0; i < givens.length; i++)
+            givens[i] != 0 && givens[i] != analysis.values[i],
+        ].contains(true)) {
+      throw const FormatException('not a Takuzu of this difficulty');
+    }
+    return TakuzuPuzzle(
+      givens: givens,
+      solution: analysis.values,
+      difficulty: difficulty,
+      steps: analysis.steps,
+      fromBank: fromBank,
+    );
+  }
+
+  @override
   GridRules rules(TakuzuPuzzle puzzle) => GridRules(
     givens: puzzle.givens,
     solution: puzzle.solution,

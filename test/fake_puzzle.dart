@@ -110,3 +110,33 @@ class FakeView extends PuzzleView<String, String> {
         ],
       );
 }
+
+/// [FakeKind] as a puzzle that is made in the background and cached.
+class FakeBackgroundKind extends FakeKind {
+  const FakeBackgroundKind();
+
+  @override
+  String get id => 'fakebg';
+
+  @override
+  String get title => 'Fake background';
+
+  @override
+  bool get generatesInBackground => true;
+
+  @override
+  Object? encodePuzzle(String puzzle) => puzzle;
+
+  @override
+  String decodePuzzle(Object? json, Difficulty difficulty) {
+    if (json != 'open') throw const FormatException('not the fake puzzle');
+    return json as String;
+  }
+}
+
+class FakeBackgroundView extends FakeView {
+  const FakeBackgroundView();
+
+  @override
+  PuzzleKind<String, String> get kind => const FakeBackgroundKind();
+}

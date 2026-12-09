@@ -12,10 +12,14 @@ class DailygridApp extends StatefulWidget {
     super.key,
     required this.model,
     this.puzzles = puzzleViews,
+    this.pregenerate = true,
   });
 
   final AppModel model;
   final List<PuzzleView<Object?, Object?>> puzzles;
+
+  /// Whether to make the coming puzzles in the background.
+  final bool pregenerate;
 
   @override
   State<DailygridApp> createState() => _DailygridAppState();
@@ -30,6 +34,14 @@ class _DailygridAppState extends State<DailygridApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _scheduleRollover();
+    if (widget.pregenerate) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        widget.model.startPregeneration([
+          for (final view in widget.puzzles) view.kind,
+        ]);
+      });
+    }
   }
 
   @override
@@ -41,9 +53,14 @@ class _DailygridAppState extends State<DailygridApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      widget.model.pausePregeneration();
+    }
     if (state != AppLifecycleState.resumed) return;
     widget.model.refreshDay();
     _scheduleRollover();
+    if (widget.pregenerate) widget.model.resumePregeneration();
   }
 
   /// Fires at the next local midnight.

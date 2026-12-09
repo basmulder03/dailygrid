@@ -34,6 +34,38 @@ class SudokuKind extends PuzzleKind<SudokuPuzzle, GridMove> {
   Ranking get ranking => Ranking.timeWithPenalties;
 
   @override
+  Object? encodePuzzle(SudokuPuzzle puzzle) => {
+    'givens': puzzle.givens,
+    'bank': puzzle.fromBank,
+  };
+
+  @override
+  SudokuPuzzle decodePuzzle(Object? json, Difficulty difficulty) {
+    final map = json as Map<String, dynamic>;
+    final givens = List<int>.from(map['givens'] as List<dynamic>);
+    final fromBank = map['bank'] as bool;
+    if (givens.length != 81 || givens.any((v) => v < 0 || v > 9)) {
+      throw const FormatException('not a Sudoku board');
+    }
+    final analysis = analyseSudoku(givens);
+    if (!analysis.solved ||
+        analysis.level != difficulty.index + 1 ||
+        [
+          for (var i = 0; i < 81; i++)
+            givens[i] != 0 && givens[i] != analysis.values[i],
+        ].contains(true)) {
+      throw const FormatException('not a Sudoku of this difficulty');
+    }
+    return SudokuPuzzle(
+      givens: givens,
+      solution: analysis.values,
+      difficulty: difficulty,
+      steps: analysis.steps,
+      fromBank: fromBank,
+    );
+  }
+
+  @override
   GridRules rules(SudokuPuzzle puzzle) => GridRules(
     givens: puzzle.givens,
     solution: puzzle.solution,

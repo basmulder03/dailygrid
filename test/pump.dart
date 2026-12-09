@@ -1,4 +1,5 @@
 import 'package:dailygrid/data/app_model.dart';
+import 'package:dailygrid/data/daily_loader.dart';
 import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/ui/app.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
@@ -15,6 +16,8 @@ Future<AppModel> pumpPhone(
   Stopwatch Function() stopwatch = Stopwatch.new,
   double width = 360,
   List<PuzzleView<Object?, Object?>> puzzles = puzzleViews,
+  Generate? generate,
+  bool pregenerate = false,
 }) async {
   tester.view.physicalSize = Size(width * 3, 1920);
   tester.view.devicePixelRatio = 3;
@@ -25,8 +28,11 @@ Future<AppModel> pumpPhone(
     store,
     clock: clock ?? () => DateTime(2026, 12, 8, 12),
     stopwatch: stopwatch,
+    generate: generate,
   );
-  await tester.pumpWidget(DailygridApp(model: model, puzzles: puzzles));
+  await tester.pumpWidget(
+    DailygridApp(model: model, puzzles: puzzles, pregenerate: pregenerate),
+  );
   return model;
 }
 

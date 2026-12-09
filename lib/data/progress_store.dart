@@ -57,6 +57,9 @@ class ProgressStore {
 
   final SharedPreferences _prefs;
 
+  /// For the puzzle cache, which lives beside the progress.
+  SharedPreferences get prefs => _prefs;
+
   static const _resultPrefix = 'result|';
   static const _themeKey = 'setting|theme';
 

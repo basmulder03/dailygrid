@@ -34,12 +34,18 @@ class _DailyScreenState extends State<DailyScreen> {
   @override
   void initState() {
     super.initState();
-    final kind = widget.view.kind;
-    final loader = widget.model.dailies;
-    _daily = loader.ready(kind, widget.date, widget.difficulty);
-    if (_daily != null) return;
-    loader
-        .load(kind, widget.date, widget.difficulty)
+    widget.model.opened(widget.view.kind, widget.difficulty);
+    _daily = widget.model.dailies.ready(
+      widget.view.kind,
+      widget.date,
+      widget.difficulty,
+    );
+    if (_daily == null) _load();
+  }
+
+  void _load() {
+    widget.model.dailies
+        .load(widget.view.kind, widget.date, widget.difficulty)
         .then(
           (daily) {
             if (mounted) setState(() => _daily = daily);
@@ -67,7 +73,20 @@ class _DailyScreenState extends State<DailyScreen> {
       ),
       body: Center(
         child: _failed
-            ? const Text('This puzzle could not be made. Go back and retry.')
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('This puzzle could not be made.'),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () {
+                      setState(() => _failed = false);
+                      _load();
+                    },
+                    child: const Text('Try again'),
+                  ),
+                ],
+              )
             : const Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

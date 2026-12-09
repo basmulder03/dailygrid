@@ -126,6 +126,15 @@ abstract class PuzzleKind<P, M> {
   /// Reads the JSON values of a saved game. Throws if they are not valid.
   SavedBoard decodeBoard(Object? board, Object? history);
 
+  /// The puzzle as JSON values for the on-device cache, or null if this kind is
+  /// not cached. Only what [decodePuzzle] cannot work out again.
+  Object? encodePuzzle(P puzzle) => null;
+
+  /// Rebuilds a puzzle from [encodePuzzle], checking everything. Throws if the
+  /// values are not a valid puzzle of [difficulty].
+  P decodePuzzle(Object? json, Difficulty difficulty) =>
+      throw UnsupportedError('$id puzzles are not cached');
+
   /// A line about the best possible solve, if there is such a thing.
   String? optimumLine(P puzzle) => null;
 }
