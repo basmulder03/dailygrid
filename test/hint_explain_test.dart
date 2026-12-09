@@ -1,5 +1,8 @@
 import 'dart:math';
 
+import 'package:dailygrid/core/bridges.dart';
+import 'package:dailygrid/core/bridges_explain.dart';
+import 'package:dailygrid/core/bridges_kind.dart';
 import 'package:dailygrid/core/crowns.dart';
 import 'package:dailygrid/core/crowns_explain.dart';
 import 'package:dailygrid/core/crowns_kind.dart';
@@ -19,6 +22,7 @@ import 'package:dailygrid/ui/board_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'brute_bridges.dart';
 import 'brute_crowns.dart';
 import 'brute_sudoku.dart';
 import 'brute_takuzu.dart';
@@ -458,6 +462,7 @@ const _groupBoards = [
 
 void main() {
   _clashTests();
+  _bridgesTests();
   final fallbacks = <String, List<int>>{};
   for (final MapEntry(key: name, value: (make, seeds)) in _kinds.entries) {
     for (final difficulty in Difficulty.values) {
@@ -817,4 +822,209 @@ void _clashTests() {
       expect(hintWords(conflict({})).body, isNot(contains('no rule')));
     },
   );
+}
+
+/// Checks a Bridges place hint on [board] against brute force and against the
+/// reason its text gives, in code that shares nothing with lib/.
+void _checkBridges(
+  HintExplanation h,
+  BridgesMap map,
+  List<int> board,
+  Map<Line, int> solution,
+) {
+  final size = map.size;
+  final cells = map.cells;
+  final numbers = map.numbers;
+  final lines = bruteLines(size, cells);
+  final have = {
+    for (var e = 0; e < map.edges.length; e++) map.edges[e]: board[e],
+  };
+  final target = map.edges[h.args['edge']! as int];
+  final atLeast = h.args['atLeast']! as int;
+  final here = h.cell;
+  expect([target.$1, target.$2], contains(here));
+  final there = target.$1 == here ? target.$2 : target.$1;
+  expect(h.value, atLeast);
+  expect(atLeast, greaterThan(have[target]!));
+  expect(atLeast, lessThanOrEqualTo(solution[target]!));
+  // The places the text names.
+  expect(h.args['row'], cells[here] ~/ size);
+  expect(h.args['column'], cells[here] % size);
+  expect(h.args['toRow'], cells[there] ~/ size);
+  expect(h.args['toColumn'], cells[there] % size);
+
+  // Necessity: no solution keeps the board and has fewer on that line.
+  expect(
+    bruteBridges(
+      size,
+      cells,
+      numbers,
+      least: have,
+      most: {target: atLeast - 1},
+    ).$1,
+    0,
+    reason: '${h.technique}: the line need not have $atLeast',
+  );
+
+  int at(int island) => [
+    for (final l in lines)
+      if (l.$1 == island || l.$2 == island) have[l]!,
+  ].fold(0, (a, b) => a + b);
+  int need(int island) => numbers[island] - at(island);
+  bool shut(Line l) =>
+      need(l.$1) <= 0 ||
+      need(l.$2) <= 0 ||
+      lines.any((o) => o != l && have[o]! > 0 && bruteCross(size, cells, l, o));
+
+  // Whether [total] bridges on [l] finish a group that is not everything.
+  bool closes(Line l, int total) {
+    final group = {l.$1, l.$2};
+    for (var grew = true; grew;) {
+      grew = false;
+      for (final o in lines) {
+        if (have[o]! > 0 && group.contains(o.$1) != group.contains(o.$2)) {
+          group.addAll([o.$1, o.$2]);
+          grew = true;
+        }
+      }
+    }
+    return group.length < cells.length &&
+        group.every(
+          (i) => need(i) == (i == l.$1 || i == l.$2 ? total - have[l]! : 0),
+        );
+  }
+
+  /// How many more bridges [l] takes under the limits the text of [level]
+  /// states.
+  int room(Line l, int level) {
+    if (shut(l)) return 0;
+    var top = 2;
+    if (level >= 2) {
+      top = [top, have[l]! + need(l.$1), have[l]! + need(l.$2)].reduce(min);
+      if (numbers[l.$1] == 1 && numbers[l.$2] == 1) top = 0;
+      if (numbers[l.$1] == 2 && numbers[l.$2] == 2) top = min(top, 1);
+    }
+    if (level >= 3) {
+      for (var t = max(have[l]!, 1); t <= top; t++) {
+        if (closes(l, t)) {
+          top = t - 1;
+          break;
+        }
+      }
+    }
+    return max(0, top - have[l]!);
+  }
+
+  switch (h.technique) {
+    case 'bridges.count' || 'bridges.capacity' || 'bridges.group':
+      final level = switch (h.technique) {
+        'bridges.count' => 1,
+        'bridges.capacity' => 2,
+        _ => 3,
+      };
+      final others = [
+        for (final l in lines)
+          if (l != target && (l.$1 == here || l.$2 == here)) room(l, level),
+      ].fold(0, (a, b) => a + b);
+      expect(h.args['number'], numbers[here]);
+      expect(h.args['need'], need(here));
+      expect(h.args['others'], others);
+      expect(atLeast, have[target]! + need(here) - others);
+    case 'bridges.cut':
+      final side = h.focus.toSet();
+      expect(side, contains(here));
+      expect(side, isNot(contains(there)));
+      expect(atLeast, 1);
+      // No other line between the two sides is still open.
+      for (final l in lines) {
+        if (l == target || side.contains(l.$1) == side.contains(l.$2)) {
+          continue;
+        }
+        expect(have[l], 0);
+        expect(room(l, 3), 0, reason: 'line $l is open too');
+        expect(
+          bruteBridges(size, cells, numbers, least: {...have, l: 1}).$1,
+          0,
+        );
+      }
+    default:
+      fail('unexplained: ${h.technique}');
+  }
+}
+
+void _bridgesTests() {
+  for (final difficulty in Difficulty.values) {
+    test('bridges ${difficulty.name}: explained steps solve it, each true', () {
+      final techniques = <String, int>{};
+      for (var seed = 0; seed < 60; seed++) {
+        final random = Random(seed);
+        final puzzle = const BridgesV1().generate('explain|$seed', difficulty);
+        final map = puzzle.map;
+        final rules = bridgesKind.rules(puzzle);
+        final (count, oracle) = bruteBridges(map.size, map.cells, map.numbers);
+        expect(count, 1);
+        var steps = 0;
+        while (!rules.solved) {
+          // Some correct bridges of the player's own, for varied boards.
+          if (random.nextInt(3) == 0) {
+            final e = random.nextInt(map.edges.length);
+            if (puzzle.solution[e] > rules.bridges[e]) {
+              rules.apply(BridgeMove(e, puzzle.solution[e]));
+              if (rules.solved) break;
+            }
+          }
+          final before = List.of(rules.bridges);
+          final h = rules.explainHint()!;
+          expect(rules.bridges, before, reason: 'explaining changes nothing');
+          expect(h.kind, HintKind.place);
+          techniques[h.technique] = (techniques[h.technique] ?? 0) + 1;
+          _checkBridges(h, map, before, oracle!);
+          _checkWords(h);
+          expect(hintWords(h).body, contains('must'));
+          expect(rules.fillHint(h), MoveResult.applied);
+          expect(rules.fillHint(h), MoveResult.ignored);
+          expect(++steps, lessThan(200));
+        }
+      }
+      // ignore: avoid_print
+      print('bridges ${difficulty.name}: $techniques');
+      expect(techniques, contains('bridges.count'));
+      if (difficulty == Difficulty.medium) {
+        expect(techniques, contains('bridges.capacity'));
+      }
+      if (difficulty == Difficulty.hard) {
+        expect(techniques, contains('bridges.cut'));
+        expect(techniques, contains('bridges.group'));
+      }
+    });
+  }
+
+  test('bridges: too many bridges is a conflict, and nothing changes', () {
+    final puzzle = const BridgesV1().generate('conflict', Difficulty.easy);
+    final rules = bridgesKind.rules(puzzle);
+    final e = puzzle.solution.indexWhere((n) => n < 2);
+    final count = puzzle.solution[e] + 1;
+    rules.apply(BridgeMove(e, count));
+    final h = rules.explainHint()!;
+    expect(h.kind, HintKind.conflict);
+    expect(h.args['edge'], e);
+    expect(h.value, count);
+    final (a, b) = puzzle.map.edges[e];
+    expect(
+      h.args['over'],
+      puzzle.map.need(rules.bridges, a) < 0 ||
+          puzzle.map.need(rules.bridges, b) < 0,
+    );
+    expect(hintWords(h).body, contains('more than the solution has'));
+    expect(rules.fillHint(h), MoveResult.ignored);
+    expect(rules.bridges[e], count);
+  });
+
+  test('bridges: the fallback claims no reason', () {
+    // Two solutions, so logic has no step: only the answer is given.
+    final map = bridgesMapOf('3.3...3.3');
+    final h = explainBridges(map, [1, 1, 1, 1], [2, 1, 1, 2])!;
+    expect(h.technique, 'bridges.beyond');
+    expect(hintWords(h).body, isNot(contains('must')));
+  });
 }

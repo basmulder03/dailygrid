@@ -1,6 +1,7 @@
 /// Which generator version made which day.
 library;
 
+import 'bridges.dart';
 import 'calendar_date.dart';
 import 'crowns.dart';
 import 'grid.dart';
@@ -15,6 +16,9 @@ const CalendarDate launchDate = CalendarDate(2026, 12, 1);
 
 /// The first day Crowns is offered; earlier days never have it.
 const CalendarDate crownsReleaseDate = CalendarDate(2026, 12, 10);
+
+/// The first day Bridges is offered; earlier days never have it.
+const CalendarDate bridgesReleaseDate = CalendarDate(2026, 12, 12);
 
 class GeneratorEntry<P, M> {
   const GeneratorEntry(this.effectiveFrom, this.version, this.engine);
@@ -44,6 +48,11 @@ const List<GeneratorEntry<TakuzuPuzzle, GridMove>> takuzuRegistry = [
 /// never made, offered or counted for an earlier day.
 const List<GeneratorEntry<CrownsPuzzle, GridMove>> crownsRegistry = [
   GeneratorEntry(crownsReleaseDate, 1, CrownsV1()),
+];
+
+/// Append only, as above. Bridges appears from [bridgesReleaseDate] only.
+const List<GeneratorEntry<BridgesPuzzle, BridgeMove>> bridgesRegistry = [
+  GeneratorEntry(bridgesReleaseDate, 1, BridgesV1()),
 ];
 
 /// The entry of [registry] (Lights Out if omitted) in force on [date].

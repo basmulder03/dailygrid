@@ -1,3 +1,5 @@
+import 'package:dailygrid/core/bridges.dart';
+import 'package:dailygrid/core/bridges_kind.dart';
 import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/crowns.dart';
 import 'package:dailygrid/core/crowns_kind.dart';
@@ -28,6 +30,7 @@ void main() {
         sudokuKind,
         takuzuKind,
         crownsKind,
+        bridgesKind,
         lightsOutKind,
       ]) {
         final rules = kind.rules(Daily(kind, date, Difficulty.easy).puzzle);
@@ -38,6 +41,7 @@ void main() {
         sudokuKind,
         takuzuKind,
         crownsKind,
+        bridgesKind,
       ]) {
         expect(kind.explainsHints, isTrue, reason: kind.id);
       }
@@ -120,6 +124,37 @@ void main() {
       }, <Object>[]),
       throwsFormatException,
     );
+  });
+
+  test('bridges: a saved game is kept per kind', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = ProgressStore(await SharedPreferences.getInstance());
+    const date = CalendarDate(2026, 12, 12);
+    final puzzle = Daily(bridgesKind, date, Difficulty.medium).puzzle;
+    expect(bridgesKind.generatesInBackground, isTrue);
+    expect(bridgesKind.ranking, Ranking.timeWithPenalties);
+    final rules = bridgesKind.rules(puzzle);
+    final wrong = puzzle.solution.indexOf(0);
+    expect(rules.apply(BridgeMove(wrong, 1)), MoveResult.mistake);
+    final saved = rules.encode();
+    await store.saveGame(
+      date,
+      Difficulty.medium,
+      SavedGame(
+        board: saved.board,
+        moves: 1,
+        elapsedMs: 5,
+        history: saved.history,
+        mistakes: 1,
+        hints: 0,
+      ),
+      kind: bridgesKind,
+    );
+    final back = store.savedGame(date, Difficulty.medium, kind: bridgesKind)!;
+    final again = bridgesKind.rules(puzzle)
+      ..restore(bridgesKind.decodeBoard(back.board, back.history));
+    expect(again.encode().board, saved.board);
+    expect(store.savedGame(date, Difficulty.medium, kind: crownsKind), isNull);
   });
 
   testWidgets('another puzzle plays through the same screens', (tester) async {

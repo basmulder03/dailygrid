@@ -1,8 +1,11 @@
+import 'package:dailygrid/core/bridges_kind.dart';
 import 'package:dailygrid/core/grid.dart';
 import 'package:dailygrid/core/puzzle.dart';
+import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
+import 'package:dailygrid/ui/bridges_view.dart';
 import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:dailygrid/ui/sudoku_view.dart';
@@ -127,5 +130,55 @@ void main() {
         },
       );
     }
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'bridges: the hint panel fits 360x640 at 2x text, ${brightness.name}',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await pumpPhone(
+          tester,
+          prefs: {'seen|howto|bridges': true},
+          clock: () => DateTime(2026, 12, 12, 12),
+          textScale: 2,
+          puzzles: const [BridgesView()],
+          generate: (kind, date, difficulty) async =>
+              Daily(kind, date, difficulty).puzzle,
+        );
+        await openDifficulty(tester, bridgesKind.id);
+        await tapAndSettle(
+          tester,
+          find.byKey(const ValueKey('difficulty-easy')),
+        );
+        final hint = find.byTooltip('Hint');
+        await tester.ensureVisible(hint);
+        await tester.pumpAndSettle();
+        final sea = find.byKey(const ValueKey('bridges-sea'));
+        final board = tester.getRect(sea);
+        final row = tester.getRect(hint);
+
+        await tester.tap(hint);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Hints 1'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('hint target')), findsOneWidget);
+        expect(tester.getRect(sea), board, reason: 'the board does not move');
+        expect(tester.getRect(hint), row, reason: 'the row does not move');
+
+        await tapAndSettle(tester, find.text('Fill it in'));
+        expect(find.text('Fill it in'), findsNothing);
+        expect(find.bySemanticsLabel(RegExp(', hint, locked')), findsOneWidget);
+
+        await tapAndSettle(tester, hint);
+        await tapAndSettle(tester, find.text('Close'));
+        expect(find.text('Hints 2'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp(', hint, locked')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        semantics.dispose();
+      },
+    );
   }
 }

@@ -196,3 +196,54 @@ CellLook crownsLook(
         : (hintEvidence ? 3 : (hinted || hintFocus ? 2 : 0)),
   );
 }
+
+/// The look of a Bridges island: a disc with its number and a ring. A
+/// satisfied island is dimmed when the helper is on (a quieter fill and a thin
+/// ring, text still 4.5:1); one with too many bridges is red; the islands of an
+/// explained hint get the hint fills.
+CellLook islandLook(
+  ColorScheme colors, {
+  bool complete = false,
+  bool over = false,
+  bool hintFocus = false,
+  bool hintEvidence = false,
+}) {
+  if (over) {
+    return CellLook(
+      background: colors.errorContainer,
+      foreground: colors.onErrorContainer,
+      outline: colors.error,
+      outlineWidth: 3,
+    );
+  }
+  if (hintEvidence || hintFocus) {
+    final brightness = colors.brightness;
+    return CellLook(
+      background: hintEvidence
+          ? hintEvidenceFill(brightness)
+          : hintFocusFill(brightness),
+      foreground: hintInk(brightness),
+      outline: hintInk(brightness),
+      outlineWidth: hintEvidence ? 3 : 2,
+    );
+  }
+  if (complete) {
+    return CellLook(
+      background: colors.surfaceContainerHighest,
+      foreground: colors.onSurfaceVariant,
+      outline: colors.outline,
+      outlineWidth: 1,
+    );
+  }
+  return CellLook(
+    background: colors.surface,
+    foreground: colors.onSurface,
+    outline: colors.onSurface,
+    outlineWidth: 2,
+  );
+}
+
+/// A bridge against the board: plain, [wrong] (also crossed through), or the
+/// line an explained hint is about (drawn dashed).
+Color bridgeInk(ColorScheme colors, {bool wrong = false, bool hint = false}) =>
+    wrong ? colors.error : (hint ? colors.primary : colors.onSurface);

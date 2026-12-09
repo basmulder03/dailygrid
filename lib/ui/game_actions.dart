@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import '../core/hint.dart';
 
@@ -43,4 +43,42 @@ class GameActions extends InheritedWidget {
       !identical(openHint, old.openHint) ||
       (onHint == null) != (old.onHint == null) ||
       (onSettings == null) != (old.onSettings == null);
+}
+
+/// Every action of a board on one row, as icons with tooltips so that they fit
+/// at any text size: the board's own [children], then undo, restart and the
+/// puzzle settings from the [GameActions] around it.
+class ActionRow extends StatelessWidget {
+  const ActionRow({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final game = GameActions.maybeOf(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        ...children,
+        if (game != null) ...[
+          IconButton.outlined(
+            tooltip: 'Undo',
+            icon: const Icon(Icons.undo),
+            onPressed: game.canUndo ? game.onUndo : null,
+          ),
+          IconButton.outlined(
+            tooltip: 'Restart',
+            icon: const Icon(Icons.restart_alt),
+            onPressed: game.onRestart,
+          ),
+          if (game.onSettings != null)
+            IconButton.outlined(
+              tooltip: 'Puzzle settings',
+              icon: const Icon(Icons.tune),
+              onPressed: game.onSettings,
+            ),
+        ],
+      ],
+    );
+  }
 }

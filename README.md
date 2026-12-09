@@ -4,7 +4,7 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 
 ## Decisions
 
-- Puzzles: Lights Out, Sudoku, Takuzu, Crowns. Each implements `generate(seed, difficulty)`, `validate`, `solve`, `simulateRival`.
+- Puzzles: Lights Out, Sudoku, Takuzu, Crowns, Bridges. Each implements `generate(seed, difficulty)`, `validate`, `solve`, `simulateRival`.
 - Puzzle contract, hints: every puzzle kind says `explainsHints`, and a kind with hints must explain them: its rules
   implement `ExplainsHints` (`lib/core/hint.dart`) and the explanation is worked out in its own file
   (`<puzzle>_explain.dart`), never inside a frozen solver. This holds for every future puzzle, such as Bridges and
@@ -15,7 +15,7 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
   opens medium and solving medium opens hard. Shortcut: if each of the last 5 hard solves of that type beat at
   least half of the rivals without hints, all three difficulties are open at once; when they no longer do, the
   normal order returns, but anything already solved stays open. Past days stay playable back to a
-  fixed launch date (a puzzle added later, Crowns, only from its own release date). Streaks count only same-day solves. Changing the device clock is not prevented.
+  fixed launch date (a puzzle added later, Crowns or Bridges, only from its own release date). Streaks count only same-day solves. Changing the device clock is not prevented.
 - Difficulty comes from the solver, not just size or clue count. Logic puzzles have exactly one solution.
 - Scoreboard rivals are simulated, seeded the same way, and clearly labelled as rivals, never as real people.
   Their times come from solution steps with human-like costs, a skill level and seeded noise.
@@ -25,7 +25,7 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 
 ## Status
 
-Lights Out, Sudoku, Takuzu and Crowns are playable.
+Lights Out, Sudoku, Takuzu, Crowns and Bridges are playable.
 
 ### Lights Out
 
@@ -43,7 +43,9 @@ Lights Out, Sudoku, Takuzu and Crowns are playable.
 - Explained hints: Hint shows why the next cell can be filled in, then fills it in on request. The cell and value are
   the logic solver's (ignoring nothing: a wrong entry comes first); the panel under the board names the technique
   and one or two sentences, and the cells that matter are highlighted (the looked-at row, column, box or region
-  lighter, the cells whose contents are used heavier) with the target cell selected. The simplest technique that
+  lighter, the cells whose contents are used heavier) with the target cell selected. For an elimination hint (a pattern
+  that only rules options out) the selected cell is not decided by the named technique: it is where the solver's chain
+  of steps ends up, and 'Fill it in' places that cell's value, so the text says the pattern only rules options out. The simplest technique that
   proves the cell is the one told (a naked or hidden single before anything harder). 'Fill it in' places the value
   and locks the cell; Close hides the panel and fills nothing. The hint counts one when it is shown, whichever
   is chosen, and the timer stands still while the panel is open. If the board holds a wrong entry, the hint points
@@ -86,6 +88,27 @@ Lights Out, Sudoku, Takuzu and Crowns are playable.
   stored as a note and never counts as a mistake.
 - A solved Crowns opens read-only like the other puzzles, with its crowns and region letters.
 
+### Bridges
+
+- Numbered islands on a grid (Hashiwokakero). Join them with straight bridges, across or down, one or two between
+  the same pair, never crossing, so that every island has as many bridges as its number and all islands are
+  connected. Easy is 7x7, medium 9x9, hard 10x10; one solution each.
+- Easy needs only the island count (an island's number against the lines still open to it); medium also needs
+  neighbour limits (a line takes no more than the island at its other end needs; two 1s are never joined, nor two 2s
+  twice); hard also needs the only open line between two parts of the board, and closed groups. A puzzle is rated by
+  the hardest technique a solver that never guesses needs.
+- Release date: 12 December 2026 (`bridgesReleaseDate`). Bridges exists from that day only and is never made,
+  unlocked, counted or pregenerated for an earlier day; on those days its home tile stays, disabled, saying
+  "Arrives on ...", and the date strip and streak ignore it. The other puzzles are unchanged.
+- Touch: tap between two islands to cycle one, two, none (the hit area is generous and reaches beside the line), or
+  drag from an island towards its neighbour. The board scales to the screen and fits 360 dp phones and tablets.
+- Mistakes: a line with more bridges than the solution, once per line and count. Hints (the next bridge logic finds,
+  explained as above; a bridge count is told as "must have at least", only where that is verified), undo, restart,
+  replay, ranking and the fallback bank work as in Sudoku. A hint locks its bridges: undo and restart keep them.
+- Helper "Dim finished islands" (`complete_islands`, in the puzzle settings): fades an island that has as many
+  bridges as its number. It follows only your own bridges, never the solution.
+- A solved Bridges opens read-only like the other puzzles, with its bridges.
+
 ### Solved puzzles
 
 - Opening a puzzle that already has a result shows it read-only: the finished board, the stored result and the
@@ -94,7 +117,7 @@ Lights Out, Sudoku, Takuzu and Crowns are playable.
 
 ### Pregeneration
 
-- Sudoku, Takuzu and Crowns are made in a background isolate, never on the UI thread, while the app is open: today's
+- Sudoku, Takuzu, Crowns and Bridges are made in a background isolate, never on the UI thread, while the app is open: today's
   missing puzzles first (the one opened last first), then tomorrow's (nothing for a puzzle on a day before its release), then the selected past day. Opening a
   puzzle that is not ready makes it at once and the queue waits.
 - Made puzzles are cached on the device (`puzzle1|...` keys, last 7 days to tomorrow); an entry is checked
