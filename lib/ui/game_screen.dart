@@ -8,6 +8,7 @@ import '../data/game_session.dart';
 import 'format.dart';
 import 'game_actions.dart';
 import 'how_to.dart';
+import 'puzzle_settings.dart';
 import 'puzzle_view.dart';
 import 'scoreboard.dart';
 
@@ -58,6 +59,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (mounted) _session.release();
   }
 
+  Future<void> _showSettings() async {
+    if (!mounted) return;
+    _session.hold();
+    await showPuzzleSettings(context, widget.model, widget.view);
+    if (mounted) _session.release();
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
@@ -90,6 +98,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       appBar: AppBar(
         title: Text('${daily.kind.title}, ${difficultyName(daily.difficulty)}'),
         actions: [
+          if (widget.view.helpers.isNotEmpty)
+            IconButton(
+              tooltip: 'Puzzle settings',
+              icon: const Icon(Icons.tune),
+              onPressed: _showSettings,
+            ),
           IconButton(
             tooltip: 'How to play',
             icon: const Icon(Icons.help_outline),
