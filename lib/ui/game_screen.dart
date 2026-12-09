@@ -6,6 +6,7 @@ import '../core/registry.dart';
 import '../data/app_model.dart';
 import '../data/game_session.dart';
 import 'format.dart';
+import 'game_actions.dart';
 import 'how_to.dart';
 import 'puzzle_view.dart';
 import 'scoreboard.dart';
@@ -146,35 +147,38 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ),
       ),
       const SizedBox(height: 12),
-      widget.view.board(
-        _session.rules,
-        _session.press,
-        (helper) => widget.model.helperOn(
-          widget.view.kind,
-          helper.id,
-          defaultOn: helper.defaultOn,
+      GameActions(
+        canUndo: _session.canUndo,
+        onUndo: _session.undo,
+        onRestart: _session.restart,
+        child: widget.view.board(
+          _session.rules,
+          _session.press,
+          (helper) => widget.model.helperOn(
+            widget.view.kind,
+            helper.id,
+            defaultOn: helper.defaultOn,
+          ),
         ),
       ),
-      const SizedBox(height: 16),
-      SizedBox(
-        width: double.infinity,
-        child: Wrap(
-          alignment: WrapAlignment.spaceEvenly,
-          spacing: 16,
+      if (!widget.view.hostsGameActions) ...[
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            OutlinedButton.icon(
+            IconButton.outlined(
+              tooltip: 'Undo',
               icon: const Icon(Icons.undo),
-              label: const Text('Undo'),
               onPressed: _session.canUndo ? _session.undo : null,
             ),
-            OutlinedButton.icon(
+            IconButton.outlined(
+              tooltip: 'Restart',
               icon: const Icon(Icons.restart_alt),
-              label: const Text('Restart'),
               onPressed: _session.restart,
             ),
           ],
         ),
-      ),
+      ],
     ];
   }
 }

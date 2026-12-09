@@ -17,6 +17,10 @@ abstract class PuzzleView<P, M> {
   /// dialog, so it must have an intrinsic width (no grid or list views).
   Widget example(BuildContext context);
 
+  /// Whether the board puts undo and restart on its own action row (see
+  /// `GameActions`), so the game screen shows none.
+  bool get hostsGameActions => false;
+
   /// The play helpers of this puzzle, each switchable in the settings.
   List<PlayHelper> get helpers => const [];
 

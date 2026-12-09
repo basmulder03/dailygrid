@@ -84,6 +84,9 @@ class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
   );
 
   @override
+  bool get hostsGameActions => true;
+
+  @override
   List<PlayHelper> get helpers => const [
     _peers,
     _sameDigit,

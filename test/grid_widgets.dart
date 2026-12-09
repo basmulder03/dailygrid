@@ -84,7 +84,7 @@ void gridWidgetTests(
     expect(find.text('Mistakes 1'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(', mistake')), findsOneWidget);
 
-    await tapAndSettle(tester, find.text('Hint'));
+    await tapAndSettle(tester, find.byTooltip('Hint'));
     expect(find.text('Hints 1'), findsOneWidget);
     expect(find.textContaining(RegExp(r': .+ in row \d+')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(', hint, locked')), findsOneWidget);
@@ -123,8 +123,8 @@ void gridWidgetTests(
       await open(tester, model);
       expect(find.text('How to play ${kind.title}'), findsOneWidget);
       await tapAndSettle(tester, find.text('Got it'));
-      await tapAndSettle(tester, find.text('Hint'));
-      await tapAndSettle(tester, find.text('Restart'));
+      await tapAndSettle(tester, find.byTooltip('Hint'));
+      await tapAndSettle(tester, find.byTooltip('Restart'));
       expect(tester.takeException(), isNull);
     });
   }
@@ -142,7 +142,7 @@ void gridWidgetTests(
     );
     expect(daily, isNotNull);
     await tapAndSettle(tester, find.byKey(const ValueKey('difficulty-hard')));
-    expect(find.text('Hint'), findsOneWidget);
+    expect(find.byTooltip('Hint'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
