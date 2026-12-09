@@ -82,12 +82,16 @@ class GridBoard extends StatefulWidget {
     required this.style,
     required this.onMove,
     this.helpers = const GridHelpers(),
+    this.readOnly = false,
   });
 
   final GridRules rules;
   final GridStyle style;
   final ValueChanged<GridMove> onMove;
   final GridHelpers helpers;
+
+  /// Only the grid: no counts, hint text, keys or action row.
+  final bool readOnly;
 
   @override
   State<GridBoard> createState() => _GridBoardState();
@@ -295,6 +299,7 @@ class _GridBoardState extends State<GridBoard> {
         ],
       ),
     );
+    if (widget.readOnly) return AspectRatio(aspectRatio: 1, child: grid);
     return Column(
       children: [
         AspectRatio(aspectRatio: 1, child: grid),

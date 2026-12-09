@@ -51,6 +51,12 @@ Lights Out, Sudoku and Takuzu are playable.
   is entered, or counted, by passing through it.
 - Mistakes, hints, undo, restart, replay, ranking and the fallback bank work as in Sudoku. No pencil notes.
 
+### Solved puzzles
+
+- Opening a puzzle that already has a result shows it read-only: the finished board, the stored result and the
+  scoreboard as it was, marked "Solved · read only". No input, timer, hints or settings, and nothing is written
+  (no result, saved game, helper setting or puzzle cache). Playing it again is only offered right after solving it.
+
 ### Pregeneration
 
 - Sudoku and Takuzu are made in a background isolate, never on the UI thread, while the app is open: today's

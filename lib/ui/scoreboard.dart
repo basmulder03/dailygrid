@@ -1,21 +1,32 @@
 import 'package:flutter/material.dart';
 
 import '../core/puzzle.dart';
+import '../core/registry.dart';
 import '../data/game_session.dart';
+import '../data/progress_store.dart';
 import 'format.dart';
 
 /// The player's first result among the simulated rivals, in the puzzle's order.
+/// With a [session] it also tells of a replay and offers another one; without,
+/// it only shows what was stored.
 class Scoreboard extends StatelessWidget {
-  const Scoreboard({super.key, required this.session});
+  const Scoreboard({
+    super.key,
+    required this.daily,
+    required this.result,
+    this.session,
+  });
 
-  final GameSession<Object?, Object?> session;
+  final Daily<Object?, Object?> daily;
+  final SolveResult result;
+  final GameSession<Object?, Object?>? session;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
-    final result = session.result!;
-    final kind = session.daily.kind;
+    final session = this.session;
+    final kind = daily.kind;
     final ranking = kind.ranking;
     final you = RivalResult(
       name: 'You',
@@ -24,27 +35,31 @@ class Scoreboard extends StatelessWidget {
       mistakes: result.mistakes ?? 0,
       hints: result.hints ?? 0,
     );
-    final rows = [you, ...session.daily.rivals()]..sort(ranking.compare);
+    final rows = [you, ...daily.rivals()]..sort(ranking.compare);
     final replayed =
-        session.moves != result.moves || session.elapsedMs != result.elapsedMs;
-    final optimum = kind.optimumLine(session.daily.puzzle);
-    final replay = switch (ranking) {
-      Ranking.movesThenTime =>
-        '${session.moves} moves in ${duration(session.elapsedMs)}',
-      Ranking.timeWithPenalties => resultStats(
-        ranking,
-        RivalResult(
-          name: 'You',
-          moves: session.moves,
-          timeMs: session.elapsedMs,
-          mistakes: session.mistakes,
-          hints: session.hints,
-        ),
-      ).replaceFirst('\n', ', '),
-    };
+        session != null &&
+        (session.moves != result.moves ||
+            session.elapsedMs != result.elapsedMs);
+    final optimum = kind.optimumLine(daily.puzzle);
+    final replay = session == null
+        ? ''
+        : switch (ranking) {
+            Ranking.movesThenTime =>
+              '${session.moves} moves in ${duration(session.elapsedMs)}',
+            Ranking.timeWithPenalties => resultStats(
+              ranking,
+              RivalResult(
+                name: 'You',
+                moves: session.moves,
+                timeMs: session.elapsedMs,
+                mistakes: session.mistakes,
+                hints: session.hints,
+              ),
+            ).replaceFirst('\n', ', '),
+          };
     return Column(
       children: [
-        Text('Solved!', style: text.headlineSmall),
+        if (session != null) Text('Solved!', style: text.headlineSmall),
         if (optimum != null) Text(optimum),
         if (replayed)
           Text(
@@ -73,14 +88,19 @@ class Scoreboard extends StatelessWidget {
             subtitle: Text(
               identical(row, you) ? 'Your first solve' : 'Simulated rival',
             ),
-            trailing: Text(resultStats(ranking, row), textAlign: TextAlign.end),
+            // Capped, so that large text wraps instead of filling the tile.
+            trailing: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 130),
+              child: Text(resultStats(ranking, row), textAlign: TextAlign.end),
+            ),
           ),
         const SizedBox(height: 16),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.replay),
-          label: const Text('Play again'),
-          onPressed: session.replay,
-        ),
+        if (session != null)
+          OutlinedButton.icon(
+            icon: const Icon(Icons.replay),
+            label: const Text('Play again'),
+            onPressed: session.replay,
+          ),
       ],
     );
   }

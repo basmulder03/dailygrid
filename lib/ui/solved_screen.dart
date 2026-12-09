@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+
+import '../core/puzzle.dart';
+import '../core/registry.dart';
+import '../data/app_model.dart';
+import '../data/progress_store.dart';
+import '../data/solved_game.dart';
+import 'format.dart';
+import 'puzzle_view.dart';
+import 'read_only_board.dart';
+import 'scoreboard.dart';
+
+/// A solved puzzle, for looking at: the finished board, the stored result and
+/// the scoreboard as it was. It has no session, so it never writes anything.
+class SolvedScreen extends StatelessWidget {
+  const SolvedScreen({
+    super.key,
+    required this.model,
+    required this.view,
+    required this.daily,
+    required this.result,
+  });
+
+  final AppModel model;
+  final PuzzleView<Object?, Object?> view;
+  final Daily<Object?, Object?> daily;
+  final SolveResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final ranking = daily.kind.ranking;
+    final you = RivalResult(
+      name: 'You',
+      moves: result.moves,
+      timeMs: result.elapsedMs,
+      mistakes: result.mistakes ?? 0,
+      hints: result.hints ?? 0,
+    );
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('${daily.kind.title}, ${difficultyName(daily.difficulty)}'),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                children: [
+                  Text(longDate(daily.date)),
+                  const SizedBox(height: 8),
+                  const Chip(
+                    avatar: Icon(Icons.lock_outline, size: 18),
+                    label: Text('Solved · read only'),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    resultStats(ranking, you).replaceFirst('\n', ', '),
+                    style: text.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  ReadOnlyBoard(child: view.readOnlyBoard(solvedRules(daily))),
+                  const SizedBox(height: 16),
+                  Scoreboard(daily: daily, result: result),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -118,7 +118,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                     Text(longDate(daily.date)),
                     const SizedBox(height: 12),
                     if (_session.solved)
-                      Scoreboard(session: _session)
+                      Scoreboard(
+                        daily: daily,
+                        result: _session.result!,
+                        session: _session,
+                      )
                     else
                       ..._playing(context),
                   ],

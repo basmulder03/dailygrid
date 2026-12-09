@@ -4,8 +4,10 @@ import '../core/calendar_date.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
+import '../data/progress_store.dart';
 import 'format.dart';
 import 'game_screen.dart';
+import 'solved_screen.dart';
 import 'puzzle_view.dart';
 
 /// The game of one day, after a loading state if its puzzle is not made yet.
@@ -43,9 +45,22 @@ class _DailyScreenState extends State<DailyScreen> {
     if (_daily == null) _load();
   }
 
+  /// Decided once, when opened: solving it now keeps the game on screen.
+  late final SolveResult? _result = widget.model.result(
+    widget.date,
+    widget.difficulty,
+    kind: widget.view.kind,
+  );
+
   void _load() {
     widget.model.dailies
-        .load(widget.view.kind, widget.date, widget.difficulty)
+        .load(
+          widget.view.kind,
+          widget.date,
+          widget.difficulty,
+          // A solved puzzle opens read-only and must leave no trace.
+          store: _result == null,
+        )
         .then(
           (daily) {
             if (mounted) setState(() => _daily = daily);
@@ -63,6 +78,15 @@ class _DailyScreenState extends State<DailyScreen> {
   Widget build(BuildContext context) {
     final daily = _daily;
     if (daily != null) {
+      final result = _result;
+      if (result != null) {
+        return SolvedScreen(
+          model: widget.model,
+          view: widget.view,
+          daily: daily,
+          result: result,
+        );
+      }
       return GameScreen(model: widget.model, view: widget.view, daily: daily);
     }
     return Scaffold(

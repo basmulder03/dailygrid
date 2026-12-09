@@ -86,17 +86,9 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
     bool Function(PlayHelper helper) isOn,
   ) {
     final grid = rules as GridRules;
-    final size = sqrt(grid.givens.length).round();
     return GridBoard(
       rules: grid,
-      style: GridStyle(
-        size: size,
-        symbols: const ['0', '1'],
-        boxRows: size,
-        boxColumns: size,
-        keysPerRow: 3,
-        reserveCounts: true,
-      ),
+      style: _style(grid),
       onMove: onMove,
       helpers: GridHelpers(
         peers: isOn(_peers),
@@ -106,4 +98,24 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
       ),
     );
   }
+
+  GridStyle _style(GridRules grid) {
+    final size = sqrt(grid.givens.length).round();
+    return GridStyle(
+      size: size,
+      symbols: const ['0', '1'],
+      boxRows: size,
+      boxColumns: size,
+      keysPerRow: 3,
+      reserveCounts: true,
+    );
+  }
+
+  @override
+  Widget readOnlyBoard(PuzzleRules<GridMove> rules) => GridBoard(
+    rules: rules as GridRules,
+    style: _style(rules),
+    onMove: (_) {},
+    readOnly: true,
+  );
 }
