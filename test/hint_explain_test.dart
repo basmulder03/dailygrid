@@ -7,17 +7,25 @@ import 'package:dailygrid/core/grid_rules.dart';
 import 'package:dailygrid/core/hint.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/sudoku.dart';
+import 'package:dailygrid/core/sudoku_explain.dart';
 import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/core/takuzu.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
+import 'package:dailygrid/core/takuzu_explain.dart';
+import 'package:dailygrid/ui/hint_text.dart';
+import 'package:dailygrid/ui/app.dart';
+import 'package:dailygrid/ui/board_colors.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'brute_sudoku.dart';
 
 typedef Make = GridRules Function(String seed, Difficulty difficulty);
 
 final _kinds = <String, (Make, int)>{
   'sudoku': (
     (seed, d) => sudokuKind.rules(const SudokuV1().generate(seed, d)),
-    12,
+    60,
   ),
   'takuzu': (
     (seed, d) => takuzuKind.rules(const TakuzuV1().generate(seed, d)),
@@ -25,7 +33,7 @@ final _kinds = <String, (Make, int)>{
   ),
   'crowns': (
     (seed, d) => crownsKind.rules(const CrownsV1().generate(seed, d)),
-    12,
+    200,
   ),
 };
 
@@ -55,9 +63,12 @@ void _checkPremises(
   for (final c in [...h.focus, ...h.evidence]) {
     expect(c, inInclusiveRange(0, cells.length - 1));
   }
-  expect(h.evidence, isNot(contains(target)));
-  for (final c in h.evidence) {
-    expect(cells[c], isNot(0), reason: 'evidence cell $c is empty');
+  if (h.eliminated.isEmpty) expect(h.evidence, isNot(contains(target)));
+  // An elimination step's evidence is the pattern: open cells.
+  if (h.eliminated.isEmpty) {
+    for (final c in h.evidence) {
+      expect(cells[c], isNot(0), reason: 'evidence cell $c is empty');
+    }
   }
   final args = h.args;
   switch (h.technique) {
@@ -92,9 +103,152 @@ void _checkPremises(
         expect(cells[e], v);
         expect(empties.any((c) => _sudokuPeers(c).contains(e)), isTrue);
       }
-    case 'sudoku.advanced':
-    case 'crowns.advanced':
-      break;
+    case 'sudoku.beyond':
+    case 'crowns.beyond':
+      // Only the answer is checked above; no reasoning is claimed.
+      expect(h.focus, isEmpty);
+      expect(h.eliminated, isEmpty);
+    case 'sudoku.pointing' ||
+        'sudoku.claiming' ||
+        'sudoku.nakedPair' ||
+        'sudoku.nakedTriple':
+      final cand = _sudokuCands(cells);
+      // It is a step, and no single was there to be placed instead.
+      expect(_sudokuSingle(cells, cand), isFalse);
+      expect(h.eliminated, isNotEmpty);
+      expect(h.evidence, isNotEmpty);
+      for (final c in h.evidence) {
+        expect(cells[c], 0);
+      }
+      for (final c in h.eliminated) {
+        expect(cells[c], 0);
+        expect(h.evidence, isNot(contains(c)));
+      }
+      final digits = (args['digits']! as String).split(', ').map(int.parse);
+      var mask = 0;
+      for (final d in digits) {
+        mask |= 1 << (d - 1);
+      }
+      for (final c in h.eliminated) {
+        expect(cand[c] & mask, isNot(0), reason: 'nothing to remove at $c');
+        expect(mask & (1 << (solution[c] - 1)), 0, reason: 'unsound at $c');
+      }
+      switch (h.technique) {
+        case 'sudoku.pointing' || 'sudoku.claiming':
+          expect(digits, hasLength(1));
+          final d = digits.first;
+          final holders = [
+            for (final c in h.focus)
+              if (cells[c] == 0 && cand[c] & mask != 0) c,
+          ];
+          expect(h.evidence, holders);
+          expect(holders.length, greaterThan(1));
+          final line =
+              holders.every((c) => c ~/ 9 == holders.first ~/ 9) ||
+              holders.every((c) => c % 9 == holders.first % 9);
+          final box = holders.every(
+            (c) =>
+                c ~/ 27 == holders.first ~/ 27 &&
+                c % 9 ~/ 3 == holders.first % 9 ~/ 3,
+          );
+          expect(h.technique == 'sudoku.pointing' ? line : box, isTrue);
+          final inLine = [
+            for (final c in h.eliminated)
+              holders.every((x) => x ~/ 9 == c ~/ 9) ||
+                  holders.every((x) => x % 9 == c % 9),
+          ];
+          for (final c in h.eliminated) {
+            if (h.technique == 'sudoku.pointing') {
+              expect(inLine.every((x) => x), isTrue);
+              expect(h.focus, isNot(contains(c)));
+            } else {
+              expect(
+                c ~/ 27 == holders.first ~/ 27 &&
+                    c % 9 ~/ 3 == holders.first % 9 ~/ 3,
+                isTrue,
+              );
+              expect(h.focus, isNot(contains(c)));
+            }
+            expect(cand[c] & (1 << (d - 1)), isNot(0));
+          }
+        default:
+          final k = h.technique == 'sudoku.nakedPair' ? 2 : 3;
+          expect(h.evidence, hasLength(k));
+          expect(digits, hasLength(k));
+          var union = 0;
+          for (final c in h.evidence) {
+            expect(cand[c] & ~mask, 0, reason: 'cell $c has other digits');
+            union |= cand[c];
+          }
+          expect(union, mask);
+          for (final c in h.eliminated) {
+            expect(h.focus, contains(c));
+          }
+      }
+    case 'crowns.confinement' || 'crowns.group':
+      final n2 = n;
+      bool rules2(int a, int b) =>
+          a ~/ n2 == b ~/ n2 ||
+          a % n2 == b % n2 ||
+          regions![a] == regions[b] ||
+          ((a ~/ n2 - b ~/ n2).abs() <= 1 && (a % n2 - b % n2).abs() <= 1);
+      final crowns = [
+        for (var i = 0; i < cells.length; i++)
+          if (cells[i] == 1) i,
+      ];
+      bool isOpen(int c) => cells[c] == 0 && !crowns.any((q) => rules2(q, c));
+      expect(h.evidence, isNotEmpty);
+      expect(h.evidence.every(isOpen), isTrue);
+      expect(h.eliminated, isNotEmpty);
+      for (final c in h.eliminated) {
+        expect(isOpen(c), isTrue);
+        expect(solution[c], 0, reason: 'unsound: $c holds a crown');
+        expect(h.evidence, isNot(contains(c)));
+      }
+      if (h.technique == 'crowns.confinement') {
+        expect(h.evidence, [
+          for (final c in h.focus)
+            if (isOpen(c)) c,
+        ]);
+        for (final c in h.eliminated) {
+          expect(h.focus, isNot(contains(c)));
+          expect(h.evidence.every((e) => rules2(e, c)), isTrue);
+        }
+      } else {
+        final kinds = ['row', 'column', 'region'];
+        int at(String kind, int c) => switch (kind) {
+          'row' => c ~/ n2,
+          'column' => c % n2,
+          _ => regions![c],
+        };
+        final a = args['unit']! as String;
+        final b = args['other']! as String;
+        expect(kinds, containsAll([a, b]));
+        final chosen = (args['indices']! as String)
+            .split(',')
+            .map(int.parse)
+            .toSet();
+        final touched = (args['otherIndices']! as String)
+            .split(',')
+            .map(int.parse)
+            .toSet();
+        expect(chosen.length, touched.length);
+        expect(
+          {for (final c in h.evidence) at(a, c)}.difference(chosen),
+          isEmpty,
+        );
+        expect({for (final c in h.evidence) at(b, c)}, touched);
+        for (final u in chosen) {
+          expect([
+            for (var c = 0; c < cells.length; c++)
+              if (at(a, c) == u && cells[c] == 1) c,
+          ], isEmpty);
+        }
+        for (final c in h.eliminated) {
+          expect(touched, contains(at(b, c)));
+          expect(chosen.contains(at(a, c)), isFalse);
+        }
+      }
     case 'takuzu.pairs' ||
         'takuzu.sandwich' ||
         'takuzu.balance' ||
@@ -191,13 +345,57 @@ void _checkPremises(
   }
 }
 
+/// Candidates of every empty cell from the digits of its peers, independent of
+/// the code under test.
+List<int> _sudokuCands(List<int> cells) => [
+  for (var c = 0; c < 81; c++)
+    if (cells[c] != 0)
+      0
+    else
+      _sudokuPeers(
+        c,
+      ).fold(0x1ff, (m, p) => cells[p] == 0 ? m : m & ~(1 << (cells[p] - 1))),
+];
+
+/// Whether a naked or hidden single exists on [cand].
+bool _sudokuSingle(List<int> cells, List<int> cand) {
+  int count(int m) => [
+    for (var d = 0; d < 9; d++)
+      if (m & (1 << d) != 0) d,
+  ].length;
+  for (var c = 0; c < 81; c++) {
+    if (cells[c] == 0 && count(cand[c]) == 1) return true;
+  }
+  final units = [
+    for (var i = 0; i < 9; i++) [for (var j = 0; j < 9; j++) i * 9 + j],
+    for (var i = 0; i < 9; i++) [for (var j = 0; j < 9; j++) j * 9 + i],
+    for (var b = 0; b < 9; b++)
+      [
+        for (var j = 0; j < 9; j++)
+          (b ~/ 3 * 3 + j ~/ 3) * 9 + b % 3 * 3 + j % 3,
+      ],
+  ];
+  for (final unit in units) {
+    for (var d = 0; d < 9; d++) {
+      if (unit.any((c) => cells[c] == d + 1)) continue;
+      if (unit.where((c) => cells[c] == 0 && cand[c] & (1 << d) != 0).length ==
+          1) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 void main() {
+  _clashTests();
+  final fallbacks = <String, List<int>>{};
   for (final MapEntry(key: name, value: (make, seeds)) in _kinds.entries) {
     for (final difficulty in Difficulty.values) {
       test(
         '$name ${difficulty.name}: explained steps solve it, each true',
         () {
-          final techniques = <String>{};
+          final techniques = <String, int>{};
           for (var seed = 0; seed < seeds; seed++) {
             final random = Random(seed);
             final rules = make('explain|$seed', difficulty);
@@ -223,11 +421,14 @@ void main() {
               expect(rules.cells, before, reason: 'explaining changes nothing');
               h!;
               expect(h.kind, HintKind.place);
-              final solver = rules.nextHint(before)!;
-              expect(h.cell, solver.cell);
-              expect(h.value, solver.value);
+              // The cell is the next one logic can fill in, which need not be
+              // the frozen solver's pick; _checkPremises checks it is true.
+              expect(rules.nextHint(before), isNotNull);
               expect(h.technique, isNot('logic'), reason: 'unexplained');
-              techniques.add(h.technique);
+              techniques[h.technique] = (techniques[h.technique] ?? 0) + 1;
+              final tally = fallbacks.putIfAbsent(name, () => [0, 0]);
+              tally[1]++;
+              if (h.technique.endsWith('.beyond')) tally[0]++;
               _checkPremises(
                 h,
                 before,
@@ -246,7 +447,7 @@ void main() {
             }
           }
           // ignore: avoid_print
-          print('$name ${difficulty.name}: ${techniques.toList()..sort()}');
+          print('$name ${difficulty.name}: $techniques');
         },
         timeout: const Timeout(Duration(minutes: 3)),
       );
@@ -301,6 +502,48 @@ void main() {
     );
   }
 
+  test('sudoku: sparse boards use the elimination steps, each true', () {
+    final counts = <String, int>{};
+    for (var seed = 0; seed < 150; seed++) {
+      final random = Random(seed);
+      final solution = const SudokuV1()
+          .generate('sparse|$seed', Difficulty.hard)
+          .solution;
+      // Take givens away while the solution stays the only one.
+      final board = List.of(solution);
+      final order = List.generate(81, (i) => i)..shuffle(random);
+      for (final c in order) {
+        if (board.where((x) => x != 0).length <= 24) break;
+        final keep = board[c];
+        board[c] = 0;
+        if (bruteSudoku(board).$1 != 1) board[c] = keep;
+      }
+      while (board.contains(0)) {
+        final h = explainSudoku(board);
+        if (h == null) {
+          // Beyond all logic, which needs guessing: nothing to explain.
+          counts['stuck'] = (counts['stuck'] ?? 0) + 1;
+          break;
+        }
+        counts[h.technique] = (counts[h.technique] ?? 0) + 1;
+        _checkPremises(h, List.of(board), solution);
+        board[h.cell] = h.value;
+      }
+    }
+    // ignore: avoid_print
+    print('sparse sudoku: $counts');
+    expect(counts.keys, contains('sudoku.pointing'));
+  });
+
+  tearDownAll(() {
+    fallbacks.forEach((name, t) {
+      // ignore: avoid_print
+      print(
+        '$name: fallback (no explained technique) ${t[0]} of ${t[1]} hints',
+      );
+    });
+  });
+
   test('a crown that touches another is a conflict citing it', () {
     final puzzle = const CrownsV1().generate('touch', Difficulty.easy);
     final rules = crownsKind.rules(puzzle);
@@ -325,4 +568,101 @@ void main() {
     expect(h.kind, HintKind.conflict);
     expect(h.evidence, contains(given));
   });
+}
+
+void _clashTests() {
+  test('a wrong entry keeps its wrong look under a hint highlight', () {
+    final colors = dailygridTheme(Brightness.light).colorScheme;
+    final wrong = cellLook(colors, wrong: true);
+    for (final (focus, evidence) in [
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
+      final look = cellLook(
+        colors,
+        wrong: true,
+        hintFocus: focus,
+        hintEvidence: evidence,
+      );
+      expect(look.background, wrong.background);
+      expect(look.foreground, wrong.foreground);
+    }
+    final crowns = crownsLook(colors, 1, wrong: true);
+    final under = crownsLook(colors, 1, wrong: true, hintEvidence: true);
+    expect(under.background, crowns.background);
+    expect(under.foreground, crowns.foreground);
+  });
+
+  group('takuzuClashes', () {
+    test('three in a row', () {
+      final board = List.filled(36, 0)
+        ..[0] = 1
+        ..[1] = 1
+        ..[2] = 1;
+      expect(takuzuClashes(board, 2), [0, 1]);
+    });
+
+    test('a symbol over half of its line cites all of it', () {
+      // Row 0: 1 1 2 1 1 _, four of the symbol 1, never three in a row.
+      final board = List.filled(36, 0)
+        ..[0] = 1
+        ..[1] = 1
+        ..[2] = 2
+        ..[3] = 1
+        ..[4] = 1;
+      expect(takuzuClashes(board, 4), [0, 1, 3]);
+      // Within its share it clashes with nothing.
+      board[4] = 0;
+      board[5] = 2;
+      expect(takuzuClashes(board, 3), isEmpty);
+    });
+
+    test('a finished line equal to another cites both', () {
+      final line = [1, 2, 1, 2, 2, 1];
+      final board = List.filled(36, 0);
+      for (var i = 0; i < 6; i++) {
+        board[i] = line[i];
+        board[6 + i] = line[i];
+      }
+      expect(takuzuClashes(board, 5), [
+        for (var i = 0; i < 12; i++)
+          if (i != 5) i,
+      ]);
+      // The same for columns.
+      final cols = List.filled(36, 0);
+      for (var i = 0; i < 6; i++) {
+        cols[i * 6] = line[i];
+        cols[i * 6 + 1] = line[i];
+      }
+      expect(
+        takuzuClashes(cols, 30),
+        [
+          for (var i = 0; i < 6; i++) ...[i * 6, i * 6 + 1],
+        ]..remove(30),
+      );
+    });
+  });
+
+  test(
+    '"breaks no rule yet" is only said of a conflict known to have none',
+    () {
+      HintExplanation conflict(Map<String, Object> args) => HintExplanation(
+        technique: 'conflict',
+        kind: HintKind.conflict,
+        cell: 0,
+        value: 1,
+        args: {'size': 6, ...args},
+      );
+      expect(
+        hintWords(conflict({'clash': false})).body,
+        contains('no rule yet'),
+      );
+      expect(
+        hintWords(conflict({'clash': true})).body,
+        isNot(contains('no rule')),
+      );
+      expect(hintWords(conflict({})).body, isNot(contains('no rule')));
+    },
+  );
 }

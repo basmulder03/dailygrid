@@ -147,18 +147,38 @@ HintExplanation? explainTakuzu(List<int> board) {
 }
 
 /// The cells that break a rule together with the entry in [cell]: three equal
-/// in a row with it, or else a row or column in which its symbol has more than
-/// its share. Empty if neither.
+/// in a row with it, a row or column in which its symbol has more than its
+/// share (all of that symbol's cells there), or a finished row or column that
+/// equals another finished one (both lines). Empty if none.
 List<int> takuzuClashes(List<int> board, int cell) {
   final size = sqrt(board.length).round();
   final symbol = board[cell];
   final out = <int>{};
-  for (final (_, _, line, at) in _linesThrough(cell, size)) {
+  for (final (unit, index, line, at) in _linesThrough(cell, size)) {
     for (var start = max(0, at - 2); start <= at && start + 2 < size; start++) {
       if ([
         for (var i = 0; i < 3; i++) board[line[start + i]],
       ].every((v) => v == symbol)) {
         out.addAll(line.sublist(start, start + 3));
+      }
+    }
+    final same = line.where((c) => board[c] == symbol).toList();
+    if (same.length > size ~/ 2) out.addAll(same);
+    if (line.every((c) => board[c] != 0)) {
+      for (var j = 0; j < size; j++) {
+        if (j == index) continue;
+        final twin = [
+          for (var i = 0; i < size; i++)
+            unit == 'row' ? j * size + i : i * size + j,
+        ];
+        if (twin.every((c) => board[c] != 0) &&
+            [
+              for (var i = 0; i < size; i++) board[line[i]] == board[twin[i]],
+            ].every((e) => e)) {
+          out
+            ..addAll(line)
+            ..addAll(twin);
+        }
       }
     }
   }

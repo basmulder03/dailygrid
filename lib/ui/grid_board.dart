@@ -351,7 +351,7 @@ class _GridBoardState extends State<GridBoard> {
     final game = GameActions.maybeOf(context);
     final hint = rules.lastHint;
     final open = game?.openHint;
-    final focus = {...?open?.focus};
+    final focus = {...?open?.focus, ...?open?.eliminated};
     final evidence = {...?open?.evidence};
     final conflicts = _conflicts();
     final greyed = helpers.complete ? _completeCells() : const <int>{};

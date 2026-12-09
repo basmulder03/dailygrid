@@ -54,7 +54,9 @@ class GameSession<P, M> extends ChangeNotifier {
   int get hints => _hints;
   int get elapsedMs => _baseMs + _watch.elapsedMilliseconds;
   bool get solved => _solved;
-  bool get canUndo => !_solved && rules.canUndo;
+
+  /// Not while a hint is open: the hint is about the board as it is.
+  bool get canUndo => !_solved && _openHint == null && rules.canUndo;
 
   /// The first solve, which is the one that counts.
   SolveResult? get result => _result;
@@ -159,14 +161,7 @@ class GameSession<P, M> extends ChangeNotifier {
 
   /// Takes back the last move. It counts as a move.
   void undo() {
-    if (_openHint != null) {
-      _openHint = null;
-      resume();
-    }
-    if (!canUndo || !rules.undo()) {
-      notifyListeners();
-      return;
-    }
+    if (!canUndo || !rules.undo()) return;
     _moved();
   }
 
@@ -247,8 +242,11 @@ class GameSession<P, M> extends ChangeNotifier {
 
   void _save() {
     // Nothing to keep for a finished or untouched puzzle, or an untouched
-    // replay. Time alone counts on a first attempt.
-    if (_solved || (_moves == 0 && (_result != null || elapsedMs == 0))) return;
+    // replay. Time alone counts on a first attempt, and so does a shown hint.
+    if (_solved ||
+        (_moves == 0 && _hints == 0 && (_result != null || elapsedMs == 0))) {
+      return;
+    }
     final saved = rules.encode();
     model.store.saveGame(
       daily.date,

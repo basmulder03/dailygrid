@@ -178,4 +178,58 @@ void main() {
     expect(again.openHint, isNull);
     expect(rulesOf(again).isHinted(s.openHint!.cell), isFalse);
   });
+
+  test('a shown hint is saved even before any move', () async {
+    final s = await start();
+    s.showHint();
+    expect(s.moves, 0);
+    final again = GameSession<Object?, Object?>(
+      model,
+      Daily(sudokuKind, _date, Difficulty.easy),
+    );
+    expect(again.hints, 1);
+  });
+
+  test('a shown hint is saved with no time on the clock either', () async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+    watch = _Watch();
+    model = AppModel(
+      ProgressStore(prefs),
+      clock: () => DateTime(2026, 12, 8, 12),
+      stopwatch: () => watch,
+    );
+    final s = GameSession<Object?, Object?>(
+      model,
+      Daily(sudokuKind, _date, Difficulty.easy),
+    );
+    expect(s.elapsedMs, 0);
+    s.showHint();
+    final again = GameSession<Object?, Object?>(
+      model,
+      Daily(sudokuKind, _date, Difficulty.easy),
+    );
+    expect(again.hints, 1);
+  });
+
+  test('undo is off while a hint is open and the board stays', () async {
+    final s = await start();
+    final rules = rulesOf(s);
+    final cell = [
+      for (var c = 0; c < 81; c++)
+        if (!rules.isGiven(c)) c,
+    ].first;
+    s.press(GridMove.enter(cell, rules.solution[cell]));
+    expect(s.canUndo, isTrue);
+    s.showHint();
+    expect(s.canUndo, isFalse);
+    final before = List.of(rules.cells);
+    final moves = s.moves;
+    s.undo();
+    expect(rules.cells, before);
+    expect(s.moves, moves);
+    expect(s.openHint, isNotNull);
+    s.closeHint();
+    expect(s.canUndo, isTrue);
+  });
 }

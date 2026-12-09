@@ -73,9 +73,12 @@ HintWords hintWords(HintExplanation hint) {
         args['clash'] == true
             ? '$entry in $place breaks a rule together with the highlighted '
                   'cells. Erase it or change it before you go on.'
-            : '$entry in $place breaks no rule yet, but it does not fit the '
+            : args['clash'] == false
+            ? '$entry in $place breaks no rule yet, but it does not fit the '
                   'solution of this puzzle. Erase it or change it before you '
-                  'go on.',
+                  'go on.'
+            : '$entry in $place does not fit the solution of this puzzle. '
+                  'Erase it or change it before you go on.',
       );
     case 'sudoku.nakedSingle':
       return HintWords(
@@ -93,15 +96,62 @@ HintWords hintWords(HintExplanation hint) {
             : 'In $unit, the $symbol can only go in $place: every other '
                   'empty cell there already sees a $symbol (highlighted).',
       );
-    case 'sudoku.advanced':
-    case 'crowns.advanced':
-      final method = _methods[args['method']] ?? 'Logic';
+    case 'sudoku.pointing':
+    case 'sudoku.claiming':
+    case 'sudoku.nakedPair':
+    case 'sudoku.nakedTriple':
+      final digits = '${args['digits']}';
+      final what = switch (hint.technique) {
+        'sudoku.pointing' =>
+          'In the highlighted box the $digits can only go in the marked '
+              'cells, which share one line, so no other cell of that line can '
+              'hold it.',
+        'sudoku.claiming' =>
+          'In the highlighted line the $digits can only go in the marked '
+              'cells, which share one box, so no other cell of that box can '
+              'hold it.',
+        _ =>
+          'The marked cells can only hold ${hint.technique.endsWith('Pair') ? 'two' : 'three'} '
+              'digits between them ($digits), so no other cell of the '
+              'highlighted group can hold those digits.',
+      };
       return HintWords(
-        method,
-        'This takes a harder technique than looking at the cells around it. '
-        '$method rules out the other possibilities, so $place gets '
-        '${crown ? 'the crown' : 'the $symbol'}. The highlighted cells '
-        'are the ones it sees.',
+        _methods[hint.technique.substring(7)]!,
+        '$what That removes it as an option from ${hint.eliminated.length} '
+        'cell${hint.eliminated.length == 1 ? '' : 's'} (highlighted). Keep '
+        'going from there: in the end $place can only be $symbol.',
+      );
+    case 'sudoku.beyond':
+    case 'crowns.beyond':
+      return HintWords(
+        'Harder step',
+        'The next step needs a pattern that this hint does not explain '
+            '(more than singles, pairs, triples, pointing or confinement). Still, '
+            'the solution has ${crown ? 'a crown' : 'a $symbol'} in $place.',
+      );
+    case 'crowns.confinement':
+      final unit = _unit(args);
+      return HintWords(
+        _methods['confinement']!,
+        'A crown of $unit has to go in one of the marked cells, and every one '
+        'of them rules out the outlined cells. So no crown goes there. '
+        'Keep going from there: in the end the crown goes in $place.',
+      );
+    case 'crowns.group':
+      final kind = args['unit']! as String;
+      final other = args['other']! as String;
+      String names(String kind, String list) => [
+        for (final i in list.split(','))
+          kind == 'region'
+              ? 'region ${String.fromCharCode(65 + int.parse(i))}'
+              : '$kind ${int.parse(i) + 1}',
+      ].join(', ');
+      return HintWords(
+        _methods['group']!,
+        'The crowns of ${names(kind, '${args['indices']}')} can only go in '
+        '${names(other, '${args['otherIndices']}')}, one in each. So no other '
+        'cell there (highlighted) holds a crown. Keep going from there: in the '
+        'end the crown goes in $place.',
       );
     case 'takuzu.pairs':
       final unit = _unit(args);

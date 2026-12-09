@@ -23,6 +23,7 @@ class HintExplanation {
     required this.value,
     this.focus = const [],
     this.evidence = const [],
+    this.eliminated = const [],
     this.args = const {},
   });
 
@@ -41,6 +42,12 @@ class HintExplanation {
 
   /// The filled cells whose contents the reasoning uses.
   final List<int> evidence;
+
+  /// For a step that rules possibilities out instead of filling a cell: the
+  /// empty cells that lose a possibility ([focus] is where the pattern is,
+  /// [evidence] the cells that make it up). [cell] and [value] are then the
+  /// cell this leads to once the chain of such steps is followed.
+  final List<int> eliminated;
 
   /// Numbers and short names the text needs: `unit`, `index`, `size`, ...
   final Map<String, Object> args;

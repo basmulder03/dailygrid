@@ -1,9 +1,9 @@
 /// Why Crowns' next hint is right, worked out from the board.
 ///
-/// The cell and the technique come from [crownsHint], which is a frozen part of
-/// the solver (see CLAUDE.md). This file finds the simplest reasoning that
-/// proves the crown: the only cell left in a row, column or region, or else
-/// the harder technique the solver needed.
+/// The open cells are worked out here from the board; the frozen solver of
+/// crowns.dart (see CLAUDE.md) is only asked when this gives out. The simplest
+/// reasoning wins: the only cell left in a row, column or region, then
+/// confinement and groups as elimination steps until a crown can be placed.
 library;
 
 import 'dart:math';
@@ -17,20 +17,61 @@ bool _rules(List<int> regions, int size, int a, int b) =>
     regions[a] == regions[b] ||
     ((a ~/ size - b ~/ size).abs() <= 1 && (a % size - b % size).abs() <= 1);
 
-/// The explanation of [crownsHint] on [board] (1 for a crown), or null.
+/// An elimination step: [cut] are the open cells it rules out.
+class _Cut {
+  const _Cut(this.technique, this.focus, this.pattern, this.args, this.cut);
+
+  final String technique;
+  final List<int> focus;
+  final List<int> pattern;
+  final Map<String, Object> args;
+  final List<int> cut;
+}
+
+const _unitNames = ['row', 'column', 'region'];
+
+/// The explanation of the next hint on [board] (1 for a crown), or null. It is
+/// the simplest placement there is (the only cell left in a row, column or
+/// region), or else the first confinement of the chain that leads to one, with
+/// [HintExplanation.cell] where that chain ends. The open cells are worked out
+/// here from the board; the frozen solver only answers when they give out.
 HintExplanation? explainCrowns(List<int> regions, List<int> board) {
-  final hint = crownsHint(regions, board);
-  if (hint == null) return null;
   final size = sqrt(regions.length).round();
-  final cell = hint.cell;
   final crowns = [
     for (var i = 0; i < board.length; i++)
       if (board[i] == 1) i,
   ];
+  final units = <List<int>>[
+    for (var r = 0; r < size; r++)
+      [for (var c = 0; c < size; c++) r * size + c],
+    for (var c = 0; c < size; c++)
+      [for (var r = 0; r < size; r++) r * size + c],
+    for (var g = 0; g < size; g++)
+      [
+        for (var i = 0; i < regions.length; i++)
+          if (regions[i] == g) i,
+      ],
+  ];
+  int indexOf(int kind, int cell) => switch (kind) {
+    0 => cell ~/ size,
+    1 => cell % size,
+    _ => regions[cell],
+  };
+  final open = [
+    for (var i = 0; i < board.length; i++)
+      board[i] == 0 && !crowns.any((c) => _rules(regions, size, c, i)),
+  ];
+  final done = [for (final unit in units) unit.any(crowns.contains)];
+  List<int> openOf(int u) => [
+    for (final c in units[u])
+      if (open[c]) c,
+  ];
   HintExplanation make(
-    String technique, {
+    String technique,
+    int cell, {
     List<int> focus = const [],
     List<int> evidence = const [],
+    List<int> eliminated = const [],
     Map<String, Object> args = const {},
   }) => HintExplanation(
     technique: 'crowns.$technique',
@@ -39,59 +80,125 @@ HintExplanation? explainCrowns(List<int> regions, List<int> board) {
     value: 1,
     focus: focus,
     evidence: evidence,
+    eliminated: eliminated,
     args: {'size': size, ...args},
   );
 
-  final units = [
-    (
-      'row',
-      cell ~/ size,
-      [for (var c = 0; c < size; c++) cell ~/ size * size + c],
-    ),
-    (
-      'column',
-      cell % size,
-      [for (var r = 0; r < size; r++) r * size + cell % size],
-    ),
-    (
-      'region',
-      regions[cell],
-      [
-        for (var i = 0; i < regions.length; i++)
-          if (regions[i] == regions[cell]) i,
-      ],
-    ),
-  ];
-  // Only cell left: every other cell of a unit without a crown is ruled out
-  // by a crown.
-  for (final (name, index, unit) in units.reversed) {
-    if (unit.any(crowns.contains)) continue;
-    final evidence = <int>{};
-    var only = true;
-    for (final other in unit) {
-      if (other == cell) continue;
-      final by = crowns.where((c) => _rules(regions, size, c, other));
-      if (by.isEmpty) {
-        only = false;
-        break;
+  _Cut? first;
+  for (var guard = 0; guard < 200; guard++) {
+    // Only cell left in a unit without a crown.
+    for (var u = 0; u < units.length; u++) {
+      final cells = openOf(u);
+      if (done[u] || cells.length != 1) continue;
+      final cell = cells.first;
+      if (first != null) {
+        return make(
+          first.technique,
+          cell,
+          focus: first.focus,
+          evidence: first.pattern,
+          eliminated: first.cut,
+          args: first.args,
+        );
       }
-      evidence.add(by.first);
-    }
-    if (only) {
+      final evidence = <int>{};
+      for (final other in units[u]) {
+        if (other != cell) {
+          evidence.add(
+            crowns.firstWhere((c) => _rules(regions, size, c, other)),
+          );
+        }
+      }
       return make(
         'single',
-        focus: unit,
+        cell,
+        focus: units[u],
         evidence: evidence.toList()..sort(),
-        args: {'unit': name, 'index': index},
+        args: {'unit': _unitNames[u ~/ size], 'index': u % size},
       );
+    }
+    // Confinement: the open cells of a unit leave no room for a crown outside
+    // it where they all rule the cell out.
+    _Cut? step;
+    for (var u = 0; u < units.length && step == null; u++) {
+      final cells = openOf(u);
+      if (done[u] || cells.isEmpty) continue;
+      final cut = [
+        for (var x = 0; x < open.length; x++)
+          if (open[x] &&
+              !units[u].contains(x) &&
+              cells.every((c) => _rules(regions, size, x, c)))
+            x,
+      ];
+      if (cut.isNotEmpty) {
+        step = _Cut('confinement', units[u], cells, {
+          'unit': _unitNames[u ~/ size],
+          'index': u % size,
+        }, cut);
+      }
+    }
+    // Groups: k units of one kind whose open cells lie in just k units of
+    // another kind, which keep their crowns there.
+    for (var k = 2; k <= 3 && step == null; k++) {
+      for (var a = 0; a < 3 && step == null; a++) {
+        for (var b = 0; b < 3 && step == null; b++) {
+          if (a == b) continue;
+          for (final combo in _combinations(size, k)) {
+            final chosen = [for (final i in combo) a * size + i];
+            if (chosen.any((u) => done[u])) continue;
+            final cells = {for (final u in chosen) ...openOf(u)};
+            final touched = {for (final c in cells) indexOf(b, c)};
+            if (touched.length != k) continue;
+            final cut = [
+              for (final i in touched)
+                for (final c in openOf(b * size + i))
+                  if (!cells.contains(c)) c,
+            ];
+            if (cut.isEmpty) continue;
+            step = _Cut(
+              'group',
+              [for (final u in chosen) ...units[u]],
+              cells.toList()..sort(),
+              {
+                'unit': _unitNames[a],
+                'indices': combo.join(','),
+                'other': _unitNames[b],
+                'otherIndices': (touched.toList()..sort()).join(','),
+              },
+              cut..sort(),
+            );
+            break;
+          }
+        }
+      }
+    }
+    if (step == null) break;
+    first ??= step;
+    for (final c in step.cut) {
+      open[c] = false;
+    }
+  }
+  // Beyond what is explained here.
+  final hint = crownsHint(regions, board);
+  if (hint == null) return null;
+  return make('beyond', hint.cell, evidence: crowns);
+}
+
+Iterable<List<int>> _combinations(int size, int k) sync* {
+  final current = <int>[];
+  Iterable<List<int>> from(int start) sync* {
+    if (current.length == k) {
+      yield List.of(current);
+      return;
+    }
+    for (var i = start; i < size; i++) {
+      current.add(i);
+      yield* from(i + 1);
+      current.removeLast();
     }
   }
 
-  final technique = CrownsTechnique.values.firstWhere(
-    (t) => t.label == hint.technique,
-    orElse: () => CrownsTechnique.single,
-  );
-  return make('advanced', evidence: crowns, args: {'method': technique.name});
+  yield* from(0);
 }
 
 /// The crowns that share a row, column or region with the crown in [cell], or
