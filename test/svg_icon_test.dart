@@ -38,6 +38,13 @@ void main() {
     );
   });
 
+  test('rejects numbers after Z instead of looping', () {
+    expect(
+      () => SvgDrawing.parse(_svg('<path d="M0 0L1 1Z 5 5"/>')),
+      throwsFormatException,
+    );
+  });
+
   test('rejects anything outside the subset', () {
     expect(() => SvgDrawing.parse(_svg('<g/>')), throwsFormatException);
     expect(

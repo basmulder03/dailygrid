@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../core/calendar_date.dart';
@@ -207,5 +209,8 @@ class GameSession<P, M> extends ChangeNotifier {
       ),
       kind: daily.kind,
     );
+    // The home screen shows saved games. This also runs while the game screen
+    // is being disposed, so tell it once the framework is done with the tree.
+    scheduleMicrotask(model.progressChanged);
   }
 }

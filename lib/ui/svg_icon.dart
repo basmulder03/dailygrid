@@ -119,7 +119,11 @@ class SvgDrawing {
     }
 
     while (i < tokens.length) {
-      if (isCmd(tokens[i])) cmd = tokens[i++];
+      if (isCmd(tokens[i])) {
+        cmd = tokens[i++];
+      } else if (cmd == 'Z' || cmd == 'z') {
+        throw FormatException('Numbers after Z in "$d"');
+      }
       if (cmd == null) throw FormatException('Path must start with M: "$d"');
       final rel = cmd == cmd.toLowerCase();
       final ox = rel ? x : 0.0, oy = rel ? y : 0.0;

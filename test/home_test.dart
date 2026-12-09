@@ -81,6 +81,27 @@ void main() {
     );
   });
 
+  testWidgets('leaving a started game updates the tile and the strip', (
+    tester,
+  ) async {
+    await pumpPhone(
+      tester,
+      prefs: {'seen|howto|lightsout': true},
+      puzzles: const [LightsOutView()],
+    );
+    expect(marker('lightsout'), findsNothing);
+    expect(find.byKey(const ValueKey('day-marker-2026-12-08')), findsNothing);
+    await openDifficulty(tester, 'lightsout');
+    await tapAndSettle(tester, find.byKey(const ValueKey('difficulty-easy')));
+    await tapAndSettle(tester, find.byKey(const ValueKey('cell-0')));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(marker('lightsout'), findsOneWidget);
+    expect(inTile('lightsout', 'Continue'), findsOneWidget);
+    expect(find.byKey(const ValueKey('day-marker-2026-12-08')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a solved puzzle opens read-only from its tile', (tester) async {
     await pumpPhone(
       tester,
