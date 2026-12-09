@@ -77,6 +77,8 @@ class AppModel extends ChangeNotifier {
   }) => store.result(date, difficulty, kind: kind);
 
   final Map<String, (int, int)?> _oldRivals = {};
+  final Set<String> _loading = {};
+  bool _disposed = false;
 
   /// Rivals beaten and rivals in all for a hard result; null if not known yet.
   (int, int)? _beaten(
@@ -90,9 +92,25 @@ class AppModel extends ChangeNotifier {
     final key = '${kind.id}|$date';
     final known = _oldRivals[key];
     if (known != null) return known;
-    // Old result: only use a puzzle that is at hand, never generate here.
+    // Old result: use the puzzle if at hand, else load it once and refresh.
     final daily = dailies.ready(kind, date, Difficulty.hard);
-    if (daily == null) return null;
+    if (daily != null) return _oldRivals[key] = _count(kind, daily, result);
+    if (_loading.add(key)) {
+      dailies.load(kind, date, Difficulty.hard).then((loaded) {
+        _oldRivals[key] = _count(kind, loaded, result);
+        if (!_disposed) notifyListeners();
+      }, onError: (Object _) {
+        // Stays unknown, and is not tried again until the app restarts.
+      });
+    }
+    return null;
+  }
+
+  (int, int) _count(
+    PuzzleKind<Object?, Object?> kind,
+    AnyDaily daily,
+    SolveResult result,
+  ) {
     final you = RivalResult(
       name: 'You',
       moves: result.moves,
@@ -101,10 +119,16 @@ class AppModel extends ChangeNotifier {
       hints: result.hints ?? 0,
     );
     final rivals = daily.rivals();
-    return _oldRivals[key] = (
+    return (
       rivals.where((r) => kind.ranking.compare(you, r) < 0).length,
       rivals.length,
     );
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   /// Whether the last hard solves of [kind] open every difficulty.
@@ -115,6 +139,7 @@ class AppModel extends ChangeNotifier {
       solves.add(
         HardSolve(
           date: entry.key,
+          solvedOn: entry.value.solvedOn,
           hints: entry.value.hints,
           beaten: beaten?.$1,
           rivals: beaten?.$2,

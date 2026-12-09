@@ -24,12 +24,16 @@ const shortcutSolves = 5;
 class HardSolve {
   const HardSolve({
     required this.date,
+    required this.solvedOn,
     required this.hints,
     required this.beaten,
     required this.rivals,
   });
 
   final CalendarDate date;
+
+  /// The day it was solved; the puzzle's [date] may be long past.
+  final CalendarDate solvedOn;
 
   /// Hints used; null counts as none.
   final int? hints;
@@ -49,10 +53,13 @@ class HardSolve {
   }
 }
 
-/// Whether the last [shortcutSolves] hard solves (most recent days first
-/// wins) each beat half the rivals without hints. [solves] may be in any order.
+/// Whether the last [shortcutSolves] hard solves (latest solved first, then
+/// latest puzzle day) each beat half the rivals without hints. [solves] may be in any order.
 bool unlockShortcut(Iterable<HardSolve> solves) {
-  final recent = solves.toList()..sort((a, b) => b.date.compareTo(a.date));
+  final recent = solves.toList()..sort((a, b) {
+      final bySolved = b.solvedOn.compareTo(a.solvedOn);
+      return bySolved != 0 ? bySolved : b.date.compareTo(a.date);
+    });
   return recent.length >= shortcutSolves &&
       recent.take(shortcutSolves).every((s) => s.meetsBar);
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
+import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
@@ -153,6 +154,26 @@ void main() {
         isNull,
       );
     });
+    test('the last five are by day solved, not puzzle day', () async {
+      final model = await modelWith();
+      final yesterday = today.addDays(-1);
+      await hardStreak(
+        model,
+        lo,
+        5,
+        (_) => SolveResult(
+          moves: 9,
+          elapsedMs: 1,
+          solvedOn: yesterday,
+          rivalsBeaten: 5,
+          rivalCount: 5,
+        ),
+      );
+      expect(model.lockReason(lo, today, Difficulty.hard), isNull);
+      // An old day, solved today, and bad: it is the newest solve.
+      await put(model, lo, today.addDays(-20), Difficulty.hard, solve(beaten: 0));
+      expect(model.lockReason(lo, today, Difficulty.hard), isNotNull);
+    });
   });
 
   group('old results without the rival counts', () {
@@ -171,17 +192,59 @@ void main() {
       expect(bad.lockReason(lo, today, Difficulty.hard), isNotNull);
     });
 
-    test('are not counted while the puzzle is not ready', () async {
-      final model = await modelWith();
+    test('background kinds load the puzzle, then refresh', () async {
+      SharedPreferences.setMockInitialValues({});
+      final store = ProgressStore(await SharedPreferences.getInstance());
+      var calls = 0;
+      final model = AppModel(
+        store,
+        clock: () => DateTime(2026, 12, 8, 12),
+        generate: (kind, date, difficulty) async {
+          calls++;
+          return Daily(kind, date, difficulty).puzzle;
+        },
+      );
+      SolveResult old(int moves) =>
+          SolveResult(moves: moves, elapsedMs: 0, solvedOn: today);
+      await hardStreak(model, takuzuKind, 5, (_) => old(0));
+      // Takuzu is made in the background and nothing is cached.
+      expect(model.dailies.ready(takuzuKind, today, Difficulty.hard), isNull);
+      var notified = 0;
+      model.addListener(() => notified++);
+      // Unknown until loaded, and each puzzle is loaded once.
+      expect(model.lockReason(takuzuKind, today, Difficulty.hard), isNotNull);
+      expect(model.lockReason(takuzuKind, today, Difficulty.hard), isNotNull);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(calls, 5);
+      expect(notified, greaterThan(0));
+      expect(model.lockReason(takuzuKind, today, Difficulty.hard), isNull);
+      expect(calls, 5);
+    });
+
+    test('a failing load stays unknown and is not retried', () async {
+      SharedPreferences.setMockInitialValues({});
+      final store = ProgressStore(await SharedPreferences.getInstance());
+      var calls = 0;
+      final model = AppModel(
+        store,
+        clock: () => DateTime(2026, 12, 8, 12),
+        generate: (kind, date, difficulty) async {
+          calls++;
+          throw StateError('no');
+        },
+      );
       await hardStreak(
         model,
         takuzuKind,
         5,
         (_) => SolveResult(moves: 0, elapsedMs: 0, solvedOn: today),
       );
-      // Takuzu is made in the background and nothing is cached.
-      expect(model.dailies.ready(takuzuKind, today, Difficulty.hard), isNull);
       expect(model.lockReason(takuzuKind, today, Difficulty.hard), isNotNull);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(model.lockReason(takuzuKind, today, Difficulty.hard), isNotNull);
+      expect(calls, 5);
     });
 
     test('old JSON still reads', () async {
