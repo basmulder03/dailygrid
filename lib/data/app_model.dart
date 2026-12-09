@@ -96,12 +96,17 @@ class AppModel extends ChangeNotifier {
     final daily = dailies.ready(kind, date, Difficulty.hard);
     if (daily != null) return _oldRivals[key] = _count(kind, daily, result);
     if (_loading.add(key)) {
-      dailies.load(kind, date, Difficulty.hard).then((loaded) {
-        _oldRivals[key] = _count(kind, loaded, result);
-        if (!_disposed) notifyListeners();
-      }, onError: (Object _) {
-        // Stays unknown, and is not tried again until the app restarts.
-      });
+      dailies
+          .load(kind, date, Difficulty.hard)
+          .then(
+            (loaded) {
+              _oldRivals[key] = _count(kind, loaded, result);
+              if (!_disposed) notifyListeners();
+            },
+            onError: (Object _) {
+              // Stays unknown, and is not tried again until the app restarts.
+            },
+          );
     }
     return null;
   }

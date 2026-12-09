@@ -171,7 +171,13 @@ void main() {
       );
       expect(model.lockReason(lo, today, Difficulty.hard), isNull);
       // An old day, solved today, and bad: it is the newest solve.
-      await put(model, lo, today.addDays(-20), Difficulty.hard, solve(beaten: 0));
+      await put(
+        model,
+        lo,
+        today.addDays(-20),
+        Difficulty.hard,
+        solve(beaten: 0),
+      );
       expect(model.lockReason(lo, today, Difficulty.hard), isNotNull);
     });
   });

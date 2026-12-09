@@ -56,7 +56,8 @@ class HardSolve {
 /// Whether the last [shortcutSolves] hard solves (latest solved first, then
 /// latest puzzle day) each beat half the rivals without hints. [solves] may be in any order.
 bool unlockShortcut(Iterable<HardSolve> solves) {
-  final recent = solves.toList()..sort((a, b) {
+  final recent = solves.toList()
+    ..sort((a, b) {
       final bySolved = b.solvedOn.compareTo(a.solvedOn);
       return bySolved != 0 ? bySolved : b.date.compareTo(a.date);
     });
