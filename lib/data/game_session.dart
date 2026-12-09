@@ -156,12 +156,31 @@ class GameSession<P, M> extends ChangeNotifier {
     final date = daily.date;
     final difficulty = daily.difficulty;
     // SharedPreferences updates its cache at once, so reads below are current.
+    var beaten = 0;
+    var rivalCount = 0;
+    // Only the hard results count towards the unlock shortcut.
+    if (difficulty == Difficulty.hard) {
+      final rivals = daily.rivals();
+      final you = RivalResult(
+        name: 'You',
+        moves: _moves,
+        timeMs: elapsedMs,
+        mistakes: _penalised ? _mistakes : 0,
+        hints: _penalised ? _hints : 0,
+      );
+      rivalCount = rivals.length;
+      beaten = rivals
+          .where((r) => daily.kind.ranking.compare(you, r) < 0)
+          .length;
+    }
     final solve = SolveResult(
       moves: _moves,
       elapsedMs: elapsedMs,
       solvedOn: CalendarDate.of(model.clock()),
       mistakes: _penalised ? _mistakes : null,
       hints: _penalised ? _hints : null,
+      rivalsBeaten: rivalCount > 0 ? beaten : null,
+      rivalCount: rivalCount > 0 ? rivalCount : null,
     );
     model.store.recordResult(date, difficulty, solve, kind: daily.kind);
     model.store.clearGame(date, difficulty, kind: daily.kind);

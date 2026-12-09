@@ -1,6 +1,7 @@
 /// The screens of a grid puzzle, run once for each of them.
 library;
 
+import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/grid.dart';
 import 'package:dailygrid/core/grid_rules.dart';
 import 'package:dailygrid/core/puzzle.dart';
@@ -129,7 +130,13 @@ void gridWidgetTests(
   }
 
   testWidgets('the hardest grid fits too', (tester) async {
-    final model = await pump(tester);
+    final model = await pump(
+      tester,
+      prefs: {
+        ...seen,
+        ...unlockedTo(kind, Difficulty.hard, '${CalendarDate(2026, 12, 8)}'),
+      },
+    );
     final daily = await tester.runAsync(
       () => model.dailies.load(kind, model.today, Difficulty.hard),
     );

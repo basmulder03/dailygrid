@@ -1,3 +1,4 @@
+import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/daily_loader.dart';
 import 'package:dailygrid/data/progress_store.dart';
@@ -42,3 +43,14 @@ Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await tester.pumpAndSettle();
 }
+
+/// Stored results that unlock [upTo] and the levels below it on [date].
+Map<String, Object> unlockedTo(
+  PuzzleKind<Object?, Object?> kind,
+  Difficulty upTo,
+  String date,
+) => {
+  for (final d in Difficulty.values.where((d) => d.index < upTo.index))
+    'result|${kind.id}|$date|${d.name}':
+        '{"moves":1,"elapsedMs":1,"solvedOn":"$date"}',
+};

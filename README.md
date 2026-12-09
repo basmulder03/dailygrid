@@ -7,7 +7,10 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 - Puzzles: Lights Out, Sudoku, Takuzu. Each implements `generate(seed, difficulty)`, `validate`, `solve`, `simulateRival`.
 - Seed = date + puzzle + difficulty + generator version, with our own PRNG. A published day never changes:
   a new generator version applies only from a later date and old versions stay in the app.
-- Every day unlocks each puzzle in easy, medium and hard, at local midnight. Past days stay playable back to a
+- Every day unlocks each puzzle at local midnight. Per puzzle type and day, easy is always open, solving easy
+  opens medium and solving medium opens hard. Shortcut: if each of the last 5 hard solves of that type beat at
+  least half of the rivals without hints, all three difficulties are open at once; when they no longer do, the
+  normal order returns, but anything already solved stays open. Past days stay playable back to a
   fixed launch date. Streaks count only same-day solves. Changing the device clock is not prevented.
 - Difficulty comes from the solver, not just size or clue count. Logic puzzles have exactly one solution.
 - Scoreboard rivals are simulated, seeded the same way, and clearly labelled as rivals, never as real people.

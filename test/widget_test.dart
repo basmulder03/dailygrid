@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/lights_out.dart';
+import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/data/app_model.dart';
@@ -12,13 +13,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<AppModel> pumpApp(WidgetTester tester, Clock clock) async {
+import 'pump.dart';
+
+Future<AppModel> pumpApp(
+  WidgetTester tester,
+  Clock clock, {
+  Map<String, Object> extra = const {},
+}) async {
   // A small phone, so layout overflows fail the test.
   tester.view.physicalSize = const Size(1080, 1920);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   // The first-open rules dialog is covered in how_to_test.dart.
-  SharedPreferences.setMockInitialValues({'seen|howto|lightsout': true});
+  SharedPreferences.setMockInitialValues({
+    'seen|howto|lightsout': true,
+    ...extra,
+  });
   final store = ProgressStore(await SharedPreferences.getInstance());
   final model = AppModel(store, clock: clock);
   await tester.pumpWidget(
@@ -80,7 +90,11 @@ void main() {
   });
 
   testWidgets('leaving a game keeps it', (tester) async {
-    final model = await pumpApp(tester, () => DateTime(2026, 12, 8, 12));
+    final model = await pumpApp(
+      tester,
+      () => DateTime(2026, 12, 8, 12),
+      extra: unlockedTo(lightsOutKind, Difficulty.hard, '2026-12-08'),
+    );
     await tapVisible(tester, find.byKey(const ValueKey('difficulty-hard')));
     await tapVisible(tester, find.byKey(const ValueKey('cell-0')));
     await tester.pageBack();
@@ -93,7 +107,11 @@ void main() {
   testWidgets('the clock runs while inactive and stops when hidden', (
     tester,
   ) async {
-    final model = await pumpApp(tester, () => DateTime(2026, 12, 8, 12));
+    final model = await pumpApp(
+      tester,
+      () => DateTime(2026, 12, 8, 12),
+      extra: unlockedTo(lightsOutKind, Difficulty.hard, '2026-12-08'),
+    );
     await tapVisible(tester, find.byKey(const ValueKey('difficulty-hard')));
     int saved() =>
         model.store.savedGame(model.today, Difficulty.hard)!.elapsedMs;
