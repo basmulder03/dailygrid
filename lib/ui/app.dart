@@ -8,6 +8,17 @@ import 'home_screen.dart';
 import 'puzzle_view.dart';
 import 'puzzles.dart';
 
+/// The light or dark theme of the app.
+ThemeData dailygridTheme(Brightness brightness) => withButtonThemes(
+  ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: Colors.indigo,
+      brightness: brightness,
+    ),
+  ),
+);
+
 class DailygridApp extends StatefulWidget {
   const DailygridApp({
     super.key,
@@ -77,23 +88,13 @@ class _DailygridAppState extends State<DailygridApp>
     });
   }
 
-  ThemeData _theme(Brightness brightness) => withButtonThemes(
-    ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: Colors.indigo,
-        brightness: brightness,
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.model,
     builder: (context, _) => MaterialApp(
       title: 'Dailygrid',
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
+      theme: dailygridTheme(Brightness.light),
+      darkTheme: dailygridTheme(Brightness.dark),
       themeMode: switch (widget.model.theme) {
         ThemeSetting.system => ThemeMode.system,
         ThemeSetting.light => ThemeMode.light,

@@ -78,7 +78,7 @@ class DateStrip extends StatelessWidget {
             color: selected ? colors.primary : null,
             border: today
                 ? Border.all(color: colors.primary, width: 2)
-                : Border.all(color: colors.outlineVariant),
+                : Border.all(color: colors.outline),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,

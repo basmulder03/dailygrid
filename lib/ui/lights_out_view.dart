@@ -110,7 +110,10 @@ class _Face extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Material(
       color: on ? colors.primary : colors.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: colors.outline, width: 1.5),
+      ),
       child: InkWell(
         key: inkKey,
         borderRadius: BorderRadius.circular(12),

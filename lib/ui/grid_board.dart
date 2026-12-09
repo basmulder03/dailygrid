@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/grid.dart';
 import '../core/grid_rules.dart';
+import 'board_colors.dart';
 import 'buttons.dart';
 import 'game_actions.dart';
 
@@ -94,6 +95,9 @@ class GridBoard extends StatefulWidget {
 
 class _GridBoardState extends State<GridBoard> {
   int? _selected;
+
+  /// A digit chosen on the number pad, which the same-digit helper shows.
+  int? _padDigit;
   bool _noting = false;
 
   GridRules get rules => widget.rules;
@@ -214,8 +218,12 @@ class _GridBoardState extends State<GridBoard> {
       rules.cells.where((v) => v == value).length >= style.size;
 
   void _enter(int value) {
+    _padDigit = value == 0 ? null : value;
     final cell = _selected;
-    if (cell == null) return;
+    if (cell == null || rules.isLocked(cell)) {
+      setState(() {});
+      return;
+    }
     if (helpers.clearNotes &&
         !_noting &&
         value != 0 &&
@@ -236,7 +244,10 @@ class _GridBoardState extends State<GridBoard> {
 
   void _hint() {
     widget.onMove(const GridMove.hint());
-    setState(() => _selected = rules.lastHint?.cell ?? _selected);
+    setState(() {
+      _selected = rules.lastHint?.cell ?? _selected;
+      _padDigit = null;
+    });
   }
 
   String _place(int cell) =>
@@ -253,7 +264,7 @@ class _GridBoardState extends State<GridBoard> {
     final peers = selected != null && helpers.peers
         ? _peers(selected)
         : const <int>{};
-    final digit = selected == null ? 0 : rules.cells[selected];
+    final digit = _padDigit ?? (selected == null ? 0 : rules.cells[selected]);
     final grid = Container(
       foregroundDecoration: BoxDecoration(
         border: Border.all(color: colors.onSurface, width: 2),
@@ -413,45 +424,29 @@ class _GridBoardState extends State<GridBoard> {
     final hinted = rules.isHinted(cell);
     final wrong = rules.isWrong(cell);
     final selected = cell == _selected;
-    final background = selected
-        ? colors.primaryContainer
-        : wrong
-        ? colors.errorContainer
-        : hinted
-        ? colors.tertiaryContainer
-        : sameDigit
-        ? colors.secondaryContainer.withValues(alpha: 0.6)
-        : peer
-        ? colors.primaryContainer.withValues(alpha: 0.25)
-        : conflict
-        ? colors.errorContainer.withValues(alpha: 0.3)
-        : greyed
-        // Opaque, so the text keeps its contrast.
-        ? Color.alphaBlend(
-            colors.onSurface.withValues(alpha: 0.08),
-            colors.surface,
-          )
-        : given
-        ? colors.surfaceContainerHighest
-        : colors.surface;
-    final foreground = selected
-        // A mistake stays red under the selection.
-        ? (wrong ? colors.error : colors.onPrimaryContainer)
-        : wrong
-        ? colors.onErrorContainer
-        : hinted
-        ? colors.onTertiaryContainer
-        : given || greyed
-        ? colors.onSurface
-        : colors.primary;
+    final look = cellLook(
+      colors,
+      selected: selected,
+      wrong: wrong,
+      hinted: hinted,
+      sameDigit: sameDigit,
+      peer: peer,
+      conflict: conflict,
+      greyed: greyed,
+      given: given,
+    );
+    final foreground = look.foreground;
     final quiet = greyed && !wrong && !hinted && !selected;
     final row = cell ~/ style.size;
     final column = cell % style.size;
     BorderSide line(bool heavy) => BorderSide(
-      color: heavy ? colors.onSurface : colors.outlineVariant,
-      width: heavy ? 1.5 : 0.5,
+      color: boardLine(colors, heavy: heavy),
+      width: heavy ? 1.5 : 0.75,
     );
-    void select() => setState(() => _selected = cell);
+    void select() => setState(() {
+      _selected = cell;
+      _padDigit = null;
+    });
     return Semantics(
       container: true,
       button: true,
@@ -475,54 +470,69 @@ class _GridBoardState extends State<GridBoard> {
         onTap: select,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: background,
+            color: look.background,
             border: Border(
               right: line((column + 1) % style.boxColumns == 0),
               bottom: line((row + 1) % style.boxRows == 0),
             ),
           ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (value != 0)
-                Padding(
-                  padding: const EdgeInsets.all(3),
-                  child: FittedBox(
-                    child: Text(
-                      style.symbols[value - 1],
-                      style: TextStyle(
-                        color: foreground,
-                        // Greyed cells are lighter but keep their contrast.
-                        fontWeight: quiet
-                            ? (given ? FontWeight.w500 : FontWeight.w300)
-                            : given
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        // Marks a mistake without relying on colour.
-                        decoration: wrong && conflict
-                            ? TextDecoration.combine([
-                                TextDecoration.lineThrough,
-                                TextDecoration.underline,
-                              ])
-                            : wrong
-                            ? TextDecoration.lineThrough
-                            : conflict
-                            ? TextDecoration.underline
-                            : null,
-                        decorationColor: wrong ? foreground : colors.error,
-                        decorationThickness: wrong ? 2 : 1,
-                      ),
+          child: Container(
+            // Painted over the cell, so it changes no size.
+            foregroundDecoration: look.outline == null
+                ? null
+                : BoxDecoration(
+                    border: Border.all(
+                      color: look.outline!,
+                      width: look.outlineWidth,
                     ),
                   ),
-                )
-              else if (notes != 0)
-                _Notes(notes: notes, symbols: style.symbols, color: foreground),
-              if (hinted)
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Icon(Icons.lock, size: 8, color: foreground),
-                ),
-            ],
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (value != 0)
+                  Padding(
+                    padding: const EdgeInsets.all(3),
+                    child: FittedBox(
+                      child: Text(
+                        style.symbols[value - 1],
+                        style: TextStyle(
+                          color: foreground,
+                          // Greyed cells are lighter but keep their contrast.
+                          fontWeight: quiet
+                              ? (given ? FontWeight.w500 : FontWeight.w300)
+                              : given
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          // Marks a mistake without relying on colour.
+                          decoration: wrong && conflict
+                              ? TextDecoration.combine([
+                                  TextDecoration.lineThrough,
+                                  TextDecoration.underline,
+                                ])
+                              : wrong
+                              ? TextDecoration.lineThrough
+                              : conflict
+                              ? TextDecoration.underline
+                              : null,
+                          decorationColor: wrong ? foreground : colors.error,
+                          decorationThickness: wrong ? 2 : 1,
+                        ),
+                      ),
+                    ),
+                  )
+                else if (notes != 0)
+                  _Notes(
+                    notes: notes,
+                    symbols: style.symbols,
+                    color: foreground,
+                  ),
+                if (hinted)
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: Icon(Icons.lock, size: 8, color: foreground),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -536,7 +546,8 @@ class _GridBoardState extends State<GridBoard> {
           value,
           Text(style.symbols[value - 1]),
           '${_noting ? 'Note' : 'Enter'} ${style.symbols[value - 1]}',
-          editable && !_keyFull(value),
+          // Without a cell to fill, a digit key still shows its digit.
+          (editable || helpers.sameDigit) && !_keyFull(value),
         ),
       _key(0, const Icon(Icons.backspace_outlined), 'Erase', editable),
     ];
@@ -549,25 +560,47 @@ class _GridBoardState extends State<GridBoard> {
     ];
   }
 
-  Widget _key(int value, Widget child, String label, bool enabled) => Expanded(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Semantics(
-        container: true,
-        button: true,
-        enabled: enabled,
-        label: label,
-        onTap: enabled ? () => _enter(value) : null,
-        excludeSemantics: true,
-        child: FilledButton.tonal(
-          key: ValueKey('key-$value'),
-          style: keyButtonStyle,
-          onPressed: enabled ? () => _enter(value) : null,
-          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+  Widget _key(int value, Widget child, String label, bool enabled) {
+    final colors = Theme.of(context).colorScheme;
+    final selected = _selected;
+    final shown = _padDigit ?? (selected == null ? 0 : rules.cells[selected]);
+    // The digit the same-digit helper is showing.
+    final active = helpers.sameDigit && value != 0 && value == shown;
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Semantics(
+          container: true,
+          button: true,
+          enabled: enabled,
+          selected: active,
+          label: label,
+          onTap: enabled ? () => _enter(value) : null,
+          excludeSemantics: true,
+          child: FilledButton.tonal(
+            key: ValueKey('key-$value'),
+            style: active
+                ? keyButtonStyle.copyWith(
+                    side: WidgetStateProperty.resolveWith(
+                      (states) => states.contains(WidgetState.focused)
+                          ? BorderSide(color: colors.primary, width: 2)
+                          : BorderSide(
+                              color: colors.onSecondaryContainer,
+                              width: 3,
+                            ),
+                    ),
+                    textStyle: const WidgetStatePropertyAll(
+                      TextStyle(fontWeight: FontWeight.w900),
+                    ),
+                  )
+                : keyButtonStyle,
+            onPressed: enabled ? () => _enter(value) : null,
+            child: FittedBox(fit: BoxFit.scaleDown, child: child),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Notes extends StatelessWidget {
@@ -632,7 +665,9 @@ class ExampleCells extends StatelessWidget {
                     ? colors.primaryContainer
                     : colors.surfaceContainerHighest,
                 border: Border.all(
-                  color: i == marked ? colors.tertiary : colors.outlineVariant,
+                  color: i == marked
+                      ? colors.tertiary
+                      : boardLine(colors, heavy: false),
                   width: i == marked ? 3 : 1,
                 ),
               ),
