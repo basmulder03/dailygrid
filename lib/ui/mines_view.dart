@@ -29,9 +29,13 @@ class MinesView extends PuzzleView<MinesPuzzle, GridMove> {
         'or turn on Flag mode and tap. A flagged cell cannot be opened until '
         'you remove the flag.',
     'Opening a mine counts as one mistake, and the game goes on.',
-    'Undo only takes back flags: an opened cell stays open. Restart covers '
-        'your cells again and removes your flags. Neither lowers your time or '
-        'mistakes.',
+    'Hint explains a cell that logic can decide, or points at a wrong flag. '
+        'Fill it in then opens the cell, or flags it if it is a mine, and '
+        'locks it. A hint counts when it is shown. The scoreboard adds 60 s '
+        'to your time for each hint and 20 s for each mistake.',
+    'Undo only takes back flags you placed: an opened cell stays open. '
+        'Restart covers your cells again and removes your flags, but keeps '
+        'hinted cells. Neither lowers your time, mistakes or hints.',
   ];
 
   @override

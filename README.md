@@ -109,6 +109,18 @@ Lights Out, Sudoku, Takuzu, Crowns and Bridges are playable.
   bridges as its number. It follows only your own bridges, never the solution.
 - A solved Bridges opens read-only like the other puzzles, with its bridges.
 
+### Mines
+
+- Not released yet: no release date is set, and it is not offered in the app.
+- A grid of covered cells, some hiding a mine. Easy is 8x8 with 10 mines, medium 8x10 with 15, hard 9x11 with 20.
+  Goal: open every cell that has no mine. A number counts the mines in the cells around it. Some cells are open from
+  the start, and from there the puzzle never needs a guess.
+- Tap a cell to open it; long press, or Flag mode, flags a cell you think is a mine. A flag protects its cell.
+  Opening a mine is one mistake and the game goes on.
+- Hint explains the next cell logic can decide, or a wrong flag, with the cells it rests on. Fill it in opens a safe
+  cell or flags a mine, and locks it. Undo takes back only your own flags; restart keeps hinted cells. The scoreboard
+  adds 60 s per hint and 20 s per mistake.
+
 ### Solved puzzles
 
 - Opening a puzzle that already has a result shows it read-only: the finished board, the stored result and the

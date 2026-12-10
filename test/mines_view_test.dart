@@ -68,7 +68,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('one action row, no hint button, no overflow at 360 dp, 2x', (
+  testWidgets('one action row and a hint, no overflow at 360 dp, 2x', (
     tester,
   ) async {
     final model = await pumpPhone(tester, textScale: 2, puzzles: const []);
@@ -87,14 +87,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final tops = <double>{};
-    for (final tooltip in ['Flag mode', 'Undo', 'Restart']) {
+    for (final tooltip in ['Flag mode', 'Hint', 'Undo', 'Restart']) {
       final button = find.byTooltip(tooltip);
       expect(button, findsOneWidget);
       tops.add(tester.getCenter(button).dy);
       expect(tester.getRect(button).right, lessThanOrEqualTo(360));
     }
     expect(tops, hasLength(1));
-    expect(find.byTooltip('Hint'), findsNothing);
+    // The hint counts when shown; closing or restarting keeps the count.
+    await tapAndSettle(tester, find.byTooltip('Hint'));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Hints 1'), findsOneWidget);
+    expect(find.text('Fill it in'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Close'));
+    expect(find.text('Fill it in'), findsNothing);
+    await tapAndSettle(tester, find.byTooltip('Restart'));
+    expect(find.text('Hints 1'), findsOneWidget);
+    await tapAndSettle(tester, find.byTooltip('Hint'));
+    await tapAndSettle(tester, find.text('Fill it in'));
+    expect(find.text('Hints 2'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     // Leave the screen so its timer stops.
     await tester.pumpWidget(const SizedBox());
   });

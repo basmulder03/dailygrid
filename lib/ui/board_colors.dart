@@ -249,8 +249,24 @@ Color bridgeInk(ColorScheme colors, {bool wrong = false, bool hint = false}) =>
     wrong ? colors.error : (hint ? colors.primary : colors.onSurface);
 
 /// The look of a Mines cell. Hidden and open cells differ strongly in fill; a
-/// mine that was opened is red with a ring.
-CellLook minesLook(ColorScheme colors, {bool open = false, bool mine = false}) {
+/// mine that was opened is red with a ring. The cells of an explained hint look
+/// as in the other grids, its target like a selected cell.
+CellLook minesLook(
+  ColorScheme colors, {
+  bool open = false,
+  bool mine = false,
+  bool hintTarget = false,
+  bool hintFocus = false,
+  bool hintEvidence = false,
+}) {
+  if (hintTarget || hintFocus || hintEvidence) {
+    return cellLook(
+      colors,
+      selected: hintTarget,
+      hintFocus: hintFocus,
+      hintEvidence: hintEvidence,
+    );
+  }
   if (mine) {
     return CellLook(
       background: colors.errorContainer,

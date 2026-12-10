@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../core/grid.dart';
+import '../core/hint.dart';
 import '../core/mines_kind.dart';
 import '../core/mines_solver.dart';
 import 'board_colors.dart';
 import 'game_actions.dart';
+import 'hint_panel.dart';
 
-/// The Mines grid, the count of mines left and the action row. A tap opens a
-/// cell, or flags it in flag mode; a long press always flags. Not a square
-/// grid with keys, so it does not use `GridBoard`.
+/// The Mines grid, the count of mines left and the action row, which an open
+/// hint covers with its panel. A tap opens a cell, or flags it in flag mode; a
+/// long press always flags. Not a square grid with keys, so it does not use
+/// `GridBoard`.
 class MinesBoard extends StatefulWidget {
   const MinesBoard({
     super.key,
@@ -62,10 +65,11 @@ class _MinesBoardState extends State<MinesBoard> {
       ),
     );
     if (widget.readOnly) return grid;
-    return Column(
+    final game = GameActions.maybeOf(context);
+    final showHint = game?.onHint;
+    final open = game?.openHint;
+    final controls = Column(
       children: [
-        grid,
-        const SizedBox(height: 8),
         Text('Mines left: ${widget.rules.minesLeft}'),
         const SizedBox(height: 8),
         ActionRow(
@@ -77,8 +81,46 @@ class _MinesBoardState extends State<MinesBoard> {
               selectedIcon: const Icon(Icons.flag),
               onPressed: () => setState(() => _flagging = !_flagging),
             ),
+            if (showHint != null)
+              IconButton.outlined(
+                tooltip: 'Hint',
+                icon: const Icon(Icons.lightbulb_outline),
+                onPressed: showHint,
+              ),
           ],
         ),
+      ],
+    );
+    return Column(
+      children: [
+        grid,
+        const SizedBox(height: 8),
+        if (showHint == null)
+          controls
+        else
+          // Room for the panel is always there, so nothing moves.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 176),
+            child: Stack(
+              children: [
+                Visibility(
+                  visible: open == null,
+                  maintainSize: true,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  child: controls,
+                ),
+                if (open != null)
+                  Positioned.fill(
+                    child: HintPanel(
+                      hint: open,
+                      onFill: game!.onFillHint!,
+                      onClose: game.onCloseHint!,
+                    ),
+                  ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -90,10 +132,24 @@ class _MinesBoardState extends State<MinesBoard> {
     final hidden = value == minesHidden;
     final mine = value == minesMine;
     final flagged = widget.rules.isFlagged(cell);
-    final look = minesLook(colors, open: !hidden, mine: mine);
+    final hinted = widget.rules.isHinted(cell);
+    final HintExplanation? hint = widget.readOnly
+        ? null
+        : GameActions.maybeOf(context)?.openHint;
+    final target = hint?.cell == cell;
+    final evidence = hint?.evidence.contains(cell) ?? false;
+    final focus = hint?.focus.contains(cell) ?? false;
+    final look = minesLook(
+      colors,
+      open: !hidden,
+      mine: mine,
+      hintTarget: target,
+      hintFocus: focus,
+      hintEvidence: evidence,
+    );
     final line = BorderSide(color: minesLine(colors, open: !hidden));
     void flag() => _move(GridMove.note(cell, 1));
-    final active = hidden && !widget.readOnly;
+    final active = hidden && !hinted && !widget.readOnly;
     final tap = !active
         ? null
         : _flagging
@@ -114,6 +170,13 @@ class _MinesBoardState extends State<MinesBoard> {
           'empty'
         else
           '$value ${value == 1 ? 'mine' : 'mines'} around',
+        if (hinted) 'hint, locked',
+        if (target)
+          'hint target'
+        else if (evidence)
+          'used by the hint'
+        else if (focus)
+          'looked at by the hint',
       ].join(', '),
       onTap: tap,
       onLongPress: active ? flag : null,
@@ -137,19 +200,31 @@ class _MinesBoardState extends State<MinesBoard> {
                       width: look.outlineWidth,
                     ),
                   ),
-            padding: const EdgeInsets.all(6),
-            child: FittedBox(
-              child: flagged
-                  ? Icon(Icons.flag, color: look.foreground)
-                  : mine
-                  ? Icon(Icons.brightness_7, color: look.foreground)
-                  : Text(
-                      value > 0 ? '$value' : ' ',
-                      style: TextStyle(
-                        color: look.foreground,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: FittedBox(
+                    child: flagged
+                        ? Icon(Icons.flag, color: look.foreground)
+                        : mine
+                        ? Icon(Icons.brightness_7, color: look.foreground)
+                        : Text(
+                            value > 0 ? '$value' : ' ',
+                            style: TextStyle(
+                              color: look.foreground,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ),
+                if (hinted)
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: Icon(Icons.lock, size: 8, color: look.foreground),
+                  ),
+              ],
             ),
           ),
         ),
