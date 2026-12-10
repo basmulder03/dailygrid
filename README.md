@@ -73,7 +73,7 @@ Lights Out, Sudoku, Takuzu, Crowns and Bridges are playable.
 - Easy needs only "only cell left" deductions; medium also needs confinement (a region or line that must hold its
   crown inside another); hard also needs pairs and triples of regions and lines. A puzzle is rated by the hardest
   technique a solver that never guesses needs.
-- Release date: 10 December 2026 (`crownsReleaseDate`). Crowns exists from that day only and is never made,
+- Release date: 1 December 2026, launch day (`crownsReleaseDate`), for easy testing. Crowns exists from that day only and is never made,
   unlocked, counted or pregenerated for an earlier day; on those days its home tile stays, disabled, saying
   "Arrives on ...", and the date strip and streak ignore it. The other puzzles are unchanged.
 - Regions are told apart without colour: a thick border and a letter (A, B, ...) in each region's first cell.
@@ -97,7 +97,7 @@ Lights Out, Sudoku, Takuzu, Crowns and Bridges are playable.
   neighbour limits (a line takes no more than the island at its other end needs; two 1s are never joined, nor two 2s
   twice); hard also needs the only open line between two parts of the board, and closed groups. A puzzle is rated by
   the hardest technique a solver that never guesses needs.
-- Release date: 12 December 2026 (`bridgesReleaseDate`). Bridges exists from that day only and is never made,
+- Release date: 1 December 2026, launch day (`bridgesReleaseDate`), for easy testing. Bridges exists from that day only and is never made,
   unlocked, counted or pregenerated for an earlier day; on those days its home tile stays, disabled, saying
   "Arrives on ...", and the date strip and streak ignore it. The other puzzles are unchanged.
 - Touch: tap between two islands to cycle one, two, none (the hit area is generous and reaches beside the line), or

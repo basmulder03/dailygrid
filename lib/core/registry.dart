@@ -15,10 +15,10 @@ import 'takuzu.dart';
 const CalendarDate launchDate = CalendarDate(2026, 12, 1);
 
 /// The first day Crowns is offered; earlier days never have it.
-const CalendarDate crownsReleaseDate = CalendarDate(2026, 12, 10);
+const CalendarDate crownsReleaseDate = launchDate;
 
 /// The first day Bridges is offered; earlier days never have it.
-const CalendarDate bridgesReleaseDate = CalendarDate(2026, 12, 12);
+const CalendarDate bridgesReleaseDate = launchDate;
 
 class GeneratorEntry<P, M> {
   const GeneratorEntry(this.effectiveFrom, this.version, this.engine);

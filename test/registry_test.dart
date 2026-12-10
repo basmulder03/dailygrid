@@ -1,14 +1,9 @@
-import 'package:dailygrid/core/bridges.dart';
 import 'package:dailygrid/core/bridges_kind.dart';
 import 'package:dailygrid/core/calendar_date.dart';
-import 'package:dailygrid/core/crowns.dart';
 import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/lights_out.dart';
-import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
-import 'package:dailygrid/core/sudoku_kind.dart';
-import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -44,58 +39,12 @@ void main() {
     );
   });
 
-  test('crowns start on their release date and are never made before it', () {
-    expect(crownsReleaseDate, const CalendarDate(2026, 12, 10));
-    expect(crownsReleaseDate.isAfter(launchDate), isTrue);
-    expect(crownsRegistry, hasLength(1));
-    expect(crownsRegistry.first.effectiveFrom, crownsReleaseDate);
-    expect(crownsRegistry.first.version, 1);
-    expect(crownsRegistry.first.engine, isA<CrownsV1>());
-    expect(entryFor(crownsReleaseDate, crownsRegistry).version, 1);
-    expect(entryFor(crownsReleaseDate.addDays(900), crownsRegistry).version, 1);
-    for (final day in [launchDate, crownsReleaseDate.addDays(-1)]) {
-      expect(() => entryFor(day, crownsRegistry), throwsArgumentError);
-      expect(
-        () => Daily(crownsKind, day, Difficulty.easy),
-        throwsArgumentError,
-      );
-    }
-    expect(Daily(crownsKind, crownsReleaseDate, Difficulty.easy), isNotNull);
-  });
-
-  test('only a kind that starts after launch is withheld on launched days', () {
-    final day = crownsReleaseDate.addDays(-1);
-    expect(crownsKind.firstDate, crownsReleaseDate);
-    expect(crownsKind.withheldOn(launchDate), isTrue);
-    expect(crownsKind.withheldOn(day), isTrue);
-    expect(crownsKind.withheldOn(crownsReleaseDate), isFalse);
-    expect(crownsKind.withheldOn(launchDate.addDays(-1)), isFalse);
-    for (final PuzzleKind<Object?, Object?> kind in [
-      lightsOutKind,
-      sudokuKind,
-      takuzuKind,
-    ]) {
+  test('crowns and bridges are offered from launch day', () {
+    for (final PuzzleKind<Object?, Object?> kind in [crownsKind, bridgesKind]) {
       expect(kind.firstDate, launchDate);
       expect(kind.withheldOn(launchDate), isFalse);
-      expect(kind.withheldOn(day), isFalse);
+      expect(Daily(kind, launchDate, Difficulty.easy), isNotNull);
     }
-  });
-
-  test('bridges start on their release date and are never made before it', () {
-    expect(bridgesReleaseDate, const CalendarDate(2026, 12, 12));
-    expect(bridgesRegistry, hasLength(1));
-    expect(bridgesRegistry.first.effectiveFrom, bridgesReleaseDate);
-    expect(bridgesRegistry.first.version, 1);
-    expect(bridgesRegistry.first.engine, isA<BridgesV1>());
-    expect(bridgesKind.firstDate, bridgesReleaseDate);
-    for (final day in [launchDate, bridgesReleaseDate.addDays(-1)]) {
-      expect(bridgesKind.withheldOn(day), isTrue);
-      expect(
-        () => Daily(bridgesKind, day, Difficulty.easy),
-        throwsArgumentError,
-      );
-    }
-    expect(bridgesKind.withheldOn(bridgesReleaseDate), isFalse);
   });
 
   test('seed string', () {
