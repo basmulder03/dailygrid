@@ -112,6 +112,11 @@ void main() {
     expect(used, contains(true));
   });
 
+  test('the opening alone never solves a puzzle', () {
+    const seed = 'dg1|mines|v1|probe6971|easy';
+    expect(const MinesV1().generate(seed, Difficulty.easy).steps, isNotEmpty);
+  });
+
   test('solve and validate', () {
     const engine = MinesV1();
     for (final difficulty in Difficulty.values) {

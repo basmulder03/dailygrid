@@ -94,7 +94,8 @@ class MinesV1 implements PuzzleEngine<MinesPuzzle, GridMove> {
         mines[free.removeAt(random.nextInt(free.length))] = 1;
       }
       final steps = _analyse(mines, start, difficulty);
-      if (steps == null) continue;
+      // No steps: the opening already solved it.
+      if (steps == null || steps.isEmpty) continue;
       final puzzle = MinesPuzzle(
         mines: mines,
         start: start,
