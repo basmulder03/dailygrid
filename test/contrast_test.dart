@@ -230,6 +230,24 @@ void main() {
             reason: 'line, open $open',
           );
         }
+        for (var bits = 1; bits < 8; bits++) {
+          final look = minesLook(
+            colors,
+            hintTarget: bits & 1 != 0,
+            hintFocus: bits & 2 != 0,
+            hintEvidence: bits & 4 != 0,
+          );
+          expect(
+            contrast(look.foreground, look.background),
+            greaterThanOrEqualTo(4.5),
+            reason: 'hint text, states $bits',
+          );
+          expect(
+            contrast(look.outline!, look.background),
+            greaterThanOrEqualTo(3),
+            reason: 'hint ring, states $bits',
+          );
+        }
         final mine = minesLook(colors, mine: true);
         expect(
           contrast(mine.foreground, mine.background),
