@@ -185,6 +185,7 @@ class SvgIcons {
     'takuzu',
     'crowns',
     'bridges',
+    'mines',
     'app',
   ];
 

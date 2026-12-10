@@ -118,6 +118,10 @@ abstract class PuzzleKind<P, M> {
   /// The first day this kind is offered: that of its first generator version.
   CalendarDate get firstDate => registry.first.effectiveFrom;
 
+  /// Whether this kind has no release date yet, only the placeholder in the
+  /// year 9999: the app shows it nowhere.
+  bool get unscheduled => firstDate.year == 9999;
+
   /// Whether [date] is a day of the app on which this kind does not exist yet:
   /// after [launchDate], before [firstDate]. Never true for a kind that starts
   /// at launch.

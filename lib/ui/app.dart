@@ -30,6 +30,12 @@ class DailygridApp extends StatefulWidget {
   final AppModel model;
   final List<PuzzleView<Object?, Object?>> puzzles;
 
+  /// The [puzzles] the user gets to see.
+  List<PuzzleView<Object?, Object?>> get shown => [
+    for (final view in puzzles)
+      if (!view.kind.unscheduled) view,
+  ];
+
   /// Whether to make the coming puzzles in the background.
   final bool pregenerate;
 
@@ -50,7 +56,7 @@ class _DailygridAppState extends State<DailygridApp>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         widget.model.startPregeneration([
-          for (final view in widget.puzzles) view.kind,
+          for (final view in widget.shown) view.kind,
         ]);
       });
     }
@@ -100,7 +106,7 @@ class _DailygridAppState extends State<DailygridApp>
         ThemeSetting.light => ThemeMode.light,
         ThemeSetting.dark => ThemeMode.dark,
       },
-      home: HomeScreen(model: widget.model, puzzles: widget.puzzles),
+      home: HomeScreen(model: widget.model, puzzles: widget.shown),
     ),
   );
 }
