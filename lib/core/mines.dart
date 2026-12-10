@@ -1,4 +1,4 @@
-/// Minesweeper without guessing, generator version 1. Not released yet.
+/// Minesweeper without guessing, generator version 1.
 ///
 /// The player starts with one cell opened, knows how many mines there are, and
 /// can always find the next safe cell by logic (see `mines_solver.dart`).
@@ -50,7 +50,7 @@ class MinesPuzzle {
 
 /// Solves from the opening as far as logic goes. Null unless that opens every
 /// safe cell.
-List<MinesDeduction>? _analyse(List<int> mines, int start, Difficulty d) {
+List<MinesDeduction>? analyseMines(List<int> mines, int start, Difficulty d) {
   final (width, _, count) = minesShape(d);
   final view = List.filled(mines.length, minesHidden);
   openMines(view, mines, width, start);
@@ -93,7 +93,7 @@ class MinesV1 implements PuzzleEngine<MinesPuzzle, GridMove> {
       for (var i = 0; i < count; i++) {
         mines[free.removeAt(random.nextInt(free.length))] = 1;
       }
-      final steps = _analyse(mines, start, difficulty);
+      final steps = analyseMines(mines, start, difficulty);
       // No steps: the opening already solved it.
       if (steps == null || steps.isEmpty) continue;
       final puzzle = MinesPuzzle(
@@ -168,7 +168,7 @@ class MinesV1 implements PuzzleEngine<MinesPuzzle, GridMove> {
       mines: mines,
       start: turn(start),
       difficulty: difficulty,
-      steps: _analyse(mines, turn(start), difficulty)!,
+      steps: analyseMines(mines, turn(start), difficulty)!,
       fromBank: true,
     );
   }
@@ -194,7 +194,7 @@ class MinesV1 implements PuzzleEngine<MinesPuzzle, GridMove> {
   /// The cells in the order logic opens them.
   @override
   List<GridMove>? solve(MinesPuzzle puzzle) {
-    final steps = _analyse(puzzle.mines, puzzle.start, puzzle.difficulty);
+    final steps = analyseMines(puzzle.mines, puzzle.start, puzzle.difficulty);
     if (steps == null) return null;
     return [
       for (final step in steps)

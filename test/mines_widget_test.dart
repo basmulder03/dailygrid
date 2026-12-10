@@ -19,8 +19,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 final _puzzle = const MinesV1().generate('mines-widget', Difficulty.easy);
 final _mine = _puzzle.mines.indexOf(1);
 
-/// The day Mines exists on: its placeholder date.
-const _day = CalendarDate(9999, 1, 1);
+/// A day Mines exists on.
+const _day = CalendarDate(2026, 12, 10);
 
 Finder _cell(int i) => find.byKey(ValueKey('cell-$i'));
 

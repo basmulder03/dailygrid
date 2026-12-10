@@ -1,4 +1,4 @@
-/// Minesweeper without guessing: the logic solver. Not used by the app yet.
+/// Minesweeper without guessing: the logic solver.
 ///
 /// A board is `width * height` cells in rows. The player starts with one cell
 /// opened, knows how many mines there are, and can find the next safe cell by

@@ -1,9 +1,24 @@
+import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/mines.dart';
+import 'package:dailygrid/core/mines_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
+import 'package:dailygrid/core/registry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Fixed seeds. A failure here means the generator or its rivals changed.
 void main() {
+  test('registry and seed', () {
+    expect(minesRegistry.first.effectiveFrom, minesReleaseDate);
+    expect(minesReleaseDate, launchDate);
+    expect(minesRegistry.first.version, 1);
+    expect(minesRegistry.first.engine, isA<MinesV1>());
+    expect(minesKind.id, 'mines');
+    expect(
+      Daily(minesKind, const CalendarDate(2026, 12, 10), Difficulty.easy).seed,
+      'dg1|mines|v1|2026-12-10|easy',
+    );
+  });
+
   test('boards and rival scoreboards', () {
     const pinned = [
       (

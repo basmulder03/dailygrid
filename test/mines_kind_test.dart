@@ -129,4 +129,54 @@ void main() {
       );
     }
   });
+
+  test('cache encoding keeps the puzzle and the bank flag', () {
+    for (final difficulty in Difficulty.values) {
+      for (final engine in const [MinesV1(), MinesV1(maxAttempts: 0)]) {
+        final puzzle = engine.generate('cache', difficulty);
+        expect(puzzle.fromBank, engine.maxAttempts == 0);
+        final json = jsonDecode(jsonEncode(minesKind.encodePuzzle(puzzle)));
+        final back = minesKind.decodePuzzle(json, difficulty);
+        expect(back.mines, puzzle.mines);
+        expect(back.start, puzzle.start);
+        expect(back.difficulty, difficulty);
+        expect(back.fromBank, puzzle.fromBank);
+        List<Object> steps(MinesPuzzle p) => [
+          for (final s in p.steps) '${s.technique} ${s.cell} ${s.mine}',
+        ];
+        expect(steps(back), steps(puzzle));
+        final other = Difficulty.values[(difficulty.index + 1) % 3];
+        expect(
+          () => minesKind.decodePuzzle(json, other),
+          throwsFormatException,
+        );
+      }
+    }
+  });
+
+  test('cache decoding checks the board', () {
+    void rejects(List<int> mines, int start) => expect(
+      () => minesKind.decodePuzzle({
+        'mines': mines,
+        'start': start,
+        'bank': false,
+      }, Difficulty.easy),
+      throwsFormatException,
+    );
+    final mines = _puzzle.mines;
+    final start = _puzzle.start;
+    final safe = mines.lastIndexOf(0);
+    rejects(mines.sublist(1), start);
+    rejects([...mines]..[_mine] = 2, start);
+    rejects([...mines]..[_mine] = 0, start);
+    rejects([...mines]..[safe] = 1, start);
+    rejects(mines, -1);
+    rejects(mines, mines.length);
+    rejects(mines, _mine);
+    // A safe start that is not a zero.
+    final opening = _puzzle.opening();
+    rejects(mines, opening.indexWhere((v) => v > 0));
+    // Mines in a block, away from the start: logic cannot finish it.
+    rejects([for (var i = 0; i < 64; i++) i >= 54 ? 1 : 0], 0);
+  });
 }
