@@ -128,6 +128,7 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
 - Opening a puzzle that already has a result shows it read-only: the finished board, the stored result and the
   scoreboard as it was, marked "Solved · read only". No input, timer, hints or settings, and nothing is written
   (no result, saved game, helper setting or puzzle cache). Playing it again is only offered right after solving it.
+- Share sends the first result as spoiler-free text through the Android share sheet; elsewhere it is copied.
 
 ### Pregeneration
 
