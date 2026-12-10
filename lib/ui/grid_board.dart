@@ -444,47 +444,23 @@ class _GridBoardState extends State<GridBoard> {
     );
   }
 
-  /// Every action on one row, as icons with tooltips so that they fit at any
-  /// text size. Undo and restart come from the game screen.
-  Widget _actions() {
-    final game = GameActions.maybeOf(context);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        if (rules.notesAllowed)
-          IconButton.filledTonal(
-            tooltip: 'Notes',
-            isSelected: _noting,
-            icon: const Icon(Icons.edit_outlined),
-            selectedIcon: const Icon(Icons.edit),
-            onPressed: () => setState(() => _noting = !_noting),
-          ),
-        IconButton.outlined(
-          tooltip: 'Hint',
-          icon: const Icon(Icons.lightbulb_outline),
-          onPressed: _hint,
+  Widget _actions() => ActionRow(
+    children: [
+      if (rules.notesAllowed)
+        IconButton.filledTonal(
+          tooltip: 'Notes',
+          isSelected: _noting,
+          icon: const Icon(Icons.edit_outlined),
+          selectedIcon: const Icon(Icons.edit),
+          onPressed: () => setState(() => _noting = !_noting),
         ),
-        if (game != null) ...[
-          IconButton.outlined(
-            tooltip: 'Undo',
-            icon: const Icon(Icons.undo),
-            onPressed: game.canUndo ? game.onUndo : null,
-          ),
-          IconButton.outlined(
-            tooltip: 'Restart',
-            icon: const Icon(Icons.restart_alt),
-            onPressed: game.onRestart,
-          ),
-          if (game.onSettings != null)
-            IconButton.outlined(
-              tooltip: 'Puzzle settings',
-              icon: const Icon(Icons.tune),
-              onPressed: game.onSettings,
-            ),
-        ],
-      ],
-    );
-  }
+      IconButton.outlined(
+        tooltip: 'Hint',
+        icon: const Icon(Icons.lightbulb_outline),
+        onPressed: _hint,
+      ),
+    ],
+  );
 
   /// What the selected row and column still need, in a strip of fixed height.
   Widget _countsBar(int? selected) {

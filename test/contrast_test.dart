@@ -109,6 +109,48 @@ void main() {
         expect(regionMuted(brightness), isNot(regionInk(brightness)));
       });
 
+      test('Bridges islands: text 4.5, rings 3; bridges 3', () {
+        for (var bits = 0; bits < 16; bits++) {
+          final look = islandLook(
+            colors,
+            complete: bits & 1 != 0,
+            over: bits & 2 != 0,
+            hintFocus: bits & 4 != 0,
+            hintEvidence: bits & 8 != 0,
+          );
+          expect(look.background.a, 1);
+          expect(
+            contrast(look.foreground, look.background),
+            greaterThanOrEqualTo(4.5),
+            reason: 'number, states $bits',
+          );
+          expect(
+            contrast(look.outline!, look.background),
+            greaterThanOrEqualTo(3),
+            reason: 'ring, states $bits',
+          );
+        }
+        // The dimmed ring still shows against the board.
+        expect(
+          contrast(islandLook(colors, complete: true).outline!, colors.surface),
+          greaterThanOrEqualTo(3),
+        );
+        for (final (wrong, hint) in [
+          (false, false),
+          (true, false),
+          (false, true),
+        ]) {
+          expect(
+            contrast(
+              bridgeInk(colors, wrong: wrong, hint: hint),
+              colors.surface,
+            ),
+            greaterThanOrEqualTo(3),
+            reason: 'bridge, wrong $wrong hint $hint',
+          );
+        }
+      });
+
       test('explained hint: highlights 4.5 text and 3 rings, panel 4.5', () {
         for (var bits = 0; bits < 1024; bits++) {
           bool on(int i) => bits & (1 << i) != 0;

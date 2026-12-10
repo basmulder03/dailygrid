@@ -59,7 +59,68 @@ String _unit(Map<String, Object> args) {
       : '$unit ${index + 1}';
 }
 
+String _bridges(int n) => n == 1 ? '1 bridge' : '$n bridges';
+
+/// Bridges hints are about a line between two islands, not a cell.
+HintWords _bridgesWords(HintExplanation hint) {
+  final args = hint.args;
+  String at(String row, String column) =>
+      'row ${(args[row]! as int) + 1}, column ${(args[column]! as int) + 1}';
+  final here = at('row', 'column');
+  final there = at('toRow', 'toColumn');
+  final line = 'the line from $here to $there';
+  if (hint.kind == HintKind.conflict) {
+    return HintWords(
+      'Mistake',
+      'There ${hint.value == 1 ? 'is' : 'are'} ${_bridges(hint.value)} on '
+          '$line, more than the solution has'
+          '${args['over'] == true ? ', and an island there has more bridges than its number' : ''}. '
+          'Take ${hint.value == 1 ? 'it' : 'one or both'} off before you go on.',
+    );
+  }
+  final atLeast = args['atLeast']! as int;
+  if (hint.technique == 'bridges.beyond') {
+    return HintWords(
+      'Harder step',
+      'The next step needs a pattern that this hint does not explain. The '
+          'solution has ${_bridges(atLeast)} on $line.',
+    );
+  }
+  if (hint.technique == 'bridges.cut') {
+    return HintWords(
+      'Only link',
+      'All islands must be connected, and $line is the only one still open '
+          'between the highlighted islands on one side and the rest. So it '
+          'must have at least ${_bridges(atLeast)}.',
+    );
+  }
+  final need = args['need']! as int;
+  final others = args['others']! as int;
+  final limits = switch (hint.technique) {
+    'bridges.count' =>
+      'A line holds two; a full island or a crossing bridge closes it.',
+    'bridges.capacity' =>
+      'A line also takes no more than the island at its other end still '
+          'needs, and two 1s are never joined, nor two 2s twice, as the pair '
+          'would be cut off.',
+    _ =>
+      'A line also takes no bridges that would finish a group of islands cut '
+          'off from the rest, counting the neighbours\' numbers too.',
+  };
+  return HintWords(
+    switch (hint.technique) {
+      'bridges.count' => 'Island count',
+      'bridges.capacity' => 'Neighbour limits',
+      _ => 'Closed group',
+    },
+    'The ${args['number']} at $here needs $need more. '
+    '${others == 0 ? 'Its other lines can take none' : 'Its other lines can take at most $others more'}. '
+    '$limits So the line to $there must have at least ${_bridges(atLeast)}.',
+  );
+}
+
 HintWords hintWords(HintExplanation hint) {
+  if (hint.technique.startsWith('bridges.')) return _bridgesWords(hint);
   final args = hint.args;
   final size = (args['size'] as int?) ?? 1;
   final place = hintPlace(hint.cell, size);
@@ -123,8 +184,10 @@ HintWords hintWords(HintExplanation hint) {
       return HintWords(
         _methods[hint.technique.substring(7)]!,
         '$what So this step removes ${single ? 'it as an option' : 'them as options'} '
-        'from $n cell${n == 1 ? '' : 's'} (lightly highlighted). It does '
-        'not place anything yet. The solution has $symbol at $place.',
+        'from $n cell${n == 1 ? '' : 's'} (lightly highlighted). This '
+        'pattern only rules options out. The selected cell, $place, is where '
+        'the solver\'s chain of steps ends up: Fill it in places $symbol '
+        'there.',
       );
     case 'sudoku.beyond':
     case 'crowns.beyond':
@@ -141,8 +204,9 @@ HintWords hintWords(HintExplanation hint) {
         'cells, its only open ones, and every one of them shares a row, '
         'column or region with, or touches, each cell outside $unit that '
         'loses its crown option (lightly highlighted). So no crown goes in '
-        'those cells. It does not place anything yet. The solution has a '
-        'crown at $place.',
+        'those cells. This pattern only rules cells out. The selected cell, '
+        '$place, is where the solver\'s chain of steps ends up: Fill it in '
+        'places a crown there.',
       );
     case 'crowns.group':
       final kind = args['unit']! as String;
@@ -159,8 +223,9 @@ HintWords hintWords(HintExplanation hint) {
         'strongly highlighted cells, which lie in '
         '${names(other, '${args['otherIndices']}')}, one crown in each. So '
         'no other open cell of those (lightly highlighted) holds a crown, and '
-        'this step rules it out there. It does not place anything yet. The '
-        'solution has a crown at $place.',
+        'this step rules it out there. This pattern only rules cells out. '
+        'The selected cell, $place, is where the solver\'s chain of steps '
+        'ends up: Fill it in places a crown there.',
       );
     case 'takuzu.pairs':
       final unit = _unit(args);

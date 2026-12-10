@@ -1,3 +1,4 @@
+import 'package:dailygrid/core/bridges_kind.dart';
 import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/lights_out_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
@@ -5,6 +6,7 @@ import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/ui/bridges_view.dart';
 import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
@@ -19,6 +21,7 @@ import 'pump.dart';
 
 final _easy = find.byKey(const ValueKey('difficulty-easy'));
 const _seen = {
+  'seen|howto|bridges': true,
   'seen|howto|crowns': true,
   'seen|howto|fake': true,
   'seen|howto|lightsout': true,
@@ -94,6 +97,27 @@ void main() {
     expect(model.helperOn(crownsKind, 'auto_cross', defaultOn: true), isFalse);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('setting|helper|crowns|auto_cross'), isFalse);
+  });
+
+  testWidgets('Bridges lists its one helper, on, and the switch is stored', (
+    tester,
+  ) async {
+    final model = await pumpPhone(
+      tester,
+      prefs: _seen,
+      clock: () => DateTime(2026, 12, 12, 12),
+      puzzles: const [BridgesView()],
+    );
+    await _openSudoku(tester, model, kind: bridgesKind);
+    await tapAndSettle(tester, _settings);
+    expect(find.byType(SwitchListTile), findsNWidgets(1));
+    final tile = find.widgetWithText(SwitchListTile, 'Dim finished islands');
+    expect(tester.widget<SwitchListTile>(tile).value, isTrue);
+    await tapAndSettle(tester, tile);
+    expect(
+      model.helperOn(bridgesKind, 'complete_islands', defaultOn: true),
+      isFalse,
+    );
   });
 
   testWidgets('a toggle updates the board, the settings and storage', (

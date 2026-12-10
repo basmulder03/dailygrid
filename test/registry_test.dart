@@ -1,3 +1,5 @@
+import 'package:dailygrid/core/bridges.dart';
+import 'package:dailygrid/core/bridges_kind.dart';
 import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/crowns.dart';
 import 'package:dailygrid/core/crowns_kind.dart';
@@ -77,6 +79,23 @@ void main() {
       expect(kind.withheldOn(launchDate), isFalse);
       expect(kind.withheldOn(day), isFalse);
     }
+  });
+
+  test('bridges start on their release date and are never made before it', () {
+    expect(bridgesReleaseDate, const CalendarDate(2026, 12, 12));
+    expect(bridgesRegistry, hasLength(1));
+    expect(bridgesRegistry.first.effectiveFrom, bridgesReleaseDate);
+    expect(bridgesRegistry.first.version, 1);
+    expect(bridgesRegistry.first.engine, isA<BridgesV1>());
+    expect(bridgesKind.firstDate, bridgesReleaseDate);
+    for (final day in [launchDate, bridgesReleaseDate.addDays(-1)]) {
+      expect(bridgesKind.withheldOn(day), isTrue);
+      expect(
+        () => Daily(bridgesKind, day, Difficulty.easy),
+        throwsArgumentError,
+      );
+    }
+    expect(bridgesKind.withheldOn(bridgesReleaseDate), isFalse);
   });
 
   test('seed string', () {
