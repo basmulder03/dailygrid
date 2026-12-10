@@ -7,6 +7,7 @@ import 'crowns.dart';
 import 'grid.dart';
 import 'lights_out.dart';
 import 'lights_out_kind.dart';
+import 'mines.dart';
 import 'puzzle.dart';
 import 'sudoku.dart';
 import 'takuzu.dart';
@@ -53,6 +54,12 @@ const List<GeneratorEntry<CrownsPuzzle, GridMove>> crownsRegistry = [
 /// Append only, as above. Bridges appears from [bridgesReleaseDate] only.
 const List<GeneratorEntry<BridgesPuzzle, BridgeMove>> bridgesRegistry = [
   GeneratorEntry(bridgesReleaseDate, 1, BridgesV1()),
+];
+
+/// UNRELEASED: Mines is not offered anywhere yet. The date is a placeholder,
+/// to be replaced by the real release date when it ships.
+const List<GeneratorEntry<MinesPuzzle, GridMove>> minesRegistry = [
+  GeneratorEntry(CalendarDate(9999, 1, 1), 1, MinesV1()),
 ];
 
 /// The entry of [registry] (Lights Out if omitted) in force on [date].

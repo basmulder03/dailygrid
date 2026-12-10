@@ -1,0 +1,95 @@
+import 'dart:convert';
+
+import 'package:dailygrid/core/grid.dart';
+import 'package:dailygrid/core/mines.dart';
+import 'package:dailygrid/core/mines_kind.dart';
+import 'package:dailygrid/core/mines_solver.dart';
+import 'package:dailygrid/core/puzzle.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _puzzle = const MinesV1().generate('mines-widget', Difficulty.easy);
+final _mine = _puzzle.mines.indexOf(1);
+
+void main() {
+  test('the opening is shown and a move opens a cell as the engine does', () {
+    final rules = MinesRules(_puzzle);
+    expect(rules.view, _puzzle.opening());
+    final move = const MinesV1().solve(_puzzle)!.first;
+    expect(rules.apply(GridMove.enter(move.cell, 1)), MoveResult.applied);
+    final expected = _puzzle.opening();
+    openMines(expected, _puzzle.mines, _puzzle.width, move.cell);
+    expect(rules.view, expected);
+  });
+
+  test('a note flags and unflags; a flag protects; undo takes it back', () {
+    final rules = MinesRules(_puzzle);
+    expect(rules.apply(GridMove.note(_mine, 1)), MoveResult.applied);
+    expect(rules.isFlagged(_mine), isTrue);
+    expect(rules.minesLeft, 9);
+    expect(rules.apply(GridMove.enter(_mine, 1)), MoveResult.ignored);
+    expect(rules.apply(GridMove.note(_mine, 1)), MoveResult.applied);
+    expect(rules.isFlagged(_mine), isFalse);
+    expect(rules.apply(GridMove.note(_mine, 1)), MoveResult.applied);
+    expect(rules.isFlagged(_mine), isTrue);
+    expect(rules.undo(), isTrue);
+    expect(rules.isFlagged(_mine), isFalse);
+  });
+
+  test('opening a mine is one mistake and the game goes on to a win', () {
+    final rules = MinesRules(_puzzle);
+    expect(rules.apply(GridMove.enter(_mine, 1)), MoveResult.mistake);
+    // Not counted again, even after a restart.
+    rules.restart();
+    expect(rules.view, _puzzle.opening());
+    expect(rules.apply(GridMove.enter(_mine, 1)), MoveResult.applied);
+    for (final move in const MinesV1().solve(_puzzle)!) {
+      expect(rules.solved, isFalse);
+      if (rules.view[move.cell] == minesHidden) {
+        rules.apply(GridMove.enter(move.cell, 1));
+      }
+    }
+    expect(rules.solved, isTrue);
+  });
+
+  test('a saved game comes back; a broken one is refused', () {
+    final rules = MinesRules(_puzzle);
+    final other = _puzzle.mines.lastIndexOf(1);
+    rules.apply(GridMove.enter(_mine, 1));
+    rules.apply(GridMove.enter(const MinesV1().solve(_puzzle)!.first.cell, 1));
+    rules.apply(GridMove.note(other, 1));
+    final saved = rules.encode();
+    SavedBoard read(Object board, Object history) => minesKind.decodeBoard(
+      jsonDecode(jsonEncode(board)),
+      jsonDecode(jsonEncode(history)),
+    );
+    final restored = MinesRules(_puzzle)
+      ..restore(read(saved.board, saved.history));
+    expect(restored.view, rules.view);
+    expect(restored.isFlagged(other), isTrue);
+    expect(restored.canUndo, isTrue);
+    restored.restart();
+    expect(restored.apply(GridMove.enter(_mine, 1)), MoveResult.applied);
+    for (final board in [
+      {
+        'opened': <int>[],
+        'flags': [64],
+        'wrong': <int>[],
+      },
+      {
+        'opened': [_mine],
+        'flags': <int>[],
+        'wrong': <int>[],
+      },
+      {
+        'opened': <int>[],
+        'flags': [_puzzle.start],
+        'wrong': <int>[],
+      },
+    ]) {
+      expect(
+        () => MinesRules(_puzzle).restore(read(board, <int>[])),
+        throwsFormatException,
+      );
+    }
+  });
+}
