@@ -1,6 +1,3 @@
-import 'package:dailygrid/core/puzzle.dart';
-import 'package:dailygrid/core/registry.dart';
-import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:dailygrid/ui/sudoku_view.dart';
 import 'package:flutter/material.dart';
@@ -118,91 +115,6 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.text('Scoreboard'), findsOneWidget);
     expect(find.text('Moves 0'), findsNothing);
-  });
-
-  group('Crowns, released on 10 December', () {
-    final crownsTile = tile('crowns');
-    Finder day(String d) => find.byKey(ValueKey('day-$d'));
-
-    testWidgets('before its release the tile says why and opens nothing', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await pumpPhone(
-        tester,
-        textScale: 2,
-        puzzles: const [SudokuView(), CrownsView()],
-      );
-      // Today is 8 December here.
-      expect(crownsTile, findsOneWidget);
-      expect(
-        find.descendant(
-          of: crownsTile,
-          matching: find.textContaining('Arrives on Thursday 10 December 2026'),
-        ),
-        findsOneWidget,
-      );
-      expect(inTile('crowns', 'Play'), findsNothing);
-      expect(marker('crowns'), findsNothing);
-      expect(
-        find.bySemanticsLabel(RegExp('Crowns, not released yet')),
-        findsOneWidget,
-      );
-      await tester.ensureVisible(crownsTile);
-      await tester.tap(crownsTile);
-      await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsNothing);
-      // Another puzzle opens as before.
-      await openDifficulty(tester, 'sudoku');
-      expect(find.byType(BottomSheet), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      semantics.dispose();
-    });
-
-    testWidgets(
-      'from the release day it is a normal tile, past days stay out',
-      (tester) async {
-        final model = await pumpPhone(
-          tester,
-          prefs: {'seen|howto|crowns': true},
-          clock: () => DateTime(2026, 12, 12, 12),
-          puzzles: const [CrownsView()],
-        );
-        expect(inTile('crowns', 'Play'), findsOneWidget);
-        await tapAndSettle(tester, day('2026-12-09'));
-        expect(find.textContaining('Arrives on'), findsOneWidget);
-        expect(inTile('crowns', 'Play'), findsNothing);
-        await tester.tap(crownsTile);
-        await tester.pumpAndSettle();
-        expect(find.byType(BottomSheet), findsNothing);
-        model.select(crownsReleaseDate);
-        await tester.pumpAndSettle();
-        expect(find.textContaining('Arrives on'), findsNothing);
-        await openDifficulty(tester, 'crowns');
-        expect(find.text('Crowns'), findsWidgets);
-        expect(find.byKey(const ValueKey('difficulty-easy')), findsOneWidget);
-      },
-    );
-
-    testWidgets('the sheet never offers an unreleased day', (tester) async {
-      final model = await pumpPhone(
-        tester,
-        clock: () => DateTime(2026, 12, 12, 12),
-        puzzles: const [CrownsView()],
-      );
-      model.select(model.today.addDays(-5));
-      await tester.pumpAndSettle();
-      expect(
-        model
-            .lockReason(
-              const CrownsView().kind,
-              model.selected,
-              Difficulty.easy,
-            )!
-            .message,
-        'Not released yet',
-      );
-    });
   });
 
   final sizes = <(String, double, double, double)>[

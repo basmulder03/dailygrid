@@ -10,12 +10,16 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('registry and seed', () {
     expect(bridgesRegistry.first.effectiveFrom, bridgesReleaseDate);
-    expect(bridgesReleaseDate, const CalendarDate(2026, 12, 12));
+    expect(bridgesReleaseDate, launchDate);
     expect(bridgesRegistry.first.version, 1);
     expect(bridgesRegistry.first.engine, isA<BridgesV1>());
     expect(bridgesKind.id, 'bridges');
     expect(
-      Daily(bridgesKind, bridgesReleaseDate, Difficulty.easy).seed,
+      Daily(
+        bridgesKind,
+        const CalendarDate(2026, 12, 12),
+        Difficulty.easy,
+      ).seed,
       'dg1|bridges|v1|2026-12-12|easy',
     );
   });

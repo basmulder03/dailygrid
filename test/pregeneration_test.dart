@@ -96,37 +96,8 @@ void main() {
       kinds: kinds,
       isReady: (_, _, _) => false,
     );
-    // Crowns does not exist yet on launch day.
-    expect(jobs.length, 6);
-    expect(jobs.map((j) => j.$1.id), isNot(contains('crowns')));
-  });
-
-  test('crowns are never made for a day before their release', () {
-    final eve = crownsReleaseDate.addDays(-1);
-    final jobs = pregenerationOrder(
-      today: eve,
-      selected: crownsReleaseDate.addDays(-4),
-      kinds: kinds,
-      isReady: (_, _, _) => false,
-    );
-    expect(
-      [
-        for (final (kind, date, _) in jobs)
-          if (kind.id == 'crowns') date,
-      ],
-      [crownsReleaseDate, crownsReleaseDate, crownsReleaseDate],
-      reason: 'only the release day, as tomorrow',
-    );
-    // The day itself and a past day after it are both made.
-    final after = pregenerationOrder(
-      today: crownsReleaseDate,
-      selected: crownsReleaseDate,
-      kinds: kinds,
-      isReady: (_, _, _) => false,
-    );
-    expect(
-      after.where((j) => j.$1.id == 'crowns' && j.$2 == crownsReleaseDate),
-      hasLength(3),
-    );
+    // Lights Out is not made ahead; the other three are, at each difficulty.
+    expect(jobs.length, 9);
+    expect(jobs.map((j) => j.$2).toSet(), {launchDate});
   });
 }

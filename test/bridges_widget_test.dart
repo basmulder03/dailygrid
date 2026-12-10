@@ -10,7 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'pump.dart';
 
-final _puzzle = Daily(bridgesKind, bridgesReleaseDate, Difficulty.easy).puzzle;
+const _day = CalendarDate(2026, 12, 12);
+final _puzzle = Daily(bridgesKind, _day, Difficulty.easy).puzzle;
 final _map = _puzzle.map;
 
 Finder _edge(int e) => find.byKey(ValueKey('edge-$e'));
@@ -54,7 +55,7 @@ Future<BridgesRules> _pumpBoard(
   tester.view.physicalSize = Size(width * 3, 2400);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  final puzzle = Daily(bridgesKind, bridgesReleaseDate, difficulty).puzzle;
+  final puzzle = Daily(bridgesKind, _day, difficulty).puzzle;
   final rules = BridgesRules(puzzle);
   await tester.pumpWidget(
     MaterialApp(
@@ -243,28 +244,6 @@ void main() {
     expect(find.text('How to play Bridges'), findsOneWidget);
     expect(find.textContaining('bridges never cross'), findsOneWidget);
     expect(find.text('The 2 has two bridges.'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the home tile waits for the release date', (tester) async {
-    await pumpPhone(
-      tester,
-      textScale: 2,
-      clock: () => DateTime(2026, 12, 11, 12),
-      puzzles: const [BridgesView()],
-    );
-    expect(find.textContaining('Arrives on'), findsOneWidget);
-    expect(find.text('Play'), findsNothing);
-    await tester.pumpWidget(const SizedBox());
-    await pumpPhone(
-      tester,
-      textScale: 2,
-      clock: () => DateTime(2026, 12, 12, 12),
-      puzzles: const [BridgesView()],
-      generate: _generate,
-    );
-    expect(find.textContaining('Arrives on'), findsNothing);
-    expect(find.text('Play'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

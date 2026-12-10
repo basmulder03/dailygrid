@@ -148,47 +148,6 @@ void main() {
       expect(model.lockReason(takuzuKind, day, Difficulty.hard), isNotNull);
     });
 
-    test(
-      'crowns are locked before their release, whatever was solved',
-      () async {
-        final model = await modelWith();
-        final before = crownsReleaseDate.addDays(-1);
-        for (final d in Difficulty.values) {
-          final lock = model.lockReason(crownsKind, before, d)!;
-          expect(lock.needs, isNull);
-          expect(lock.message, 'Not released yet');
-          expect(model.lockReason(crownsKind, launchDate, d), isNotNull);
-        }
-        expect(
-          model.lockReason(crownsKind, crownsReleaseDate, Difficulty.easy),
-          isNull,
-        );
-        // Even the shortcut does not open a day that has no puzzle.
-        for (var i = 0; i < 5; i++) {
-          await put(
-            model,
-            crownsKind,
-            crownsReleaseDate.addDays(i),
-            Difficulty.hard,
-            solve(beaten: 3),
-          );
-        }
-        expect(
-          model.lockReason(crownsKind, before, Difficulty.easy),
-          isNotNull,
-        );
-        // The others are unaffected on that same day.
-        expect(
-          model.lockReason(lightsOutKind, before, Difficulty.easy),
-          isNull,
-        );
-        expect(
-          model.lockReason(takuzuKind, launchDate, Difficulty.easy),
-          isNull,
-        );
-      },
-    );
-
     test('too few rivals beaten or a hint breaks it', () async {
       final model = await modelWith();
       await hardStreak(model, lo, 5, (_) => solve(beaten: 2));
