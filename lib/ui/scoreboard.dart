@@ -1,10 +1,34 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/game_session.dart';
 import '../data/progress_store.dart';
 import 'format.dart';
+import 'share_text.dart';
+
+const _shareChannel = MethodChannel('io.github.basmulder03.dailygrid/share');
+
+/// Opens the system share sheet with [text]; where there is none, copies it.
+Future<void> _share(BuildContext context, String text) async {
+  final messenger = ScaffoldMessenger.of(context);
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      await _shareChannel.invokeMethod<void>('share', text);
+      return;
+    } on MissingPluginException {
+      // Copied below.
+    } on PlatformException {
+      // Copied below.
+    }
+  }
+  await Clipboard.setData(ClipboardData(text: text));
+  messenger.showSnackBar(
+    const SnackBar(content: Text('Result copied to the clipboard')),
+  );
+}
 
 /// The player's first result among the simulated rivals, in the puzzle's order.
 /// With a [session] it also tells of a replay and offers another one; without,
@@ -95,6 +119,19 @@ class Scoreboard extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 16),
+        FilledButton.tonalIcon(
+          icon: const Icon(Icons.share),
+          label: const Text('Share'),
+          onPressed: () => _share(
+            context,
+            shareText(
+              title: kind.title,
+              date: daily.date,
+              difficulty: daily.difficulty,
+              result: result,
+            ),
+          ),
+        ),
         if (session != null)
           OutlinedButton.icon(
             icon: const Icon(Icons.replay),
