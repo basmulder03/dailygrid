@@ -80,7 +80,7 @@ void main() {
     }
   });
 
-  for (final name in ['crowns', 'bridges']) {
+  for (final name in ['crowns', 'bridges', 'mines']) {
     test('the $name icon is on the 24 grid and stays inside it', () {
       final d = SvgDrawing.parse(
         File('assets/icons/$name.svg').readAsStringSync(),
@@ -98,7 +98,7 @@ void main() {
 
   testWidgets('paints in the colour of the IconTheme', (tester) async {
     await tester.runAsync(() => SvgIcons.load(rootBundle));
-    for (final name in ['sudoku', 'crowns', 'bridges']) {
+    for (final name in ['sudoku', 'crowns', 'bridges', 'mines']) {
       for (final color in [Colors.black, Colors.white]) {
         await tester.pumpWidget(
           IconTheme(
