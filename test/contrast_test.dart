@@ -216,6 +216,38 @@ void main() {
         });
       });
 
+      test('Mines cells: text 4.5; lines, ring and hidden against open 3', () {
+        for (final open in [true, false]) {
+          final look = minesLook(colors, open: open);
+          expect(
+            contrast(look.foreground, look.background),
+            greaterThanOrEqualTo(4.5),
+            reason: 'number or flag, open $open',
+          );
+          expect(
+            contrast(minesLine(colors, open: open), look.background),
+            greaterThanOrEqualTo(3),
+            reason: 'line, open $open',
+          );
+        }
+        final mine = minesLook(colors, mine: true);
+        expect(
+          contrast(mine.foreground, mine.background),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          contrast(mine.outline!, mine.background),
+          greaterThanOrEqualTo(3),
+        );
+        expect(
+          contrast(
+            minesLook(colors).background,
+            minesLook(colors, open: true).background,
+          ),
+          greaterThanOrEqualTo(3),
+        );
+      });
+
       test('Lights Out, date strip, scoreboard, buttons and focus', () {
         final pairs = <String, (Color, Color, double)>{
           'lit icon': (colors.onPrimary, colors.primary, 3),
