@@ -119,7 +119,62 @@ HintWords _bridgesWords(HintExplanation hint) {
   );
 }
 
+HintWords _minesWords(HintExplanation hint) {
+  final args = hint.args;
+  final size = args['size']! as int;
+  final place = hintPlace(hint.cell, size);
+  final verdict = hint.value == 1 ? 'is a mine' : 'is safe';
+  if (hint.kind == HintKind.conflict) {
+    final number = args['number'];
+    return HintWords(
+      'Mistake',
+      'There is no mine under the flag in $place. '
+          '${number == null ? 'No number shows it yet.' : 'The highlighted $number next to it has too many flags and mines around it.'} '
+          'Remove the flag before you go on.',
+    );
+  }
+  if (hint.technique == 'mines.beyond') {
+    return HintWords(
+      'Harder step',
+      'The next step needs a pattern that this hint does not explain. In the '
+          'solution, $place has no mine.',
+    );
+  }
+  if (hint.technique == 'mines.single') {
+    final at = hintPlace(args['at']! as int, size);
+    final number = 'The ${args['number']} in $at';
+    final found = args['found']! as int;
+    final covered = args['covered']! as int;
+    final known = found == 1 ? '1 known mine' : '$found known mines';
+    return HintWords(
+      'One number',
+      hint.value == 0
+          ? '$number already touches $known (strongly highlighted), so no '
+                'other cell around it has one. So $place is safe.'
+          : '$number touches '
+                '${found == 0 ? '' : '$known (strongly highlighted) and '}'
+                'exactly $covered ${found == 0 ? '' : 'other '}covered '
+                'cell${covered == 1 ? '' : 's'}, so each of those is a mine, '
+                'including $place.',
+    );
+  }
+  final total = hint.technique == 'mines.total';
+  return HintWords(
+    switch (hint.technique) {
+      'mines.pair' => 'Two numbers',
+      'mines.triple' => 'Three numbers',
+      'mines.total' => 'Mines left',
+      _ => 'Numbers together',
+    },
+    'Try every way of placing ${total ? 'all ${args['total']} mines of the board' : 'mines'} '
+    'in cells that are not open, so that the strongly highlighted numbers are '
+    'right and any strongly highlighted mines stay. In every one of them, '
+    '$place $verdict.',
+  );
+}
+
 HintWords hintWords(HintExplanation hint) {
+  if (hint.technique.startsWith('mines.')) return _minesWords(hint);
   if (hint.technique.startsWith('bridges.')) return _bridgesWords(hint);
   final args = hint.args;
   final size = (args['size'] as int?) ?? 1;

@@ -51,6 +51,43 @@ void main() {
     expect(rules.solved, isTrue);
   });
 
+  test('a hinted cell survives undo, restart and saving', () {
+    final rules = MinesRules(_puzzle);
+    // Follow the hints until they have opened a cell and flagged one.
+    final filled = <int, int>{};
+    while (filled.length < 2) {
+      final hint = rules.explainHint()!;
+      expect(rules.fillHint(hint), MoveResult.applied);
+      filled[hint.value] = hint.cell;
+    }
+    final safe = filled[0]!;
+    final mine = filled[1]!;
+    expect(rules.apply(GridMove.note(mine, 1)), MoveResult.ignored);
+    expect(rules.canUndo, isFalse);
+    rules.restart();
+    final saved = rules.encode();
+    final restored = MinesRules(_puzzle)
+      ..restore(minesKind.decodeBoard(saved.board, saved.history));
+    for (final r in [rules, restored]) {
+      expect(r.view[safe], greaterThanOrEqualTo(0));
+      expect(r.isFlagged(mine), isTrue);
+      expect(r.isHinted(mine), isTrue);
+    }
+  });
+
+  test('a save from before hints still loads', () {
+    final rules = MinesRules(_puzzle)
+      ..restore(
+        minesKind.decodeBoard(<String, dynamic>{
+          'opened': <int>[],
+          'flags': [_mine],
+          'wrong': <int>[],
+        }, <dynamic>[]),
+      );
+    expect(rules.isFlagged(_mine), isTrue);
+    expect(rules.isHinted(_mine), isFalse);
+  });
+
   test('a saved game comes back; a broken one is refused', () {
     final rules = MinesRules(_puzzle);
     final other = _puzzle.mines.lastIndexOf(1);

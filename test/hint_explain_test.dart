@@ -9,6 +9,10 @@ import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/grid.dart';
 import 'package:dailygrid/core/grid_rules.dart';
 import 'package:dailygrid/core/hint.dart';
+import 'package:dailygrid/core/mines.dart';
+import 'package:dailygrid/core/mines_explain.dart';
+import 'package:dailygrid/core/mines_kind.dart';
+import 'package:dailygrid/core/mines_solver.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/sudoku.dart';
 import 'package:dailygrid/core/sudoku_explain.dart';
@@ -24,6 +28,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'brute_bridges.dart';
 import 'brute_crowns.dart';
+import 'brute_mines.dart';
 import 'brute_sudoku.dart';
 import 'brute_takuzu.dart';
 
@@ -463,6 +468,7 @@ const _groupBoards = [
 void main() {
   _clashTests();
   _bridgesTests();
+  _minesTests();
   final fallbacks = <String, List<int>>{};
   for (final MapEntry(key: name, value: (make, seeds)) in _kinds.entries) {
     for (final difficulty in Difficulty.values) {
@@ -1026,5 +1032,114 @@ void _bridgesTests() {
     final h = explainBridges(map, [1, 1, 1, 1], [2, 1, 1, 2])!;
     expect(h.technique, 'bridges.beyond');
     expect(hintWords(h).body, isNot(contains('must')));
+  });
+}
+
+/// Checks by brute force that the cited cells alone force the value of [h]. The
+/// mine count is used only where the text cites it, and no flag is.
+void _checkMines(HintExplanation h, MinesRules rules) {
+  final view = rules.view;
+  final puzzle = rules.puzzle;
+  expect(view[h.cell], minesHidden);
+  expect(rules.isFlagged(h.cell), isFalse);
+  if (h.technique == 'mines.beyond') {
+    expect(puzzle.mines[h.cell], h.value);
+    return;
+  }
+  for (final c in h.evidence) {
+    // An open number, an opened mine, or a flag that a hint placed.
+    expect(view[c] != minesHidden || rules.isHinted(c), isTrue);
+  }
+  final shown = {
+    for (final c in h.evidence)
+      if (view[c] >= 0) c: view[c],
+  };
+  int layouts(bool mine) => bruteMines(
+    shown,
+    puzzle.width,
+    view.length,
+    h.technique == 'mines.total' ? puzzle.mineCount : null,
+    fixed: {
+      // Open cells are seen to be safe, whatever their number says.
+      for (var c = 0; c < view.length; c++)
+        if (view[c] >= 0 && !shown.containsKey(c)) c: false,
+      for (final c in h.evidence)
+        if (view[c] < 0) c: true,
+      h.cell: mine,
+    },
+    limit: 1,
+  );
+  expect(layouts(h.value == 1), 1);
+  expect(layouts(h.value != 1), 0, reason: '${h.technique} does not force');
+  if (h.technique == 'mines.single') {
+    expect(shown.keys, [h.args['at']]);
+  }
+}
+
+void _minesTests() {
+  for (final difficulty in Difficulty.values) {
+    test('mines ${difficulty.name}: explained steps solve it, each true', () {
+      final techniques = <String, int>{};
+      for (var seed = 0; seed < 20; seed++) {
+        final random = Random(seed);
+        final puzzle = const MinesV1().generate('explain|$seed', difficulty);
+        final rules = minesKind.rules(puzzle);
+        while (!rules.solved) {
+          // Some correct flags of the player's own, which prove nothing.
+          final cell = random.nextInt(puzzle.mines.length);
+          if (puzzle.mines[cell] == 1 && !rules.isFlagged(cell)) {
+            rules.apply(GridMove.note(cell, 1));
+          }
+          final before = List.of(rules.view);
+          final h = rules.explainHint()!;
+          expect(rules.view, before, reason: 'explaining changes nothing');
+          expect(h.kind, HintKind.place);
+          techniques[h.technique] = (techniques[h.technique] ?? 0) + 1;
+          _checkMines(h, rules);
+          _checkWords(h);
+          expect(rules.fillHint(h), MoveResult.applied);
+          expect(rules.fillHint(h), MoveResult.ignored);
+          expect(rules.isHinted(h.cell), isTrue);
+        }
+      }
+      // ignore: avoid_print
+      print('mines ${difficulty.name}: $techniques');
+      expect(techniques, contains('mines.single'));
+      expect(techniques, contains('mines.chain'));
+      if (difficulty == Difficulty.hard) {
+        expect(techniques, contains('mines.pair'));
+        expect(techniques, contains('mines.total'));
+      }
+    });
+  }
+
+  test('mines: a wrong flag is a conflict, never proof, and stays', () {
+    final puzzle = const MinesV1().generate('conflict', Difficulty.easy);
+    final rules = minesKind.rules(puzzle);
+    final view = rules.view;
+    // A covered safe cell next to a number.
+    final cell = Iterable<int>.generate(view.length).firstWhere(
+      (c) =>
+          view[c] == minesHidden &&
+          puzzle.mines[c] == 0 &&
+          neighbours(c, puzzle.width, view.length).any((n) => view[n] > 0),
+    );
+    rules.apply(GridMove.note(cell, 1));
+    final h = rules.explainHint()!;
+    expect(h.kind, HintKind.conflict);
+    expect(h.cell, cell);
+    expect(hintWords(h).body, contains('no mine under the flag'));
+    expect(rules.fillHint(h), MoveResult.ignored);
+    expect(rules.isFlagged(cell), isTrue);
+  });
+
+  test('mines: the fallback claims no reason', () {
+    final puzzle = const MinesV1().generate('stuck', Difficulty.easy);
+    // Nothing open, so logic has nothing to go on.
+    final hidden = List.filled(puzzle.mines.length, minesHidden);
+    final h = explainMines(puzzle, hidden, {}, {})!;
+    expect(h.technique, 'mines.beyond');
+    expect(puzzle.mines[h.cell], 0);
+    expect(hintWords(h).body, contains('does not explain'));
   });
 }
