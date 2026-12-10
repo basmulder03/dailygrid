@@ -47,11 +47,12 @@ int bruteMines(
   }
 
   int choose(int n, int k) {
+    final small = k < n - k ? k : n - k;
     var ways = 1;
-    for (var i = 0; i < k && ways < limit; i++) {
+    for (var i = 0; i < small; i++) {
       ways = ways * (n - i) ~/ (i + 1);
     }
-    return ways;
+    return ways < limit ? ways : limit;
   }
 
   void search(int i, int placed) {

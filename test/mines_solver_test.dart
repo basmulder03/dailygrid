@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'brute_mines.dart';
 
+// Flagged-mine cells are left unknown to the oracle (deliberately weaker).
 Map<int, int> shown(List<int> view) => {
   for (var i = 0; i < view.length; i++)
     if (view[i] >= 0) i: view[i],
@@ -31,6 +32,9 @@ void main() {
     expect(bruteMines({1: 1}, 3, 3, 2), 0);
     // Away from the number only the count matters.
     expect(bruteMines({0: 0}, 4, 4, 1, limit: 9), 2);
+    // More mines than half the free cells: C(3, 3) is 1, C(6, 5) is 6.
+    expect(bruteMines({}, 3, 3, 3), 1);
+    expect(bruteMines({}, 3, 6, 5, limit: 9), 6);
   });
 
   for (final difficulty in Difficulty.values) {
