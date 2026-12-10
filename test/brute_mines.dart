@@ -5,11 +5,12 @@ library;
 /// The number of mine layouts, counting up to [limit], with [total] mines that
 /// show exactly the numbers of [shown] (cell to number) on a board [width] wide
 /// with [cells] cells. [fixed] forces cells to hold a mine (true) or not.
+/// A null [total] allows any number of mines.
 int bruteMines(
   Map<int, int> shown,
   int width,
   int cells,
-  int total, {
+  int? total, {
   Map<int, bool> fixed = const {},
   int limit = 2,
 }) {
@@ -56,10 +57,13 @@ int bruteMines(
   }
 
   void search(int i, int placed) {
-    if (count >= limit || placed > total) return;
+    if (count >= limit || (total != null && placed > total)) return;
     if (i == tried.length) {
-      final left = total - placed;
-      if (left <= others) count += choose(others, left);
+      if (total == null) {
+        count++;
+      } else if (total - placed <= others) {
+        count += choose(others, total - placed);
+      }
       return;
     }
     for (final mine in [false, true]) {
