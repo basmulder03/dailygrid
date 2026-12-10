@@ -129,7 +129,7 @@ HintWords _minesWords(HintExplanation hint) {
     return HintWords(
       'Mistake',
       'There is no mine under the flag in $place. '
-          '${number == null ? 'No number shows it yet.' : 'The highlighted $number next to it has too many flags and mines around it.'} '
+          '${number == null ? '' : 'The highlighted $number next to it has too many flags and mines around it. '}'
           'Remove the flag before you go on.',
     );
   }
@@ -166,10 +166,10 @@ HintWords _minesWords(HintExplanation hint) {
       'mines.total' => 'Mines left',
       _ => 'Numbers together',
     },
-    'Try every way of placing ${total ? 'all ${args['total']} mines of the board' : 'mines'} '
-    'in cells that are not open, so that the strongly highlighted numbers are '
-    'right and any strongly highlighted mines stay. In every one of them, '
-    '$place $verdict.',
+    'Try every way of placing mines in cells that are not open, so that '
+    '${total ? 'the board has ${args['total']} mines in all, ' : ''}'
+    'the strongly highlighted numbers are right and any strongly highlighted '
+    'mines stay. In every one of them, $place $verdict.',
   );
 }
 

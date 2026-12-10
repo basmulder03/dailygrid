@@ -1114,23 +1114,72 @@ void _minesTests() {
   }
 
   test('mines: a wrong flag is a conflict, never proof, and stays', () {
-    final puzzle = const MinesV1().generate('conflict', Difficulty.easy);
-    final rules = minesKind.rules(puzzle);
-    final view = rules.view;
-    // A covered safe cell next to a number.
-    final cell = Iterable<int>.generate(view.length).firstWhere(
-      (c) =>
-          view[c] == minesHidden &&
-          puzzle.mines[c] == 0 &&
-          neighbours(c, puzzle.width, view.length).any((n) => view[n] > 0),
-    );
-    rules.apply(GridMove.note(cell, 1));
-    final h = rules.explainHint()!;
-    expect(h.kind, HintKind.conflict);
-    expect(h.cell, cell);
-    expect(hintWords(h).body, contains('no mine under the flag'));
-    expect(rules.fillHint(h), MoveResult.ignored);
-    expect(rules.isFlagged(cell), isTrue);
+    final puzzle = const MinesV1().generate('probe|0', Difficulty.easy);
+    final view = puzzle.opening();
+    List<int> around(int c) => neighbours(c, puzzle.width, view.length);
+    const cell = 4 * 8 + 5;
+    // A number with a covered safe neighbour, here [cell].
+    final n = around(cell).firstWhere((c) => view[c] > 0);
+    final mines = around(n).where((c) => puzzle.mines[c] == 1).toList();
+    expect(mines.length, view[n]);
+    // Alone, no number is over its count. With the mines flagged too, one is.
+    for (final others in [<int>[], mines]) {
+      final rules = minesKind.rules(puzzle);
+      for (final c in [...others, cell]) {
+        rules.apply(GridMove.note(c, 1));
+      }
+      final h = rules.explainHint()!;
+      expect(h.kind, HintKind.conflict);
+      expect(h.cell, cell);
+      expect(puzzle.mines[cell], 0);
+      var reason = '';
+      if (others.isEmpty) {
+        expect(h.evidence, isEmpty);
+      } else {
+        final at = h.evidence.first;
+        final marked = around(at).where(rules.isFlagged).toSet();
+        expect(around(cell), contains(at));
+        expect(marked.length, greaterThan(view[at]));
+        expect(h.evidence.skip(1).toSet(), marked.difference({cell}));
+        reason =
+            'The highlighted ${view[at]} next to it has too many flags and '
+            'mines around it. ';
+      }
+      expect(
+        hintWords(h).body,
+        'There is no mine under the flag in row 5, column 6. '
+        '${reason}Remove the flag before you go on.',
+      );
+      expect(rules.fillHint(h), MoveResult.ignored);
+      expect(rules.isFlagged(cell), isTrue);
+    }
+  });
+
+  test('mines: counting the mines left holds with an opened mine or none', () {
+    final puzzle = const MinesV1().generate('explain|1', Difficulty.hard);
+    for (final open in [false, true]) {
+      final rules = minesKind.rules(puzzle);
+      if (open) {
+        rules.apply(GridMove.enter(puzzle.mines.indexOf(1), 1));
+      }
+      // The player makes every move, so no mine is hinted.
+      var h = rules.explainHint()!;
+      while (h.technique != 'mines.total') {
+        rules.apply(
+          h.value == 1 ? GridMove.note(h.cell, 1) : GridMove.enter(h.cell, 1),
+        );
+        h = rules.explainHint()!;
+      }
+      _checkMines(h, rules);
+      expect(
+        h.evidence.where((c) => rules.view[c] == minesMine).length,
+        open ? 1 : 0,
+      );
+      expect(
+        hintWords(h).body,
+        contains('so that the board has 20 mines in all, '),
+      );
+    }
   });
 
   test('mines: the fallback claims no reason', () {
