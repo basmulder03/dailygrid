@@ -15,8 +15,8 @@ import 'pump.dart';
 
 const _view = MinesView();
 
-/// A day Mines exists on: its placeholder date.
-const _day = CalendarDate(9999, 1, 1);
+/// A day Mines exists on.
+const _day = CalendarDate(2026, 12, 10);
 
 void main() {
   testWidgets('how-to opens with the rules and the example', (tester) async {
@@ -111,13 +111,10 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Mines is registered but absent from home', (tester) async {
+  testWidgets('Mines is on home', (tester) async {
     expect(puzzleViews.whereType<MinesView>(), hasLength(1));
     await pumpPhone(tester, height: 2000);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('tile-sudoku')), findsOneWidget);
-    expect(find.byKey(const ValueKey('tile-mines')), findsNothing);
-    expect(find.text('Mines'), findsNothing);
-    expect(find.textContaining('9999'), findsNothing);
+    expect(find.byKey(const ValueKey('tile-mines')), findsOneWidget);
   });
 }

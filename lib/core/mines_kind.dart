@@ -1,5 +1,4 @@
-/// Mines as a [PuzzleKind]: its rules of play, not its generator. Not released
-/// yet.
+/// Mines as a [PuzzleKind]: its rules of play, not its generator.
 library;
 
 import 'dart:collection';
@@ -40,6 +39,46 @@ class MinesKind extends PuzzleKind<MinesPuzzle, GridMove> {
 
   @override
   bool get explainsHints => true;
+
+  @override
+  Object? encodePuzzle(MinesPuzzle puzzle) => {
+    'mines': puzzle.mines,
+    'start': puzzle.start,
+    'bank': puzzle.fromBank,
+  };
+
+  @override
+  MinesPuzzle decodePuzzle(Object? json, Difficulty difficulty) {
+    final map = json as Map<String, dynamic>;
+    final mines = List<int>.from(map['mines'] as List<dynamic>);
+    final start = map['start'] as int;
+    final fromBank = map['bank'] as bool;
+    final (width, height, count) = minesShape(difficulty);
+    if (mines.length != width * height ||
+        mines.any((v) => v != 0 && v != 1) ||
+        mines.where((v) => v == 1).length != count ||
+        start < 0 ||
+        start >= mines.length ||
+        mines[start] == 1 ||
+        neighbours(start, width, mines.length).any((n) => mines[n] == 1)) {
+      throw const FormatException('not a Mines board');
+    }
+    final steps = analyseMines(mines, start, difficulty);
+    if (steps == null || steps.isEmpty) {
+      throw const FormatException('not a Mines solved by logic');
+    }
+    final puzzle = MinesPuzzle(
+      mines: mines,
+      start: start,
+      difficulty: difficulty,
+      steps: steps,
+      fromBank: fromBank,
+    );
+    if (puzzle.rating != difficulty.index + 1) {
+      throw const FormatException('not a Mines of this difficulty');
+    }
+    return puzzle;
+  }
 
   @override
   MinesRules rules(MinesPuzzle puzzle) => MinesRules(puzzle);

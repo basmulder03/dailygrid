@@ -21,6 +21,9 @@ const CalendarDate crownsReleaseDate = launchDate;
 /// The first day Bridges is offered; earlier days never have it.
 const CalendarDate bridgesReleaseDate = launchDate;
 
+/// The first day Mines is offered; earlier days never have it.
+const CalendarDate minesReleaseDate = launchDate;
+
 class GeneratorEntry<P, M> {
   const GeneratorEntry(this.effectiveFrom, this.version, this.engine);
 
@@ -56,10 +59,9 @@ const List<GeneratorEntry<BridgesPuzzle, BridgeMove>> bridgesRegistry = [
   GeneratorEntry(bridgesReleaseDate, 1, BridgesV1()),
 ];
 
-/// UNRELEASED: Mines is not offered anywhere yet. The date is a placeholder,
-/// to be replaced by the real release date when it ships.
+/// Append only, as above. Mines appears from [minesReleaseDate] only.
 const List<GeneratorEntry<MinesPuzzle, GridMove>> minesRegistry = [
-  GeneratorEntry(CalendarDate(9999, 1, 1), 1, MinesV1()),
+  GeneratorEntry(minesReleaseDate, 1, MinesV1()),
 ];
 
 /// The entry of [registry] (Lights Out if omitted) in force on [date].

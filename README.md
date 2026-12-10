@@ -4,7 +4,7 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 
 ## Decisions
 
-- Puzzles: Lights Out, Sudoku, Takuzu, Crowns, Bridges. Each implements `generate(seed, difficulty)`, `validate`, `solve`, `simulateRival`.
+- Puzzles: Lights Out, Sudoku, Takuzu, Crowns, Bridges, Mines. Each implements `generate(seed, difficulty)`, `validate`, `solve`, `simulateRival`.
 - Puzzle contract, hints: every puzzle kind says `explainsHints`, and a kind with hints must explain them: its rules
   implement `ExplainsHints` (`lib/core/hint.dart`) and the explanation is worked out in its own file
   (`<puzzle>_explain.dart`), never inside a frozen solver. This holds for every future puzzle, such as Bridges and
@@ -15,7 +15,7 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
   opens medium and solving medium opens hard. Shortcut: if each of the last 5 hard solves of that type beat at
   least half of the rivals without hints, all three difficulties are open at once; when they no longer do, the
   normal order returns, but anything already solved stays open. Past days stay playable back to a
-  fixed launch date (a puzzle added later, Crowns or Bridges, only from its own release date). Streaks count only same-day solves. Changing the device clock is not prevented.
+  fixed launch date (a puzzle added later, Crowns, Bridges or Mines, only from its own release date). Streaks count only same-day solves. Changing the device clock is not prevented.
 - Difficulty comes from the solver, not just size or clue count. Logic puzzles have exactly one solution.
 - Scoreboard rivals are simulated, seeded the same way, and clearly labelled as rivals, never as real people.
   Their times come from solution steps with human-like costs, a skill level and seeded noise.
@@ -25,7 +25,7 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 
 ## Status
 
-Lights Out, Sudoku, Takuzu, Crowns and Bridges are playable.
+Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
 
 ### Lights Out
 
@@ -111,7 +111,9 @@ Lights Out, Sudoku, Takuzu, Crowns and Bridges are playable.
 
 ### Mines
 
-- Not released yet: no release date is set, and it is not offered in the app.
+- Release date: 1 December 2026, launch day (`minesReleaseDate`), for easy testing. Mines exists from that day only and is never made,
+  unlocked, counted or pregenerated for an earlier day; on those days its home tile stays, disabled, saying
+  "Arrives on ...", and the date strip and streak ignore it. The other puzzles are unchanged.
 - A grid of covered cells, some hiding a mine. Easy is 8x8 with 10 mines, medium 8x10 with 15, hard 9x11 with 20.
   Goal: open every cell that has no mine. A number counts the mines in the cells around it. Some cells are open from
   the start, and from there the puzzle never needs a guess.
@@ -129,7 +131,7 @@ Lights Out, Sudoku, Takuzu, Crowns and Bridges are playable.
 
 ### Pregeneration
 
-- Sudoku, Takuzu, Crowns and Bridges are made in a background isolate, never on the UI thread, while the app is open: today's
+- Sudoku, Takuzu, Crowns, Bridges and Mines are made in a background isolate, never on the UI thread, while the app is open: today's
   missing puzzles first (the one opened last first), then tomorrow's (nothing for a puzzle on a day before its release), then the selected past day. Opening a
   puzzle that is not ready makes it at once and the queue waits.
 - Made puzzles are cached on the device (`puzzle1|...` keys, last 7 days to tomorrow); an entry is checked
