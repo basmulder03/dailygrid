@@ -247,3 +247,24 @@ CellLook islandLook(
 /// line an explained hint is about (drawn dashed).
 Color bridgeInk(ColorScheme colors, {bool wrong = false, bool hint = false}) =>
     wrong ? colors.error : (hint ? colors.primary : colors.onSurface);
+
+/// The look of a Mines cell. Hidden and open cells differ strongly in fill; a
+/// mine that was opened is red with a ring.
+CellLook minesLook(ColorScheme colors, {bool open = false, bool mine = false}) {
+  if (mine) {
+    return CellLook(
+      background: colors.errorContainer,
+      foreground: colors.onErrorContainer,
+      outline: colors.error,
+      outlineWidth: 3,
+    );
+  }
+  return CellLook(
+    background: open ? colors.surface : colors.primary,
+    foreground: open ? colors.onSurface : colors.onPrimary,
+  );
+}
+
+/// The line between Mines cells, 3:1 against the fill of the cell it edges.
+Color minesLine(ColorScheme colors, {required bool open}) =>
+    open ? colors.outline : colors.surface;
