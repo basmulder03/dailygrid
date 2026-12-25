@@ -20,6 +20,7 @@ import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/core/takuzu.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/core/takuzu_explain.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/hint_text.dart';
 import 'package:dailygrid/ui/app.dart';
 import 'package:dailygrid/ui/board_colors.dart';
@@ -31,6 +32,8 @@ import 'brute_crowns.dart';
 import 'brute_mines.dart';
 import 'brute_sudoku.dart';
 import 'brute_takuzu.dart';
+
+final _l10n = lookupAppLocalizations(const Locale('en'));
 
 typedef Make = GridRules Function(String seed, Difficulty difficulty);
 
@@ -438,7 +441,7 @@ bool _sudokuSingle(List<int> cells, List<int> cand) {
 
 /// Sentences that claim more than the steps' premises give.
 void _checkWords(HintExplanation h) {
-  final body = hintWords(h).body;
+  final body = hintWords(_l10n, h).body;
   for (final claim in ['without this step', 'cannot be found', 'marked']) {
     expect(body, isNot(contains(claim)), reason: '${h.technique}: $claim');
   }
@@ -818,14 +821,14 @@ void _clashTests() {
         args: {'size': 6, ...args},
       );
       expect(
-        hintWords(conflict({'clash': false})).body,
+        hintWords(_l10n, conflict({'clash': false})).body,
         contains('no rule yet'),
       );
       expect(
-        hintWords(conflict({'clash': true})).body,
+        hintWords(_l10n, conflict({'clash': true})).body,
         isNot(contains('no rule')),
       );
-      expect(hintWords(conflict({})).body, isNot(contains('no rule')));
+      expect(hintWords(_l10n, conflict({})).body, isNot(contains('no rule')));
     },
   );
 }
@@ -986,7 +989,7 @@ void _bridgesTests() {
           techniques[h.technique] = (techniques[h.technique] ?? 0) + 1;
           _checkBridges(h, map, before, oracle!);
           _checkWords(h);
-          expect(hintWords(h).body, contains('must'));
+          expect(hintWords(_l10n, h).body, contains('must'));
           expect(rules.fillHint(h), MoveResult.applied);
           expect(rules.fillHint(h), MoveResult.ignored);
           expect(++steps, lessThan(200));
@@ -1021,7 +1024,7 @@ void _bridgesTests() {
       puzzle.map.need(rules.bridges, a) < 0 ||
           puzzle.map.need(rules.bridges, b) < 0,
     );
-    expect(hintWords(h).body, contains('more than the solution has'));
+    expect(hintWords(_l10n, h).body, contains('more than the solution has'));
     expect(rules.fillHint(h), MoveResult.ignored);
     expect(rules.bridges[e], count);
   });
@@ -1031,7 +1034,7 @@ void _bridgesTests() {
     final map = bridgesMapOf('3.3...3.3');
     final h = explainBridges(map, [1, 1, 1, 1], [2, 1, 1, 2])!;
     expect(h.technique, 'bridges.beyond');
-    expect(hintWords(h).body, isNot(contains('must')));
+    expect(hintWords(_l10n, h).body, isNot(contains('must')));
   });
 }
 
@@ -1146,7 +1149,7 @@ void _minesTests() {
             'mines around it. ';
       }
       expect(
-        hintWords(h).body,
+        hintWords(_l10n, h).body,
         'There is no mine under the flag in row 5, column 6. '
         '${reason}Remove the flag before you go on.',
       );
@@ -1176,7 +1179,7 @@ void _minesTests() {
         open ? 1 : 0,
       );
       expect(
-        hintWords(h).body,
+        hintWords(_l10n, h).body,
         contains('so that the board has 20 mines in all, '),
       );
     }
@@ -1189,6 +1192,6 @@ void _minesTests() {
     final h = explainMines(puzzle, hidden, {}, {})!;
     expect(h.technique, 'mines.beyond');
     expect(puzzle.mines[h.cell], 0);
-    expect(hintWords(h).body, contains('does not explain'));
+    expect(hintWords(_l10n, h).body, contains('does not explain'));
   });
 }
