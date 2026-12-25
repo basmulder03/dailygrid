@@ -20,7 +20,7 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 - Scoreboard rivals are simulated, seeded the same way, and clearly labelled as rivals, never as real people.
   Their times come from solution steps with human-like costs, a skill level and seeded noise.
 - Score: moves and time where an optimum exists (Lights Out); otherwise time, mistakes and hints.
-- Offline, no server. Clean, modern look.
+- Offline, no server. Clean, modern look. Font: Nunito (variable, in `assets/fonts/`, SIL Open Font Licence 1.1, `OFL.txt`, registered in `LicenseRegistry` and shipped with the app; there is no licence page).
 - Application ID: `io.github.basmulder03.dailygrid`
 
 ## Status

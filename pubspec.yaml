@@ -20,3 +20,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icons/
+    - assets/fonts/OFL.txt
+  fonts:
+    # Nunito, SIL Open Font Licence 1.1 (assets/fonts/OFL.txt). One variable file: FontWeight picks its wght axis.
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-Variable.ttf
