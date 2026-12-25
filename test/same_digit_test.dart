@@ -24,6 +24,7 @@ GridRules _rules() => GridRules(
   symbols: 9,
   nextHint: (_) => null,
   notesAllowed: true,
+  clashes: (_, _) => const [],
 );
 
 Finder _cell(int i) => find.byKey(ValueKey('cell-$i'));

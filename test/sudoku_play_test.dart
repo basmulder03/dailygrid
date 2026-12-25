@@ -107,6 +107,7 @@ void main() {
         symbols: 9,
         nextHint: (_) => null,
         notesAllowed: true,
+        clashes: (_, _) => const [],
       );
       rules
         ..apply(GridMove.note(a, 1))

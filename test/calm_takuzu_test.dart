@@ -42,6 +42,7 @@ GridRules _rules(List<int> solution, Set<int> empty) => GridRules(
   symbols: 2,
   nextHint: (_) => null,
   notesAllowed: false,
+  clashes: (_, _) => const [],
 );
 
 Future<void> _pumpBoard(
