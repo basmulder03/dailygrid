@@ -133,6 +133,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       const SizedBox(height: 12),
                       if (_session.solved)
                         Scoreboard(
+                          model: widget.model,
                           daily: daily,
                           result: _session.result!,
                           session: _session,

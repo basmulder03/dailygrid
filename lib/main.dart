@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/app_model.dart';
+import 'data/cast_names.dart';
 import 'data/progress_store.dart';
 import 'ui/app.dart';
 import 'ui/svg_icon.dart';
@@ -21,5 +24,8 @@ Future<void> main() async {
   registerFontLicence();
   await SvgIcons.load(rootBundle);
   final prefs = await SharedPreferences.getInstance();
-  runApp(DailygridApp(model: AppModel(ProgressStore(prefs))));
+  final castNames = await loadCastNames(prefs, Random());
+  runApp(
+    DailygridApp(model: AppModel(ProgressStore(prefs), castNames: castNames)),
+  );
 }

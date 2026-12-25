@@ -78,7 +78,7 @@ class SolvedScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Scoreboard(daily: daily, result: result),
+                  Scoreboard(model: model, daily: daily, result: result),
                 ],
               ),
             ),

@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/calendar_date.dart';
+import '../core/cast.dart' as cast_core;
 import '../core/lights_out_kind.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
+import 'cast_names.dart';
 import 'daily_loader.dart';
 import 'pregeneration.dart';
 import 'progress_store.dart';
@@ -25,7 +27,10 @@ class AppModel extends ChangeNotifier {
     this.clock = DateTime.now,
     this.stopwatch = Stopwatch.new,
     Generate? generate,
-  }) : _today = CalendarDate.of(clock()),
+    List<String>? castNames,
+    this.castFrom = cast_core.castFrom,
+  }) : castNames = castNames ?? defaultCastNames,
+       _today = CalendarDate.of(clock()),
        dailies = DailyLoader(
          cache: PuzzleCache(store.prefs),
          generate: generate,
@@ -39,6 +44,12 @@ class AppModel extends ChangeNotifier {
   /// Makes the timer of a game.
   final Stopwatch Function() stopwatch;
   final DailyLoader dailies;
+
+  /// What the cast is called on this device, by cast slot.
+  final List<String> castNames;
+
+  /// The first day of the cast.
+  final CalendarDate castFrom;
   CalendarDate _today;
   late CalendarDate _selected;
   List<PuzzleKind<Object?, Object?>> _kinds = [];
@@ -110,6 +121,16 @@ class AppModel extends ChangeNotifier {
     (k) => !k.withheldOn(date) && status(k, date) == DayStatus.inProgress,
   );
 
+  /// The cast version for a solve of the puzzle of [date] that is not stored
+  /// yet. A stored result keeps its own.
+  int? castOn(CalendarDate date) =>
+      cast_core.castVersionOn(date, from: castFrom);
+
+  /// The rivals [daily] is ranked against: the cast of version [cast], or the
+  /// engine's own if null.
+  List<RivalResult> rivalsFor(AnyDaily daily, int? cast) =>
+      cast == null ? daily.rivals() : cast_core.castRivals(daily, castNames);
+
   final Map<String, (int, int)?> _oldRivals = {};
   final Set<String> _loading = {};
   bool _disposed = false;
@@ -157,7 +178,7 @@ class AppModel extends ChangeNotifier {
       mistakes: result.mistakes ?? 0,
       hints: result.hints ?? 0,
     );
-    final rivals = daily.rivals();
+    final rivals = rivalsFor(daily, result.cast);
     return (
       rivals.where((r) => kind.ranking.compare(you, r) < 0).length,
       rivals.length,

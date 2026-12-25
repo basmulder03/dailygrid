@@ -16,6 +16,7 @@ class SolveResult {
     this.hints,
     this.rivalsBeaten,
     this.rivalCount,
+    this.cast,
   });
 
   final int moves;
@@ -28,6 +29,9 @@ class SolveResult {
   /// Null for puzzles that are not scored on them.
   final int? mistakes;
   final int? hints;
+
+  /// The cast version it was ranked against; null for the engines' own rivals.
+  final int? cast;
 
   /// Local date on which it was solved.
   final CalendarDate solvedOn;
@@ -126,6 +130,7 @@ class ProgressStore {
     hints: json['hints'] as int?,
     rivalsBeaten: json['rivalsBeaten'] as int?,
     rivalCount: json['rivalCount'] as int?,
+    cast: json['cast'] as int?,
   );
 
   /// Every stored hard result of [kind], by date. Unreadable ones are left out.
@@ -176,6 +181,7 @@ class ProgressStore {
         'hints': ?result.hints,
         'rivalsBeaten': ?result.rivalsBeaten,
         'rivalCount': ?result.rivalCount,
+        'cast': ?result.cast,
       }),
     );
   }
