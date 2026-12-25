@@ -1,5 +1,7 @@
 /node_modules
 /dist
+# Built from dart/ by tool/site.sh.
+/public/engine.js
 /.angular
 /coverage
 npm-debug.log
