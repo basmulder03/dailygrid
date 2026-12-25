@@ -46,19 +46,52 @@ class DateStrip extends StatelessWidget {
   }
 
   Widget _streak(BuildContext context) {
+    final theme = Theme.of(context);
     final streak = model.streak;
+    final look = streakLook(theme.colorScheme);
     return Semantics(
       key: const ValueKey('streak'),
       label: 'Streak: $streak ${streak == 1 ? 'day' : 'days'}',
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.only(left: 4, right: 12),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.local_fire_department),
-            Text('$streak', style: Theme.of(context).textTheme.titleMedium),
-          ],
+        // Capped, so that the days keep their room on a narrow phone.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 112),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
+              key: const ValueKey('streak-badge'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: ShapeDecoration(
+                color: look.background,
+                shape: StadiumBorder(
+                  side: look.outline == null
+                      ? BorderSide.none
+                      : BorderSide(
+                          color: look.outline!,
+                          width: look.outlineWidth,
+                        ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.local_fire_department,
+                    size: 28,
+                    color: look.foreground,
+                  ),
+                  Text(
+                    '$streak',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: look.foreground,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

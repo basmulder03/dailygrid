@@ -6,6 +6,7 @@ import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/game_session.dart';
 import '../data/progress_store.dart';
+import 'celebration.dart';
 import 'format.dart';
 import 'share_text.dart';
 
@@ -39,11 +40,15 @@ class Scoreboard extends StatelessWidget {
     required this.daily,
     required this.result,
     this.session,
+    this.celebrate = false,
   });
 
   final Daily<Object?, Object?> daily;
   final SolveResult result;
   final GameSession<Object?, Object?>? session;
+
+  /// Whether the puzzle was solved just now, on this screen.
+  final bool celebrate;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +88,11 @@ class Scoreboard extends StatelessWidget {
           };
     return Column(
       children: [
-        if (session != null) Text('Solved!', style: text.headlineSmall),
+        if (session != null)
+          Celebration(
+            play: celebrate,
+            child: Text('Solved!', style: text.headlineSmall),
+          ),
         if (optimum != null) Text(optimum),
         if (replayed)
           Text(
