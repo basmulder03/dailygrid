@@ -131,8 +131,11 @@ void main() {
       final ids = [for (final h in view.helpers) h.id];
       expect(ids.toSet().length, ids.length, reason: view.kind.id);
       for (final h in view.helpers) {
-        expect(h.title, isNotEmpty);
-        expect(h.description, isNotEmpty);
+        expect(h.title(lookupAppLocalizations(const Locale('en'))), isNotEmpty);
+        expect(
+          h.description(lookupAppLocalizations(const Locale('en'))),
+          isNotEmpty,
+        );
         expect(h.defaultOn, isTrue);
       }
     }

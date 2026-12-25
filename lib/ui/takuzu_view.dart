@@ -7,6 +7,7 @@ import '../core/grid_rules.dart';
 import '../core/puzzle.dart';
 import '../core/takuzu.dart';
 import '../core/takuzu_kind.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'grid_board.dart';
 import 'play_helper.dart';
@@ -25,72 +26,61 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
   PuzzleAccent get accent => PuzzleAccent.takuzu;
 
   @override
-  List<String> get howTo => const [
-    'Takuzu is a square grid of 0s and 1s. Some cells are already filled. '
-        'Easy is 6 by 6, medium 8 by 8, hard 10 by 10.',
-    'Goal: fill every cell so that no row or column has three equal symbols '
-        'next to each other, each has as many 0s as 1s, and no two rows are '
-        'the same, nor two columns. There is one solution.',
-    'Tap a cell to change it: empty, 0, 1 and empty again. The 0, 1 and '
-        'erase keys work too. Given and hinted cells do not change.',
-    'A mistake is an entry that breaks a rule: three in a row, too many 0s '
-        'or 1s in a row or column, or two identical full rows or columns. It '
-        'is marked and counted once, only if the break is still there about '
-        '1 second later or when you move to another cell. A symbol that only '
-        'differs from the solution is neither marked nor counted.',
-    'Hint explains the next cell logic can find; Fill it in then puts it '
-        'there and locks the cell. A hint counts when it is shown.',
-    'Undo takes back your last change. Restart clears your entries and keeps '
-        'hinted cells. Neither lowers your time, mistakes or hints.',
+  List<String> howTo(AppLocalizations l10n) => [
+    l10n.takuzuHowToBoard,
+    l10n.takuzuHowToGoal,
+    l10n.takuzuHowToTap,
+    l10n.takuzuHowToMistake,
+    l10n.gridHowToHint,
+    l10n.gridHowToUndo,
   ];
 
   @override
-  Widget example(BuildContext context) => Semantics(
-    label:
-        'Example: after two 0s side by side, the next cell must be 1, '
-        'because three equal symbols in a row are not allowed.',
-    excludeSemantics: true,
-    child: const Column(
-      children: [
-        Text('What comes after two 0s?', textAlign: TextAlign.center),
-        SizedBox(height: 8),
-        ExampleCells(['1', '0', '0', '', '', ''], marked: 3),
-        Icon(Icons.arrow_downward),
-        ExampleCells(['1', '0', '0', '1', '', ''], marked: 3),
-        SizedBox(height: 8),
-        Text('A third 0 is not allowed.', textAlign: TextAlign.center),
-      ],
-    ),
-  );
+  Widget example(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      label: l10n.takuzuExampleLabel,
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          Text(l10n.takuzuExampleQuestion, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          const ExampleCells(['1', '0', '0', '', '', ''], marked: 3),
+          const Icon(Icons.arrow_downward),
+          const ExampleCells(['1', '0', '0', '1', '', ''], marked: 3),
+          const SizedBox(height: 8),
+          Text(l10n.takuzuExampleAnswer, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
 
-  static const _peers = PlayHelper(
+  static final _peers = PlayHelper(
     'peers',
-    'Highlight row and column',
-    'Shades the row and column of the selected cell.',
+    (l10n) => l10n.takuzuPeersTitle,
+    (l10n) => l10n.takuzuPeersDescription,
   );
-  static const _counts = PlayHelper(
+  static final _counts = PlayHelper(
     'counts',
-    'Show remaining 0s and 1s',
-    'Under the board: how many 0s and 1s the selected row and column still '
-        'need.',
+    (l10n) => l10n.takuzuCountsTitle,
+    (l10n) => l10n.takuzuCountsDescription,
   );
-  static const _complete = PlayHelper(
+  static final _complete = PlayHelper(
     'complete',
-    'Mark completed rows and columns',
-    'Softly greys a row or column that is full and breaks no rule.',
+    (l10n) => l10n.takuzuCompleteTitle,
+    (l10n) => l10n.takuzuCompleteDescription,
   );
-  static const _triples = PlayHelper(
+  static final _triples = PlayHelper(
     'triples',
-    'Mark three in a row',
-    'Marks three equal symbols next to each other at once. The marking does '
-        'not check against the solution.',
+    (l10n) => l10n.takuzuTriplesTitle,
+    (l10n) => l10n.takuzuTriplesDescription,
   );
 
   @override
   bool get hostsGameActions => true;
 
   @override
-  List<PlayHelper> get helpers => const [_peers, _counts, _complete, _triples];
+  List<PlayHelper> get helpers => [_peers, _counts, _complete, _triples];
 
   @override
   Widget board(

@@ -10,14 +10,15 @@ const double wideScreen = 600;
 
 /// One switch per play helper of [view], following [model] live.
 List<Widget> helperSwitches(
+  AppLocalizations l10n,
   AppModel model,
   PuzzleView<Object?, Object?> view,
 ) => [
   for (final helper in view.helpers)
     SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(helper.title),
-      subtitle: Text(helper.description),
+      title: Text(helper.title(l10n)),
+      subtitle: Text(helper.description(l10n)),
       value: model.helperOn(view.kind, helper.id, defaultOn: helper.defaultOn),
       onChanged: (on) => model.setHelper(view.kind, helper.id, on),
     ),
@@ -35,7 +36,7 @@ Future<void> showPuzzleSettings(
     listenable: model,
     builder: (context, _) => Column(
       mainAxisSize: MainAxisSize.min,
-      children: helperSwitches(model, view),
+      children: helperSwitches(l10n, model, view),
     ),
   );
   if (MediaQuery.sizeOf(context).width >= wideScreen) {

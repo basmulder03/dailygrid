@@ -58,7 +58,7 @@ Widget _helpers(
           puzzleName(AppLocalizations.of(context), view.kind),
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        ...helperSwitches(model, view),
+        ...helperSwitches(AppLocalizations.of(context), model, view),
       ],
   ],
 );

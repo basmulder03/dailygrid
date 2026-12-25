@@ -7,6 +7,7 @@ import '../core/crowns_kind.dart';
 import '../core/grid.dart';
 import '../core/grid_rules.dart';
 import '../core/puzzle.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'board_colors.dart';
 import 'grid_board.dart';
@@ -129,7 +130,7 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
   PuzzleAccent get accent => PuzzleAccent.crowns;
 
   @override
-  List<String> get howTo => const [
+  List<String> howTo(AppLocalizations l10n) => const [
     'Crowns is a square grid split into coloured regions, each with a letter '
         'in its first cell and a thick border. Easy is 6 by 6 with six '
         'regions, medium 7 by 7, hard 8 by 8.',
@@ -209,10 +210,11 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
     );
   }
 
-  static const _autoCrossHelper = PlayHelper(
+  static final _autoCrossHelper = PlayHelper(
     'auto_cross',
-    'Cross out cells a crown rules out',
-    'Shows a quiet cross in the empty cells that share a row, column or '
+    (_) => 'Cross out cells a crown rules out',
+    (_) =>
+        'Shows a quiet cross in the empty cells that share a row, column or '
         'region with a crown you placed, or touch it. It only follows your '
         'own crowns, never the solution, and is not a note or a mistake.',
   );
@@ -221,7 +223,7 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
   bool get hostsGameActions => true;
 
   @override
-  List<PlayHelper> get helpers => const [_autoCrossHelper];
+  List<PlayHelper> get helpers => [_autoCrossHelper];
 
   GridStyle _style(GridRules rules) {
     final regions = (rules as CrownsRules).regions;

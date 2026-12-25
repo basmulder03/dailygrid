@@ -6,6 +6,7 @@ import 'package:dailygrid/core/grid.dart';
 import 'package:dailygrid/core/grid_rules.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/data/app_model.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,7 +58,10 @@ void gridWidgetTests(
     await open(tester, model);
     final title = find.text('How to play ${kind.title}');
     expect(title, findsOneWidget);
-    expect(find.text(view.howTo.first), findsOneWidget);
+    expect(
+      find.text(view.howTo(lookupAppLocalizations(const Locale('en'))).first),
+      findsOneWidget,
+    );
     expect(find.textContaining('20 s per mistake'), findsOneWidget);
     await tapAndSettle(tester, find.text('Got it'));
     expect(title, findsNothing);

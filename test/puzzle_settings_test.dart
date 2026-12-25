@@ -6,6 +6,7 @@ import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/bridges_view.dart';
 import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
@@ -66,8 +67,16 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byType(SwitchListTile), findsNWidgets(5));
     for (final helper in const SudokuView().helpers) {
-      expect(find.text(helper.title), findsOneWidget);
-      expect(find.text(helper.description), findsOneWidget);
+      expect(
+        find.text(helper.title(lookupAppLocalizations(const Locale('en')))),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          helper.description(lookupAppLocalizations(const Locale('en'))),
+        ),
+        findsOneWidget,
+      );
     }
   });
 
@@ -84,8 +93,16 @@ void main() {
     await tapAndSettle(tester, _settings);
     expect(find.byType(SwitchListTile), findsNWidgets(1));
     for (final helper in const CrownsView().helpers) {
-      expect(find.text(helper.title), findsOneWidget);
-      expect(find.text(helper.description), findsOneWidget);
+      expect(
+        find.text(helper.title(lookupAppLocalizations(const Locale('en')))),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          helper.description(lookupAppLocalizations(const Locale('en'))),
+        ),
+        findsOneWidget,
+      );
     }
     final tile = find.widgetWithText(
       SwitchListTile,

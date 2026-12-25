@@ -25,16 +25,12 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
   PuzzleAccent get accent => PuzzleAccent.lightsOut;
 
   @override
-  List<String> get howTo => const [
-    'Lights Out is a square of 25 lights. Some are on, some are off.',
-    'Tap a light to flip it together with the lights directly above, below, '
-        'left and right of it: on turns off, and off turns on. Diagonal '
-        'lights do not change. At an edge there are fewer neighbours.',
-    'Goal: turn every light off.',
-    'Undo takes back your last tap and counts as a move. Restart brings back '
-        'the starting board; time and moves carry on.',
-    'Hint marks a light that is part of a shortest way to finish. Each hint '
-        'shown adds 2 moves, whether you fill it in or close it.',
+  List<String> howTo(AppLocalizations l10n) => [
+    l10n.lightsOutHowToBoard,
+    l10n.lightsOutHowToTap,
+    l10n.lightsOutHowToGoal,
+    l10n.lightsOutHowToUndo,
+    l10n.lightsOutHowToHint,
   ];
 
   @override
@@ -45,23 +41,19 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
     // A 3 by 3 piece of a board, before and after tapping the middle.
     const before = {0, 1, 3, 4};
     const after = {0, 5, 7};
+    final l10n = AppLocalizations.of(context);
     return Semantics(
-      label:
-          'Example: tapping the middle light flips it and its four '
-          'neighbours. The lit corner is diagonal, so it stays on.',
+      label: l10n.lightsOutExampleLabel,
       excludeSemantics: true,
-      child: const Column(
+      child: Column(
         children: [
-          Text('Tap the middle light', textAlign: TextAlign.center),
-          SizedBox(height: 8),
-          _Example(lit: before, tapped: 4),
-          Icon(Icons.arrow_downward),
-          _Example(lit: after),
-          SizedBox(height: 8),
-          Text(
-            'Five lights flipped. The corner stayed on.',
-            textAlign: TextAlign.center,
-          ),
+          Text(l10n.lightsOutExampleQuestion, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          const _Example(lit: before, tapped: 4),
+          const Icon(Icons.arrow_downward),
+          const _Example(lit: after),
+          const SizedBox(height: 8),
+          Text(l10n.lightsOutExampleAnswer, textAlign: TextAlign.center),
         ],
       ),
     );
