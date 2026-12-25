@@ -983,5 +983,263 @@
         "type": "String"
       }
     }
+  },
+  "hintCrownsSingleBody": "{unit, select, row{Every other cell of row {name} is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of row {name} goes in {place}.} column{Every other cell of column {name} is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of column {name} goes in {place}.} other{Every other cell of region {name} is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of region {name} goes in {place}.}}",
+  "@hintCrownsSingleBody": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintCrownsConfinementBody": "{unit, select, row{A crown of row {name} has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside row {name} that loses its crown option (lightly highlighted). So no crown goes in those cells. This pattern only rules cells out. The selected cell, {place}, is where the solver's chain of steps ends up: Fill it in places a crown there.} column{A crown of column {name} has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside column {name} that loses its crown option (lightly highlighted). So no crown goes in those cells. This pattern only rules cells out. The selected cell, {place}, is where the solver's chain of steps ends up: Fill it in places a crown there.} other{A crown of region {name} has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside region {name} that loses its crown option (lightly highlighted). So no crown goes in those cells. This pattern only rules cells out. The selected cell, {place}, is where the solver's chain of steps ends up: Fill it in places a crown there.}}",
+  "@hintCrownsConfinementBody": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintCrownsUnits": "{unit, select, row{{count, plural, =2{row {first}, row {second}} other{row {first}, row {second}, row {third}}}} column{{count, plural, =2{column {first}, column {second}} other{column {first}, column {second}, column {third}}}} other{{count, plural, =2{region {first}, region {second}} other{region {first}, region {second}, region {third}}}}}",
+  "@hintCrownsUnits": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "third": {
+        "type": "String"
+      }
+    }
+  },
+  "hintCrownsGroupBody": "The crowns of {units} can only go in the strongly highlighted cells, which lie in {others}, one crown in each. So no other open cell of those (lightly highlighted) holds a crown, and this step rules it out there. This pattern only rules cells out. The selected cell, {place}, is where the solver's chain of steps ends up: Fill it in places a crown there.",
+  "@hintCrownsGroupBody": {
+    "placeholders": {
+      "units": {
+        "type": "String"
+      },
+      "others": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintMinesFlagBody": "{number, select, none{There is no mine under the flag in {place}. Remove the flag before you go on.} other{There is no mine under the flag in {place}. The highlighted {number} next to it has too many flags and mines around it. Remove the flag before you go on.}}",
+  "@hintMinesFlagBody": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintMinesBeyondBody": "The next step needs a pattern that this hint does not explain. In the solution, {place} has no mine.",
+  "@hintMinesBeyondBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintOneNumberTitle": "One number",
+  "hintMinesSingleSafeBody": "The {number} in {at} already touches {found, plural, =1{1 known mine} other{{found} known mines}} (strongly highlighted), so no other cell around it has one. So {place} is safe.",
+  "@hintMinesSingleSafeBody": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "at": {
+        "type": "String"
+      },
+      "found": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintMinesSingleMineBody": "{found, plural, =0{{covered, plural, =1{The {number} in {at} touches exactly 1 covered cell, so each of those is a mine, including {place}.} other{The {number} in {at} touches exactly {covered} covered cells, so each of those is a mine, including {place}.}}} other{{covered, plural, =1{The {number} in {at} touches {found, plural, =1{1 known mine} other{{found} known mines}} (strongly highlighted) and exactly 1 other covered cell, so each of those is a mine, including {place}.} other{The {number} in {at} touches {found, plural, =1{1 known mine} other{{found} known mines}} (strongly highlighted) and exactly {covered} other covered cells, so each of those is a mine, including {place}.}}}}",
+  "@hintMinesSingleMineBody": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "at": {
+        "type": "String"
+      },
+      "found": {
+        "type": "int"
+      },
+      "covered": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintTwoNumbersTitle": "Two numbers",
+  "hintThreeNumbersTitle": "Three numbers",
+  "hintMinesLeftTitle": "Mines left",
+  "hintNumbersTogetherTitle": "Numbers together",
+  "hintMinesTryBody": "{counted, select, yes{{verdict, select, mine{Try every way of placing mines in cells that are not open, so that the board has {total, plural, =1{1 mine} other{{total} mines}} in all, the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, {place} is a mine.} other{Try every way of placing mines in cells that are not open, so that the board has {total, plural, =1{1 mine} other{{total} mines}} in all, the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, {place} is safe.}}} other{{verdict, select, mine{Try every way of placing mines in cells that are not open, so that the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, {place} is a mine.} other{Try every way of placing mines in cells that are not open, so that the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, {place} is safe.}}}}",
+  "@hintMinesTryBody": {
+    "placeholders": {
+      "counted": {
+        "type": "String"
+      },
+      "verdict": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintBridgesConflictBody": "{over, select, yes{{count, plural, =1{There is 1 bridge on the line from {here} to {there}, more than the solution has, and an island there has more bridges than its number. Take it off before you go on.} other{There are {count} bridges on the line from {here} to {there}, more than the solution has, and an island there has more bridges than its number. Take one or both off before you go on.}}} other{{count, plural, =1{There is 1 bridge on the line from {here} to {there}, more than the solution has. Take it off before you go on.} other{There are {count} bridges on the line from {here} to {there}, more than the solution has. Take one or both off before you go on.}}}}",
+  "@hintBridgesConflictBody": {
+    "placeholders": {
+      "over": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "here": {
+        "type": "String"
+      },
+      "there": {
+        "type": "String"
+      }
+    }
+  },
+  "hintBridgesBeyondBody": "The next step needs a pattern that this hint does not explain. The solution has {count, plural, =1{1 bridge} other{{count} bridges}} on the line from {here} to {there}.",
+  "@hintBridgesBeyondBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "here": {
+        "type": "String"
+      },
+      "there": {
+        "type": "String"
+      }
+    }
+  },
+  "hintOnlyLinkTitle": "Only link",
+  "hintBridgesCutBody": "All islands must be connected, and the line from {here} to {there} is the only one still open between the highlighted islands on one side and the rest. So it must have at least {count, plural, =1{1 bridge} other{{count} bridges}}.",
+  "@hintBridgesCutBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "here": {
+        "type": "String"
+      },
+      "there": {
+        "type": "String"
+      }
+    }
+  },
+  "hintIslandCountTitle": "Island count",
+  "hintNeighbourLimitsTitle": "Neighbour limits",
+  "hintClosedGroupTitle": "Closed group",
+  "hintBridgesCountBody": "{others, plural, =0{The {number} at {here} needs {need} more. Its other lines can take none. A line holds two; a full island or a crossing bridge closes it. So the line to {there} must have at least {count, plural, =1{1 bridge} other{{count} bridges}}.} other{The {number} at {here} needs {need} more. Its other lines can take at most {others} more. A line holds two; a full island or a crossing bridge closes it. So the line to {there} must have at least {count, plural, =1{1 bridge} other{{count} bridges}}.}}",
+  "@hintBridgesCountBody": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "here": {
+        "type": "String"
+      },
+      "need": {
+        "type": "int"
+      },
+      "others": {
+        "type": "int"
+      },
+      "there": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hintBridgesCapacityBody": "{others, plural, =0{The {number} at {here} needs {need} more. Its other lines can take none. A line also takes no more than the island at its other end still needs, and two 1s are never joined, nor two 2s twice, as the pair would be cut off. So the line to {there} must have at least {count, plural, =1{1 bridge} other{{count} bridges}}.} other{The {number} at {here} needs {need} more. Its other lines can take at most {others} more. A line also takes no more than the island at its other end still needs, and two 1s are never joined, nor two 2s twice, as the pair would be cut off. So the line to {there} must have at least {count, plural, =1{1 bridge} other{{count} bridges}}.}}",
+  "@hintBridgesCapacityBody": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "here": {
+        "type": "String"
+      },
+      "need": {
+        "type": "int"
+      },
+      "others": {
+        "type": "int"
+      },
+      "there": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hintBridgesGroupBody": "{others, plural, =0{The {number} at {here} needs {need} more. Its other lines can take none. A line also takes no bridges that would finish a group of islands cut off from the rest, counting the neighbours' numbers too. So the line to {there} must have at least {count, plural, =1{1 bridge} other{{count} bridges}}.} other{The {number} at {here} needs {need} more. Its other lines can take at most {others} more. A line also takes no bridges that would finish a group of islands cut off from the rest, counting the neighbours' numbers too. So the line to {there} must have at least {count, plural, =1{1 bridge} other{{count} bridges}}.}}",
+  "@hintBridgesGroupBody": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "here": {
+        "type": "String"
+      },
+      "need": {
+        "type": "int"
+      },
+      "others": {
+        "type": "int"
+      },
+      "there": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
