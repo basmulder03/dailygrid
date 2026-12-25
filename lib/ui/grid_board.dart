@@ -900,7 +900,10 @@ class _GridBoardState extends State<GridBoard> {
                             ),
                     ),
                     textStyle: const WidgetStatePropertyAll(
-                      TextStyle(fontWeight: FontWeight.w900),
+                      TextStyle(
+                        fontFamily: 'Nunito',
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   )
                 : keyButtonStyle,

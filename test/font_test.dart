@@ -1,10 +1,41 @@
 import 'package:dailygrid/main.dart' show registerFontLicence;
 import 'package:dailygrid/ui/app.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('button labels resolve to Nunito', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: dailygridTheme(Brightness.light),
+        home: Scaffold(
+          body: Column(
+            children: [
+              FilledButton(onPressed: () {}, child: const Text('Filled')),
+              OutlinedButton(onPressed: () {}, child: const Text('Outlined')),
+              TextButton(onPressed: () {}, child: const Text('Text')),
+              SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(value: 1, label: Text('Segment')),
+                ],
+                selected: const {1},
+                onSelectionChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    for (final label in ['Filled', 'Outlined', 'Text', 'Segment']) {
+      final finder = find.text(label);
+      expect(finder, findsOneWidget);
+      final style = DefaultTextStyle.of(tester.element(finder)).style;
+      expect(style.fontFamily, 'Nunito', reason: label);
+    }
+  });
 
   test('the theme sets Nunito in both brightnesses', () {
     for (final brightness in Brightness.values) {

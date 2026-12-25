@@ -18,7 +18,7 @@ ButtonStyle _base(ColorScheme colors) => ButtonStyle(
   tapTargetSize: MaterialTapTargetSize.padded,
   shape: WidgetStatePropertyAll(_shape()),
   textStyle: const WidgetStatePropertyAll(
-    TextStyle(fontWeight: FontWeight.w600),
+    TextStyle(fontFamily: 'Nunito', fontWeight: FontWeight.w600),
   ),
   side: WidgetStateProperty.resolveWith(
     (states) => states.contains(WidgetState.focused)
