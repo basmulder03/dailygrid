@@ -97,12 +97,17 @@ ThemeData dailygridTheme(Brightness brightness) => withButtonThemes(
   ),
 );
 
+/// The languages the app ships. Not [AppLocalizations.supportedLocales], which
+/// also has the pseudo-locale `en_XA`.
+const shippedLocales = [Locale('en')];
+
 class DailygridApp extends StatefulWidget {
   const DailygridApp({
     super.key,
     required this.model,
     this.puzzles = puzzleViews,
     this.pregenerate = true,
+    this.locale,
   });
 
   final AppModel model;
@@ -116,6 +121,9 @@ class DailygridApp extends StatefulWidget {
 
   /// Whether to make the coming puzzles in the background.
   final bool pregenerate;
+
+  /// Null follows the device; a test sets the pseudo-locale.
+  final Locale? locale;
 
   @override
   State<DailygridApp> createState() => _DailygridAppState();
@@ -178,7 +186,10 @@ class _DailygridAppState extends State<DailygridApp>
     builder: (context, _) => MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      locale: widget.locale,
+      supportedLocales: widget.locale == null
+          ? shippedLocales
+          : [widget.locale!],
       theme: dailygridTheme(Brightness.light),
       darkTheme: dailygridTheme(Brightness.dark),
       themeMode: switch (widget.model.theme) {
