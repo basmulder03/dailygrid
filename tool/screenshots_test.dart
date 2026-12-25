@@ -117,6 +117,7 @@ Future<void> _shoot(
   Brightness brightness,
   String name, {
   PuzzleKind<Object?, GridMove>? board,
+  bool noting = false,
 }) async {
   // Tests draw shadows as solid outlines and would show the debug banner.
   debugDisableShadows = false;
@@ -165,6 +166,9 @@ Future<void> _shoot(
       find.byKey(ValueKey('difficulty-${_difficulty.name}')),
     );
   }
+  if (noting) {
+    await tapAndSettle(tester, find.byTooltip('Notes'));
+  }
   await _capture(tester, '$name-${brightness.name}');
   // Leave the game screen, so that its timers stop.
   await tester.pumpWidget(const SizedBox());
@@ -179,6 +183,15 @@ void main() {
     });
     testWidgets('sudoku, ${brightness.name}', (tester) async {
       await _shoot(tester, brightness, 'sudoku', board: sudokuKind);
+    });
+    testWidgets('sudoku with Notes on, ${brightness.name}', (tester) async {
+      await _shoot(
+        tester,
+        brightness,
+        'sudoku-notes',
+        board: sudokuKind,
+        noting: true,
+      );
     });
     testWidgets('crowns, ${brightness.name}', (tester) async {
       await _shoot(tester, brightness, 'crowns', board: crownsKind);
