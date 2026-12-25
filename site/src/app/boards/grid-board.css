@@ -1,0 +1,113 @@
+:host {
+  display: block;
+  max-width: 30rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--size), 1fr);
+  aspect-ratio: 1;
+  border: 2px solid var(--on-surface);
+  container-type: inline-size;
+  user-select: none;
+}
+
+.grid button {
+  font: inherit;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0 solid var(--outline);
+  border-width: 0 1px 1px 0;
+  background: var(--fill, var(--surface));
+  color: var(--primary);
+  font-size: calc(55cqw / var(--size));
+}
+
+.grid button:focus-visible {
+  outline-offset: -5px;
+}
+
+.grid .given {
+  background: var(--surface-container-highest);
+  color: var(--on-surface);
+  font-weight: 800;
+}
+
+.grid button.right {
+  border-right: 2px solid var(--on-surface);
+}
+
+.grid button.bottom {
+  border-bottom: 2px solid var(--on-surface);
+}
+
+.grid .focus {
+  background: var(--hint-focus-fill);
+  color: var(--hint-ink);
+  box-shadow: inset 0 0 0 1px var(--hint-ink);
+}
+
+.grid .evidence {
+  background: var(--hint-evidence-fill);
+  color: var(--hint-ink);
+  box-shadow: inset 0 0 0 3px var(--hint-ink);
+}
+
+.grid .selected {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  box-shadow: inset 0 0 0 3px var(--primary);
+}
+
+/* Crowns cells keep their region's fill; the states add a ring. */
+.grid.crowns button {
+  border-color: var(--region-line);
+  background: var(--fill);
+  color: var(--region-ink);
+}
+
+.grid.crowns button.right {
+  border-right: 3px solid var(--on-surface);
+}
+
+.grid.crowns button.bottom {
+  border-bottom: 3px solid var(--on-surface);
+}
+
+.grid.crowns .focus {
+  box-shadow: inset 0 0 0 2px var(--region-ink);
+}
+
+.grid.crowns .evidence {
+  box-shadow: inset 0 0 0 3px var(--region-ink);
+}
+
+.grid.crowns .selected {
+  box-shadow: inset 0 0 0 3px var(--primary);
+}
+
+svg {
+  width: 70%;
+  height: 70%;
+  fill: currentColor;
+}
+
+.cross {
+  stroke: currentColor;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.letter {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: calc(22cqw / var(--size));
+  font-weight: 800;
+  line-height: 1;
+}
