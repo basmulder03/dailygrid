@@ -1,0 +1,19 @@
+{
+  "locale": "en-US",
+  "translations": {
+    "title.home": "Dailygrid",
+    "title.guides": "Guides - Dailygrid",
+    "title.solvers": "Solvers - Dailygrid",
+    "title.walkthroughs": "Walkthroughs - Dailygrid",
+    "nav.label": "Main",
+    "nav.home": "Home",
+    "nav.guides": "Guides",
+    "nav.solvers": "Solvers",
+    "nav.walkthroughs": "Walkthroughs",
+    "guides.heading": "Guides",
+    "page.placeholder": "Coming soon.",
+    "home.heading": "Dailygrid",
+    "solvers.heading": "Solvers",
+    "walkthroughs.heading": "Walkthroughs"
+  }
+}
