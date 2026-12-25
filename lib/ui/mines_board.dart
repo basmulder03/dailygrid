@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/grid.dart';
 import '../core/hint.dart';
@@ -11,9 +13,12 @@ import 'game_actions.dart';
 import 'hint_panel.dart';
 
 /// The Mines grid, the count of mines left and the action row, which an open
-/// hint covers with its panel. A tap opens a cell, or flags it in flag mode; a
-/// long press always flags. Not a square grid with keys, so it does not use
+/// hint covers with its panel. A tap opens a cell; a short hold flags or
+/// unflags it. Not a square grid with keys, so it does not use
 /// `GridBoard`.
+/// How long a finger rests on a cell to flag it.
+const _holdToFlag = Duration(milliseconds: 300);
+
 class MinesBoard extends StatefulWidget {
   const MinesBoard({
     super.key,
@@ -33,8 +38,6 @@ class MinesBoard extends StatefulWidget {
 }
 
 class _MinesBoardState extends State<MinesBoard> {
-  bool _flagging = false;
-
   void _move(GridMove move) {
     widget.onMove(move);
     setState(() {});
@@ -76,13 +79,6 @@ class _MinesBoardState extends State<MinesBoard> {
         const SizedBox(height: 8),
         ActionRow(
           children: [
-            IconButton.filledTonal(
-              tooltip: AppLocalizations.of(context).flagModeTooltip,
-              isSelected: _flagging,
-              icon: const Icon(Icons.flag_outlined),
-              selectedIcon: const Icon(Icons.flag),
-              onPressed: () => setState(() => _flagging = !_flagging),
-            ),
             if (showHint != null)
               IconButton.outlined(
                 tooltip: AppLocalizations.of(context).hintTooltip,
@@ -150,12 +146,14 @@ class _MinesBoardState extends State<MinesBoard> {
       hintEvidence: evidence,
     );
     final line = BorderSide(color: minesLine(colors, open: !hidden));
-    void flag() => _move(GridMove.note(cell, 1));
+    void flag() {
+      HapticFeedback.mediumImpact();
+      _move(GridMove.note(cell, 1));
+    }
+
     final active = hidden && !hinted && !widget.readOnly;
-    final tap = !active
+    final tap = !active || flagged
         ? null
-        : _flagging
-        ? flag
         : () => _move(GridMove.enter(cell, 1));
     final l10n = AppLocalizations.of(context);
     return Semantics(
@@ -183,12 +181,31 @@ class _MinesBoardState extends State<MinesBoard> {
       ]),
       onTap: tap,
       onLongPress: active ? flag : null,
+      onLongPressHint: !active
+          ? null
+          : flagged
+          ? l10n.mineUnflagHint
+          : l10n.mineFlagHint,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: RawGestureDetector(
         key: ValueKey('cell-$cell'),
         behavior: HitTestBehavior.opaque,
-        onTap: tap,
-        onLongPress: active ? flag : null,
+        gestures: {
+          if (tap != null)
+            TapGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                  TapGestureRecognizer.new,
+                  (recognizer) => recognizer.onTap = tap,
+                ),
+          if (active)
+            LongPressGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<
+                  LongPressGestureRecognizer
+                >(
+                  () => LongPressGestureRecognizer(duration: _holdToFlag),
+                  (recognizer) => recognizer.onLongPress = flag,
+                ),
+        },
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: look.background,

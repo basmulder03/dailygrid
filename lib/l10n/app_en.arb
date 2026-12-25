@@ -477,7 +477,6 @@
   "playAgain": "Play again",
   "hintTooltip": "Hint",
   "notesTooltip": "Notes",
-  "flagModeTooltip": "Flag mode",
   "listPair": "{first}, {rest}",
   "@listPair": {
     "placeholders": {
@@ -634,6 +633,8 @@
   },
   "mineFlagged": "flagged",
   "mineHidden": "hidden",
+  "mineFlagHint": "flag",
+  "mineUnflagHint": "remove flag",
   "mineMistake": "mine, mistake",
   "minesAround": "{count, plural, one{{count} mine around} other{{count} mines around}}",
   "@minesAround": {
@@ -745,7 +746,7 @@
   "crownsAutoCrossDescription": "Shows a quiet cross in the empty cells that share a row, column or region with a crown you placed, or touch it. It only follows your own crowns, never the solution, and is not a note or a mistake.",
   "minesHowToBoard": "Mines is a grid of covered cells, some of which hide a mine. Easy is 8 by 8 with 10 mines, medium 8 by 10 with 15, hard 9 by 11 with 20.",
   "minesHowToGoal": "Goal: open every cell that has no mine. A number says how many mines are in the cells around it, corners included. Some cells are open from the start, and from there you never need to guess.",
-  "minesHowToTap": "Tap a cell to open it. Long press to flag a cell you think is a mine, or turn on Flag mode and tap. A flagged cell cannot be opened until you remove the flag.",
+  "minesHowToTap": "Tap a cell to open it. Press and hold to flag a cell you think is a mine, and hold again to remove the flag. Tapping a flagged cell does nothing.",
   "minesHowToMistake": "Opening a mine counts as one mistake, and the game goes on.",
   "minesHowToHint": "Hint explains a cell that logic can decide, or points at a wrong flag. Fill it in then opens the cell, or flags it if it is a mine, and locks it. A hint counts when it is shown. The scoreboard adds 60 s to your time for each hint and 20 s for each mistake.",
   "minesHowToUndo": "Undo only takes back flags you placed: an opened cell stays open. Restart covers your cells again and removes your flags, but keeps hinted cells. Neither lowers your time, mistakes or hints.",

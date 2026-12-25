@@ -138,7 +138,8 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
 - A grid of covered cells, some hiding a mine. Easy is 8x8 with 10 mines, medium 8x10 with 15, hard 9x11 with 20.
   Goal: open every cell that has no mine. A number counts the mines in the cells around it. Some cells are open from
   the start, and from there the puzzle never needs a guess.
-- Tap a cell to open it; long press, or Flag mode, flags a cell you think is a mine. A flag protects its cell.
+- Tap a cell to open it; press and hold (about 300 ms, with haptic feedback) flags or unflags a cell you think is a
+  mine. A flag protects its cell: tapping it does nothing.
   Opening a mine is one mistake and the game goes on.
 - Hint explains the next cell logic can decide, or a wrong flag, with the cells it rests on. Fill it in opens a safe
   cell or flags a mine, and locks it. Undo takes back only your own flags; restart keeps hinted cells. The scoreboard

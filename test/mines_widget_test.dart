@@ -14,6 +14,7 @@ import 'package:dailygrid/ui/game_actions.dart';
 import 'package:dailygrid/ui/hint_panel.dart';
 import 'package:dailygrid/ui/mines_board.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -143,26 +144,87 @@ void main() {
     },
   );
 
-  testWidgets('long press and flag mode flag and unflag; a flag protects', (
-    tester,
-  ) async {
+  testWidgets('a short hold flags and unflags without opening', (tester) async {
     final semantics = tester.ensureSemantics();
+    final haptics = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics.add(call.arguments);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     final rules = MinesRules(_puzzle);
     final results = <MoveResult>[];
     await _pumpBoard(tester, rules, results: results);
-    await tester.longPress(_cell(_mine));
-    await tester.pump();
-    expect(_label(tester, _mine), endsWith('flagged'));
-    expect(find.text('Mines left: 9'), findsOneWidget);
+    expect(find.byTooltip('Flag mode'), findsNothing);
+    for (final flagged in [true, false]) {
+      final gesture = await tester.startGesture(tester.getCenter(_cell(_mine)));
+      await tester.pump(const Duration(milliseconds: 350));
+      // Already done while the finger is still down.
+      expect(rules.isFlagged(_mine), flagged);
+      await gesture.up();
+      await tester.pump();
+      expect(rules.isFlagged(_mine), flagged);
+      expect(rules.view[_mine], minesHidden);
+    }
+    expect(results, [MoveResult.applied, MoveResult.applied]);
+    expect(haptics, hasLength(2));
+    semantics.dispose();
+  });
+
+  testWidgets('a tap on a flagged cell does nothing', (tester) async {
+    final rules = MinesRules(_puzzle)..apply(GridMove.note(_mine, 1));
+    final results = <MoveResult>[];
+    await _pumpBoard(tester, rules, results: results);
     await _tap(tester, _cell(_mine));
-    expect(results.last, MoveResult.ignored);
-    await _tap(tester, find.byTooltip('Flag mode'));
-    await _tap(tester, _cell(_mine));
-    expect(rules.isFlagged(_mine), isFalse);
-    await _tap(tester, _cell(_mine));
+    expect(results, isEmpty);
     expect(rules.isFlagged(_mine), isTrue);
-    expect(rules.undo(), isTrue);
-    expect(rules.isFlagged(_mine), isFalse);
+  });
+
+  testWidgets('a press with a little drift still opens', (tester) async {
+    final rules = MinesRules(_puzzle);
+    await _pumpBoard(tester, rules);
+    final move = const MinesV1().solve(_puzzle)!.first;
+    final gesture = await tester.startGesture(
+      tester.getCenter(_cell(move.cell)),
+    );
+    await tester.pump(const Duration(milliseconds: 150));
+    await gesture.moveBy(const Offset(6, 10));
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesture.up();
+    await tester.pump();
+    expect(rules.view[move.cell], isNot(minesHidden));
+  });
+
+  testWidgets('a screen reader can flag and unflag', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final rules = MinesRules(_puzzle);
+    await _pumpBoard(tester, rules);
+    for (final hint in ['flag', 'remove flag']) {
+      final node = tester.getSemantics(_cell(_mine));
+      expect(
+        node,
+        matchesSemantics(
+          label: node.label,
+          isButton: true,
+          hasTapAction: hint == 'flag',
+          hasLongPressAction: true,
+          onLongPressHint: hint,
+        ),
+      );
+      tester.semantics.longPress(find.semantics.byLabel(node.label));
+      await tester.pump();
+      expect(rules.isFlagged(_mine), hint == 'flag');
+    }
     semantics.dispose();
   });
 
@@ -206,9 +268,9 @@ void main() {
     await _pumpBoard(tester, MinesRules(hard), textScale: 2);
     expect(tester.takeException(), isNull);
     final buttons = find.byType(IconButton);
-    expect(buttons, findsNWidgets(4));
+    expect(buttons, findsNWidgets(3));
     final tops = {
-      for (var i = 0; i < 4; i++) tester.getTopLeft(buttons.at(i)).dy,
+      for (var i = 0; i < 3; i++) tester.getTopLeft(buttons.at(i)).dy,
     };
     expect(tops, hasLength(1));
     expect(tester.getRect(buttons.last).right, lessThanOrEqualTo(360));

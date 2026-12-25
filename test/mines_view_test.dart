@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final tops = <double>{};
-    for (final tooltip in ['Flag mode', 'Hint', 'Undo', 'Restart']) {
+    for (final tooltip in ['Hint', 'Undo', 'Restart']) {
       final button = find.byTooltip(tooltip);
       expect(button, findsOneWidget);
       tops.add(tester.getCenter(button).dy);
