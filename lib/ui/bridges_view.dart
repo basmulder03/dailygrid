@@ -29,56 +29,44 @@ class BridgesView extends PuzzleView<BridgesPuzzle, BridgeMove> {
   PuzzleAccent get accent => PuzzleAccent.bridges;
 
   @override
-  List<String> howTo(AppLocalizations l10n) => const [
-    'Bridges is a sea of numbered islands. Easy is 7 by 7, medium 9 by 9, '
-        'hard 10 by 10.',
-    'Goal: join the islands with straight bridges, across or down, so that '
-        'each island has as many bridges as its number. At most two bridges '
-        'join the same pair, bridges never cross, and in the end you can get '
-        'from every island to every other. There is one solution, and you '
-        'never need to guess.',
-    'Tap between two islands to change the bridges there: one, two, none. Or '
-        'drag from an island towards its neighbour to add one.',
-    'A mistake is an island with more bridges than its number, or a group of '
-        'full islands cut off from the rest. It is marked and counted once, '
-        'only if it is still so about 1 second later or when you go to another '
-        'line. Hint explains the next bridge logic can find; Fill it in then '
-        'builds it and locks it there. A hint counts when it is shown.',
-    'Undo takes back your last change. Restart clears your bridges and keeps '
-        'hinted ones. Neither lowers your time, mistakes or hints.',
+  List<String> howTo(AppLocalizations l10n) => [
+    l10n.bridgesHowToBoard,
+    l10n.bridgesHowToGoal,
+    l10n.bridgesHowToTap,
+    l10n.bridgesHowToMistake,
+    l10n.bridgesHowToUndo,
   ];
 
   @override
-  Widget example(BuildContext context) => Semantics(
-    label:
-        'Example: an island numbered 2 with one bridge to the island on its '
-        'right and one to the island below, each numbered 1.',
-    excludeSemantics: true,
-    child: Column(
-      children: [
-        const Text('The 2 has two bridges.', textAlign: TextAlign.center),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: 120,
-          height: 120,
-          child: CustomPaint(
-            painter: _BridgesPainter(
-              map: bridgesMapOf('2.1...1..'),
-              bridges: const [1, 1],
-              colors: Theme.of(context).colorScheme,
+  Widget example(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      label: l10n.bridgesExampleLabel,
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          Text(l10n.bridgesExampleAnswer, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: 120,
+            height: 120,
+            child: CustomPaint(
+              painter: _BridgesPainter(
+                map: bridgesMapOf('2.1...1..'),
+                bridges: const [1, 1],
+                colors: Theme.of(context).colorScheme,
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 
   static final _completeHelper = PlayHelper(
     'complete_islands',
-    (_) => 'Dim finished islands',
-    (_) =>
-        'Fades an island once it has as many bridges as its number. It only '
-        'counts your own bridges, never the solution.',
+    (l10n) => l10n.bridgesCompleteTitle,
+    (l10n) => l10n.bridgesCompleteDescription,
   );
 
   @override
@@ -218,9 +206,9 @@ class _BridgesBoardState extends State<BridgesBoard> {
           height: 176,
           width: double.infinity,
           child: open == null
-              ? const Center(
+              ? Center(
                   child: Text(
-                    'Tap between islands, or drag from one.',
+                    AppLocalizations.of(context).bridgesTapPrompt,
                     textAlign: TextAlign.center,
                   ),
                 )

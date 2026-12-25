@@ -24,27 +24,18 @@ class MinesView extends PuzzleView<MinesPuzzle, GridMove> {
   PuzzleAccent get accent => PuzzleAccent.mines;
 
   @override
-  List<String> howTo(AppLocalizations l10n) => const [
-    'Mines is a grid of covered cells, some of which hide a mine. Easy is 8 '
-        'by 8 with 10 mines, medium 8 by 10 with 15, hard 9 by 11 with 20.',
-    'Goal: open every cell that has no mine. A number says how many mines '
-        'are in the cells around it, corners included. Some cells are open '
-        'from the start, and from there you never need to guess.',
-    'Tap a cell to open it. Long press to flag a cell you think is a mine, '
-        'or turn on Flag mode and tap. A flagged cell cannot be opened until '
-        'you remove the flag.',
-    'Opening a mine counts as one mistake, and the game goes on.',
-    'Hint explains a cell that logic can decide, or points at a wrong flag. '
-        'Fill it in then opens the cell, or flags it if it is a mine, and '
-        'locks it. A hint counts when it is shown. The scoreboard adds 60 s '
-        'to your time for each hint and 20 s for each mistake.',
-    'Undo only takes back flags you placed: an opened cell stays open. '
-        'Restart covers your cells again and removes your flags, but keeps '
-        'hinted cells. Neither lowers your time, mistakes or hints.',
+  List<String> howTo(AppLocalizations l10n) => [
+    l10n.minesHowToBoard,
+    l10n.minesHowToGoal,
+    l10n.minesHowToTap,
+    l10n.minesHowToMistake,
+    l10n.minesHowToHint,
+    l10n.minesHowToUndo,
   ];
 
   @override
   Widget example(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     const side = 30.0;
     Widget cell(bool open, String text) {
@@ -70,23 +61,18 @@ class MinesView extends PuzzleView<MinesPuzzle, GridMove> {
     }
 
     return Semantics(
-      label:
-          'Example: an open cell numbered 1 with one covered cell next to it. '
-          'That cell is the mine.',
+      label: l10n.minesExampleLabel,
       excludeSemantics: true,
       child: Column(
         children: [
-          const Text('Where is the mine?', textAlign: TextAlign.center),
+          Text(l10n.minesExampleQuestion, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [cell(true, ' '), cell(true, '1'), cell(false, ' ')],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'The 1 touches only one covered cell, so the mine is there.',
-            textAlign: TextAlign.center,
-          ),
+          Text(l10n.minesExampleAnswer, textAlign: TextAlign.center),
         ],
       ),
     );

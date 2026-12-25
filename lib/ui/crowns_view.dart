@@ -130,32 +130,19 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
   PuzzleAccent get accent => PuzzleAccent.crowns;
 
   @override
-  List<String> howTo(AppLocalizations l10n) => const [
-    'Crowns is a square grid split into coloured regions, each with a letter '
-        'in its first cell and a thick border. Easy is 6 by 6 with six '
-        'regions, medium 7 by 7, hard 8 by 8.',
-    'Goal: place one crown in every row, every column and every region. '
-        'Crowns never touch, not even corner to corner. There is one '
-        'solution, and you never need to guess.',
-    'Tap a cell to change it: empty, cross, crown and empty again. A cross '
-        'is a note for "no crown here" and never a mistake. The keys and '
-        'Notes work too. Hinted cells do not change.',
-    'Swipe from an empty cell to cross out every empty cell you pass, or from '
-        'a cross to erase crosses. Crowns and hinted cells are left alone. One '
-        'Undo takes back the whole swipe.',
-    'A mistake is a crown that shares a row, column or region with another '
-        'crown, or touches one. It is marked and counted once, only if that is '
-        'still so about 1 second later or when you move to another cell. A '
-        'crown that only differs from the solution is neither marked nor '
-        'counted.',
-    'Hint explains the next crown logic can find; Fill it in then places it '
-        'and locks the cell. A hint counts when it is shown.',
-    'Undo takes back your last change. Restart clears your crowns and notes '
-        'and keeps hinted cells. Neither lowers your time, mistakes or hints.',
+  List<String> howTo(AppLocalizations l10n) => [
+    l10n.crownsHowToBoard,
+    l10n.crownsHowToGoal,
+    l10n.crownsHowToTap,
+    l10n.crownsHowToSwipe,
+    l10n.crownsHowToMistake,
+    l10n.crownsHowToHint,
+    l10n.crownsHowToUndo,
   ];
 
   @override
   Widget example(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     final brightness = colors.brightness;
     const side = 30.0;
@@ -176,16 +163,11 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
     }
 
     return Semantics(
-      label:
-          'Example: a crown in the middle of a 3 by 3 block. Every cell around '
-          'it is crossed out, because crowns may not touch.',
+      label: l10n.crownsExampleLabel,
       excludeSemantics: true,
       child: Column(
         children: [
-          const Text(
-            'Where can the next crown not go?',
-            textAlign: TextAlign.center,
-          ),
+          Text(l10n.crownsExampleQuestion, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -201,10 +183,7 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
-            'A crown rules out its row, column, region and the cells around it.',
-            textAlign: TextAlign.center,
-          ),
+          Text(l10n.crownsExampleAnswer, textAlign: TextAlign.center),
         ],
       ),
     );
@@ -212,11 +191,8 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
 
   static final _autoCrossHelper = PlayHelper(
     'auto_cross',
-    (_) => 'Cross out cells a crown rules out',
-    (_) =>
-        'Shows a quiet cross in the empty cells that share a row, column or '
-        'region with a crown you placed, or touch it. It only follows your '
-        'own crowns, never the solution, and is not a note or a mistake.',
+    (l10n) => l10n.crownsAutoCrossTitle,
+    (l10n) => l10n.crownsAutoCrossDescription,
   );
 
   @override
