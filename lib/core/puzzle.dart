@@ -66,6 +66,9 @@ enum MoveResult {
   ignored,
   applied,
 
+  /// Applied as part of the move before it; it does not count again.
+  continued,
+
   /// Applied or refused, and counted as a mistake.
   mistake,
 

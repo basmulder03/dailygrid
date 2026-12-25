@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../core/grid.dart';
@@ -123,6 +124,7 @@ class GridBoard extends StatefulWidget {
     this.helpers = const GridHelpers(),
     this.readOnly = false,
     this.tapCycles = false,
+    this.swipeCrosses = false,
   });
 
   final GridRules rules;
@@ -137,6 +139,10 @@ class GridBoard extends StatefulWidget {
   /// pencil note, if the rules allow notes, then each symbol, and back.
   final bool tapCycles;
 
+  /// A swipe from an empty cell crosses out the empty cells it passes, and one
+  /// from a cross removes crosses. The page does not scroll meanwhile.
+  final bool swipeCrosses;
+
   @override
   State<GridBoard> createState() => _GridBoardState();
 }
@@ -150,6 +156,13 @@ class _GridBoardState extends State<GridBoard> {
 
   /// The explained hint whose target was last selected.
   HintExplanation? _seenHint;
+
+  /// What the swipe under way does: 1 paints crosses, 0 erases them, null
+  /// nothing.
+  int? _swipeValue;
+
+  /// Where the swipe was last, on the grid.
+  Offset _swipeAt = Offset.zero;
 
   @override
   void didChangeDependencies() {
@@ -356,6 +369,75 @@ class _GridBoardState extends State<GridBoard> {
     });
   }
 
+  int? _cellAt(Offset point, double side) {
+    if (point.dx < 0 || point.dy < 0 || point.dx >= side || point.dy >= side) {
+      return null;
+    }
+    final cell = side / style.size;
+    return point.dy ~/ cell * style.size + point.dx ~/ cell;
+  }
+
+  void _swipeStart(Offset point, double side) {
+    _swipeAt = point;
+    _swipeValue = null;
+    final cell = _cellAt(point, side);
+    final game = GameActions.maybeOf(context);
+    if (cell == null ||
+        game?.openHint != null ||
+        rules.isLocked(cell) ||
+        rules.cells[cell] != 0) {
+      return;
+    }
+    // As for a tap, which settles an entry left pending elsewhere.
+    game?.onSelect?.call(cell);
+    _swipeValue = rules.notes[cell] == 0 ? 1 : 0;
+    widget.onMove(GridMove.cross(cell, _swipeValue!));
+    setState(() {
+      _selected = cell;
+      _padDigit = null;
+    });
+  }
+
+  void _swipeTo(Offset point, double side) {
+    final value = _swipeValue;
+    if (value == null || GameActions.maybeOf(context)?.openHint != null) return;
+    // In short steps, so that a fast finger skips no cell.
+    final from = _swipeAt;
+    final steps = ((point - from).distance / (side / style.size / 8)).ceil();
+    for (var i = 1; i <= steps; i++) {
+      final cell = _cellAt(Offset.lerp(from, point, i / steps)!, side);
+      if (cell == null ||
+          rules.isLocked(cell) ||
+          rules.cells[cell] != 0 ||
+          rules.notes[cell] & 1 == value) {
+        continue;
+      }
+      widget.onMove(GridMove.cross(cell, value, join: true));
+      setState(() {});
+    }
+    _swipeAt = point;
+  }
+
+  Widget _swipeable(Widget grid) => LayoutBuilder(
+    builder: (context, constraints) {
+      final side = constraints.maxWidth;
+      return RawGestureDetector(
+        excludeFromSemantics: true,
+        gestures: {
+          if (GameActions.maybeOf(context)?.openHint == null)
+            _Swipe: GestureRecognizerFactoryWithHandlers<_Swipe>(
+              _Swipe.new,
+              (swipe) => swipe
+                ..dragStartBehavior = DragStartBehavior.down
+                ..onStart = ((d) => _swipeStart(d.localPosition, side))
+                ..onUpdate = ((d) => _swipeTo(d.localPosition, side)),
+            ),
+        },
+        child: grid,
+      );
+    },
+  );
+
   String _place(int cell) =>
       'row ${cell ~/ style.size + 1}, column ${cell % style.size + 1}';
 
@@ -412,7 +494,10 @@ class _GridBoardState extends State<GridBoard> {
     if (widget.readOnly) return AspectRatio(aspectRatio: 1, child: grid);
     return Column(
       children: [
-        AspectRatio(aspectRatio: 1, child: grid),
+        AspectRatio(
+          aspectRatio: 1,
+          child: widget.swipeCrosses ? _swipeable(grid) : grid,
+        ),
         if (style.reserveCounts) _countsBar(selected),
         const SizedBox(height: 8),
         if (hint != null && game?.onHint == null)
@@ -826,6 +911,35 @@ class _GridBoardState extends State<GridBoard> {
       ),
     );
   }
+}
+
+/// A drag over the grid. It wins over the page's scrolling, which waits for the
+/// same distance but only upwards or downwards, and leaves a tap to the cell.
+class _Swipe extends PanGestureRecognizer {
+  /// One finger at a time, or the line would jump between two.
+  int? _finger;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      _finger == null && super.isPointerAllowed(event);
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    _finger = event.pointer;
+    super.addAllowedPointer(event);
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {
+    _finger = null;
+    super.didStopTrackingLastPointer(pointer);
+  }
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) => globalDistanceMoved.abs() > (deviceTouchSlop ?? kTouchSlop);
 }
 
 class _Notes extends StatelessWidget {

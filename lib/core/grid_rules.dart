@@ -66,6 +66,9 @@ class GridRules
   final List<int> _cleared = [];
   GridHint? _lastHint;
 
+  /// The history entry that a joining cross adds to.
+  List<int>? _swipe;
+
   List<int> get cells => UnmodifiableListView(_cells);
 
   /// Per cell, bit `value - 1` for every pencil note.
@@ -132,6 +135,7 @@ class GridRules
       return MoveResult.ignored;
     }
     if (isLocked(cell)) return MoveResult.ignored;
+    if (move.action == GridAction.cross) return _cross(move);
     if (move.action == GridAction.note) {
       if (!notesAllowed || value == 0 || _cells[cell] != 0) {
         return MoveResult.ignored;
@@ -153,6 +157,27 @@ class GridRules
       return MoveResult.mistake;
     }
     return MoveResult.applied;
+  }
+
+  /// Crosses are notes, so they leave a pending entry as it is.
+  MoveResult _cross(GridMove move) {
+    final cell = move.cell;
+    if (!notesAllowed ||
+        move.value > 1 ||
+        _cells[cell] != 0 ||
+        _notes[cell] & 1 == move.value) {
+      return MoveResult.ignored;
+    }
+    // Not if anything else has happened since, such as an undo.
+    final join = move.join && identical(_history.lastOrNull, _swipe);
+    if (join) {
+      _swipe!.addAll([cell, _notes[cell]]);
+    } else {
+      _history.add(_swipe = [cell, 0, _notes[cell]]);
+    }
+    _notes[cell] ^= 1;
+    _lastHint = null;
+    return join ? MoveResult.continued : MoveResult.applied;
   }
 
   /// Takes the pencil note [value] off [cell], if it is there. A tidy-up of the
@@ -198,7 +223,21 @@ class GridRules
     _hinted.add(hint.cell);
     if (_pending == hint.cell) _pending = null;
     // Undo must not reach a locked cell.
-    _history.removeWhere((entry) => entry[0] == hint.cell);
+    for (var i = _history.length - 1; i >= 0; i--) {
+      final entry = _history[i];
+      if (entry[0] != hint.cell) continue;
+      // With one symbol (Crowns), more cells in an entry are a swipe: keep
+      // the step for the others.
+      var next = 3;
+      while (next < entry.length && isLocked(entry[next])) {
+        next += 2;
+      }
+      if (symbols == 1 && next < entry.length) {
+        _history[i] = [entry[next], 0, ...entry.sublist(next + 1)];
+      } else {
+        _history.removeAt(i);
+      }
+    }
     _lastHint = hint;
   }
 

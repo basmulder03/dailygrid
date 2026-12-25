@@ -88,6 +88,9 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
   never counts. Each tap is one move and one undo step, and a crown passed through within 1 s is not counted.
   Hinted cells do not change, nor does anything while a hint is open. The crown, erase and Notes keys work too. A
   cell the helper crossed out is still empty, so its first tap stores an X.
+- Swiping from an empty cell (crossed out by the helper counts as empty) stores an X in every empty cell passed;
+  from an X it removes Xs. Crowns and hinted cells are never touched, and a swipe starting on one does nothing.
+  The whole swipe is one move and one undo step, and the page does not scroll with it.
 - A mistake is a crown that shares a row, column or region with another crown, or touches one. It is marked and
   counted, once per cell, only if that is still so about 1 s later or on moving to another cell. A crown that
   merely differs from the solution is neither marked nor counted.
