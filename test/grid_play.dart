@@ -30,6 +30,18 @@ void gridPlayTests(PuzzleKind<Object?, GridMove> kind, {required int symbols}) {
   }
 
   int wrongFor(GridRules rules, int cell) => rules.solution[cell] % symbols + 1;
+  // Rules that defer mistakes count only an entry that breaks a rule.
+  List<int> mistakeCells() {
+    final rules = fresh();
+    return [
+      for (final c in openCells())
+        if (!rules.deferred ||
+            rules
+                .clashes(List.of(rules.cells)..[c] = wrongFor(rules, c), c)
+                .isNotEmpty)
+          c,
+    ];
+  }
 
   Future<(SharedPreferences, AppModel)> start([
     Map<String, Object> values = const {},
@@ -51,9 +63,10 @@ void gridPlayTests(PuzzleKind<Object?, GridMove> kind, {required int symbols}) {
   test('a wrong entry counts once, whatever is undone', () async {
     final (_, model) = await start();
     final s = session(model);
-    final cell = openCells().first;
+    final cell = mistakeCells().first;
     final wrong = wrongFor(rulesOf(s), cell);
     s.press(GridMove.enter(cell, wrong));
+    s.settle();
     expect(s.mistakes, 1);
     expect(rulesOf(s).isWrong(cell), isTrue);
     s.press(GridMove.enter(cell, wrong));
@@ -62,8 +75,10 @@ void gridPlayTests(PuzzleKind<Object?, GridMove> kind, {required int symbols}) {
     s.press(GridMove.enter(cell, wrong));
     s.press(GridMove.enter(cell, 0));
     s.press(GridMove.enter(cell, wrong));
+    s.settle();
     s.restart();
     s.press(GridMove.enter(cell, wrong));
+    s.settle();
     expect(s.mistakes, 1);
     s.press(GridMove.enter(cell, rulesOf(s).solution[cell]));
     expect(s.mistakes, 1);
@@ -123,7 +138,7 @@ void gridPlayTests(PuzzleKind<Object?, GridMove> kind, {required int symbols}) {
     final first = session(model);
     first.press(const GridMove.hint());
     final hinted = rulesOf(first).lastHint!.cell;
-    final cell = openCells().firstWhere((c) => c != hinted);
+    final cell = mistakeCells().firstWhere((c) => c != hinted);
     final wrong = wrongFor(rulesOf(first), cell);
     first.press(GridMove.enter(cell, wrong));
     first.pause();
@@ -138,9 +153,11 @@ void gridPlayTests(PuzzleKind<Object?, GridMove> kind, {required int symbols}) {
     expect(second.canUndo, isTrue);
     second.undo();
     second.press(GridMove.enter(cell, wrong));
+    second.settle();
     expect(second.mistakes, 1);
 
-    for (final c in openCells()) {
+    // The wrong entry first, so no right one clashes with it.
+    for (final c in [cell, ...openCells()]) {
       second.press(GridMove.enter(c, rulesOf(second).solution[c]));
     }
     expect(second.solved, isTrue);
@@ -153,6 +170,7 @@ void gridPlayTests(PuzzleKind<Object?, GridMove> kind, {required int symbols}) {
     expect(second.hints, 0);
     expect(rulesOf(second).isHinted(hinted), isFalse);
     second.press(GridMove.enter(cell, wrong));
+    second.settle();
     expect(second.mistakes, 1);
     expect(second.result!.hints, 1);
   });
@@ -160,7 +178,7 @@ void gridPlayTests(PuzzleKind<Object?, GridMove> kind, {required int symbols}) {
   test('corrupt saves are rejected, counts and all', () async {
     final (prefs, model) = await start();
     final s = session(model);
-    final cell = openCells().first;
+    final cell = mistakeCells().first;
     s.press(GridMove.enter(cell, wrongFor(rulesOf(s), cell)));
     s.pause();
     final good = prefs.getString(key)!;

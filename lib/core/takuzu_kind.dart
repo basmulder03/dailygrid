@@ -79,6 +79,7 @@ class TakuzuKind extends PuzzleKind<TakuzuPuzzle, GridMove> {
     nextHint: takuzuHint,
     explain: explainTakuzu,
     clashes: takuzuClashes,
+    deferred: true,
   );
 
   @override
