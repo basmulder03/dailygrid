@@ -447,6 +447,7 @@ class _BridgesPainter extends CustomPainter {
           text: '${map.numbers[i]}',
           style: TextStyle(
             color: look.foreground,
+            fontFamily: 'Nunito',
             fontSize: cell * 0.5,
             fontWeight: FontWeight.bold,
           ),

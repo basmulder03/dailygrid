@@ -12,6 +12,7 @@ import 'puzzles.dart';
 ThemeData dailygridTheme(Brightness brightness) => withButtonThemes(
   ThemeData(
     useMaterial3: true,
+    fontFamily: 'Nunito',
     colorScheme: ColorScheme.fromSeed(
       seedColor: Colors.indigo,
       brightness: brightness,
