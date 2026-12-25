@@ -568,14 +568,7 @@ class _GridBoardState extends State<GridBoard> {
 
   Widget _actions() => ActionRow(
     children: [
-      if (rules.notesAllowed && !widget.tapCycles)
-        IconButton.filledTonal(
-          tooltip: AppLocalizations.of(context).notesTooltip,
-          isSelected: _noting,
-          icon: const Icon(Icons.edit_outlined),
-          selectedIcon: const Icon(Icons.edit),
-          onPressed: () => setState(() => _noting = !_noting),
-        ),
+      if (rules.notesAllowed && !widget.tapCycles) _notesButton(),
       IconButton.outlined(
         tooltip: AppLocalizations.of(context).hintTooltip,
         icon: const Icon(Icons.lightbulb_outline),
@@ -583,6 +576,36 @@ class _GridBoardState extends State<GridBoard> {
       ),
     ],
   );
+
+  /// Outlined while off; filled, with a check as a cue beyond colour, while on.
+  Widget _notesButton() {
+    final colors = Theme.of(context).colorScheme;
+    final tooltip = AppLocalizations.of(context).notesTooltip;
+    void toggle() => setState(() => _noting = !_noting);
+    return MergeSemantics(
+      child: Semantics(
+        toggled: _noting,
+        child: _noting
+            ? IconButton.filled(
+                tooltip: tooltip,
+                icon: Badge(
+                  // Clear of the pencil.
+                  offset: const Offset(8, -8),
+                  backgroundColor: colors.surface,
+                  largeSize: 14,
+                  label: Icon(Icons.check, size: 10, color: colors.onSurface),
+                  child: const Icon(Icons.edit),
+                ),
+                onPressed: toggle,
+              )
+            : IconButton.outlined(
+                tooltip: tooltip,
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: toggle,
+              ),
+      ),
+    );
+  }
 
   /// What the selected row and column still need, in a strip of fixed height.
   Widget _countsBar(int? selected) {
@@ -998,27 +1021,32 @@ class _Notes extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var row = 0; row < 3; row++)
-        Expanded(
-          child: Row(
-            children: [
-              for (var i = row * 3; i < row * 3 + 3; i++)
-                Expanded(
-                  child: i < symbols.length && notes & (1 << i) != 0
-                      ? FittedBox(
-                          child: Text(
-                            symbols[i],
-                            style: TextStyle(color: color),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-            ],
+  Widget build(BuildContext context) => Padding(
+    // Keeps the digits off the cell's lines.
+    padding: const EdgeInsets.all(3),
+    child: Column(
+      children: [
+        for (var row = 0; row < 3; row++)
+          Expanded(
+            child: Row(
+              children: [
+                for (var i = row * 3; i < row * 3 + 3; i++)
+                  Expanded(
+                    child: i < symbols.length && notes & (1 << i) != 0
+                        ? FittedBox(
+                            child: Text(
+                              symbols[i],
+                              // No line spacing: the digit fills its place.
+                              style: TextStyle(color: color, height: 1),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+              ],
+            ),
           ),
-        ),
-    ],
+      ],
+    ),
   );
 }
 
