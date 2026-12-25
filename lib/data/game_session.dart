@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/calendar_date.dart';
 import '../core/hint.dart';
+import '../core/lights_out_explain.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import 'app_model.dart';
@@ -65,6 +66,9 @@ class GameSession<P, M> extends ChangeNotifier {
   SolveResult? get result => _result;
 
   bool get _penalised => daily.kind.ranking == Ranking.timeWithPenalties;
+
+  /// Where moves are ranked, only a hinted game stores its hints.
+  int? get _storedHints => _penalised || _hints > 0 ? _hints : null;
 
   SolveResult? _storedResult() =>
       model.result(daily.date, daily.difficulty, kind: daily.kind);
@@ -145,7 +149,8 @@ class GameSession<P, M> extends ChangeNotifier {
   }
 
   /// Shows why the next cell can be filled in, or what is wrong. It counts as
-  /// a hint from now on, whatever happens to it next.
+  /// a hint from now on, whatever happens to it next. Where moves are ranked,
+  /// it also adds to them.
   void showHint() {
     final Object explaining = rules;
     if (_solved || _openHint != null || explaining is! ExplainsHints) return;
@@ -153,6 +158,7 @@ class GameSession<P, M> extends ChangeNotifier {
     if (hint == null) return;
     _openHint = hint;
     _hints++;
+    if (!_penalised) _moves += lightsOutHintMoves;
     // Saves too, so the count is kept.
     pause();
     notifyListeners();
@@ -286,7 +292,7 @@ class GameSession<P, M> extends ChangeNotifier {
       elapsedMs: elapsedMs,
       solvedOn: CalendarDate.of(model.clock()),
       mistakes: _penalised ? _mistakes : null,
-      hints: _penalised ? _hints : null,
+      hints: _storedHints,
       rivalsBeaten: rivalCount > 0 ? beaten : null,
       rivalCount: rivalCount > 0 ? rivalCount : null,
     );
@@ -317,7 +323,7 @@ class GameSession<P, M> extends ChangeNotifier {
         elapsedMs: elapsedMs,
         history: saved.history,
         mistakes: _penalised ? _mistakes : null,
-        hints: _penalised ? _hints : null,
+        hints: _storedHints,
       ),
       kind: daily.kind,
     );

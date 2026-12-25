@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/lights_out.dart';
 import '../core/lights_out_kind.dart';
 import '../core/puzzle.dart';
+import 'game_actions.dart';
+import 'hint_panel.dart';
 import 'play_helper.dart';
 import 'puzzle_view.dart';
 
@@ -24,7 +26,12 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
     'Goal: turn every light off.',
     'Undo takes back your last tap and counts as a move. Restart brings back '
         'the starting board; time and moves carry on.',
+    'Hint marks a light that is part of a shortest way to finish. Each hint '
+        'shown adds 2 moves, whether you fill it in or close it.',
   ];
+
+  @override
+  bool get hostsGameActions => true;
 
   @override
   Widget example(BuildContext context) {
@@ -60,6 +67,47 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
     bool Function(PlayHelper helper) isOn,
   ) {
     final lit = (rules as LightsOutRules).board;
+    return Builder(
+      builder: (context) {
+        final game = GameActions.maybeOf(context)!;
+        final open = game.openHint;
+        return Column(
+          children: [
+            _grid(lit, onMove, open?.cell),
+            const SizedBox(height: 8),
+            // The panel covers the actions, so nothing above it moves.
+            SizedBox(
+              height: 176,
+              child: open == null
+                  ? Align(
+                      alignment: Alignment.topCenter,
+                      child: ActionRow(
+                        children: [
+                          IconButton.outlined(
+                            tooltip: 'Hint',
+                            icon: const Icon(Icons.lightbulb_outline),
+                            onPressed: game.onHint,
+                          ),
+                        ],
+                      ),
+                    )
+                  : HintPanel(
+                      hint: open,
+                      onFill: game.onFillHint!,
+                      onClose: game.onCloseHint!,
+                    ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget readOnlyBoard(PuzzleRules<int> rules) =>
+      _grid((rules as LightsOutRules).board, (_) {}, null);
+
+  Widget _grid(int lit, ValueChanged<int> onMove, int? target) {
     return GridView.count(
       crossAxisCount: lightsOutSize,
       mainAxisSpacing: 8,
@@ -71,6 +119,7 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
           _Light(
             cell: cell,
             on: lit & (1 << cell) != 0,
+            target: cell == target,
             onTap: () => onMove(cell),
           ),
       ],
@@ -79,10 +128,18 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
 }
 
 class _Light extends StatelessWidget {
-  const _Light({required this.cell, required this.on, required this.onTap});
+  const _Light({
+    required this.cell,
+    required this.on,
+    required this.target,
+    required this.onTap,
+  });
 
   final int cell;
   final bool on;
+
+  /// The light an open hint is about.
+  final bool target;
   final VoidCallback onTap;
 
   @override
@@ -92,13 +149,23 @@ class _Light extends StatelessWidget {
       button: true,
       label:
           'Row ${cell ~/ lightsOutSize + 1}, '
-          'column ${cell % lightsOutSize + 1}, light ${on ? 'on' : 'off'}',
+          'column ${cell % lightsOutSize + 1}, light ${on ? 'on' : 'off'}'
+          '${target ? ', hint target' : ''}',
       onTap: onTap,
       excludeSemantics: true,
-      child: _Face(on: on, inkKey: ValueKey('cell-$cell'), onTap: onTap),
+      child: Container(
+        foregroundDecoration: target ? _ring(context) : null,
+        child: _Face(on: on, inkKey: ValueKey('cell-$cell'), onTap: onTap),
+      ),
     );
   }
 }
+
+/// The ring that marks a light to tap.
+BoxDecoration _ring(BuildContext context) => BoxDecoration(
+  border: Border.all(color: Theme.of(context).colorScheme.tertiary, width: 3),
+  borderRadius: BorderRadius.circular(14),
+);
 
 /// How one light looks.
 class _Face extends StatelessWidget {
@@ -150,15 +217,7 @@ class _Example extends StatelessWidget {
                 height: 44,
                 padding: const EdgeInsets.all(2),
                 // A ring marks the light to tap.
-                foregroundDecoration: cell == tapped
-                    ? BoxDecoration(
-                        border: Border.all(
-                          color: Theme.of(context).colorScheme.tertiary,
-                          width: 3,
-                        ),
-                        borderRadius: BorderRadius.circular(14),
-                      )
-                    : null,
+                foregroundDecoration: cell == tapped ? _ring(context) : null,
                 child: _Face(on: lit.contains(cell)),
               ),
           ],

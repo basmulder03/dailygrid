@@ -8,7 +8,7 @@ Daily puzzles, generated on the device from a seed and a difficulty. Flutter; An
 - Puzzle contract, hints: every puzzle kind says `explainsHints`, and a kind with hints must explain them: its rules
   implement `ExplainsHints` (`lib/core/hint.dart`) and the explanation is worked out in its own file
   (`<puzzle>_explain.dart`), never inside a frozen solver. This holds for every future puzzle, such as Bridges and
-  Mines, from its first release. Lights Out has no explained hint: its hint stays as it was.
+  Mines, from its first release. The Lights Out hint names a light of a shortest solution and claims no deduction.
 - Seed = date + puzzle + difficulty + generator version, with our own PRNG. A published day never changes:
   a new generator version applies only from a later date and old versions stay in the app.
 - Every day unlocks each puzzle at local midnight. Per puzzle type and day, easy is always open, solving easy
@@ -33,6 +33,10 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
 - Undo counts as a move. Restart resets the board but keeps time and moves.
 - The first solve of a puzzle is its result; replays do not change it.
 - The scoreboard ranks by moves, then time.
+- Hint marks one light of a shortest solution from the current board; 'Fill it in' taps it (a normal move, which
+  undo takes back) and Close leaves the board. The timer stands still while the panel is open.
+- Each shown hint adds 2 moves to the move count, filled in or not; there is no time penalty. Undo and restart keep
+  them, a replay starts fresh, and a hinted solve counts as one with hints for the unlock shortcut.
 
 ### Sudoku
 
