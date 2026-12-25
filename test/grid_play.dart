@@ -97,7 +97,7 @@ void gridPlayTests(PuzzleKind<Object?, GridMove> kind, {required int symbols}) {
     s.press(const GridMove.hint());
     final hint = rulesOf(s).lastHint!;
     expect(hint.technique, isNotEmpty);
-    expect(hint.technique, isNot('Solution'));
+    expect(hint.technique, isNot('solution'));
     expect(s.hints, 1);
     expect(s.mistakes, 0);
     expect(rulesOf(s).cells[hint.cell], rulesOf(s).solution[hint.cell]);
@@ -128,7 +128,7 @@ void gridPlayTests(PuzzleKind<Object?, GridMove> kind, {required int symbols}) {
     var count = 0;
     while (!rules.solved) {
       expect(rules.apply(const GridMove.hint()), MoveResult.hint);
-      expect(rules.lastHint!.technique, isNot('Solution'));
+      expect(rules.lastHint!.technique, isNot('solution'));
       expect(++count, lessThanOrEqualTo(openCells().length));
     }
   });

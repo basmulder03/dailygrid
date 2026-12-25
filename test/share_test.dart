@@ -7,6 +7,7 @@ import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/l10n/gen/app_localizations_en.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
+import 'package:dailygrid/ui/puzzle_names.dart';
 import 'package:dailygrid/ui/puzzles.dart';
 import 'package:dailygrid/ui/scoreboard.dart';
 import 'package:dailygrid/ui/share_text.dart';
@@ -128,7 +129,7 @@ void main() {
 
   for (final view in puzzleViews) {
     final kind = view.kind;
-    testWidgets('${kind.title}: the shared text does not depend on the board', (
+    testWidgets('${kind.id}: the shared text does not depend on the board', (
       tester,
     ) async {
       final shared = _mockShare(tester);
@@ -164,7 +165,7 @@ void main() {
       }
       // Every character is accounted for, so none is left for the solution.
       final text =
-          'Dailygrid\n${kind.title}, Hard\nTuesday 8 December 2026\n'
+          'Dailygrid\n${puzzleName(AppLocalizationsEn(), kind)}, Hard\nTuesday 8 December 2026\n'
           'Time 5:00\n${moves ? '14 moves' : '0 mistakes, 2 hints'}\n'
           'Beat 4 of 5 simulated rivals';
       expect(shared, [text, text]);

@@ -184,11 +184,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('Fake'), findsOneWidget);
+    expect(find.text('fake'), findsOneWidget);
     expect(find.text('Lights Out'), findsNothing);
     await tap(find.byKey(const ValueKey('tile-fake')));
     await tap(find.byKey(const ValueKey('difficulty-easy')));
-    expect(find.text('Fake, Easy'), findsOneWidget);
+    expect(find.text('fake, Easy'), findsOneWidget);
     await tap(find.text('wrong'));
     await tap(find.text('hint'));
     expect(find.text('Mistakes 1'), findsOneWidget);

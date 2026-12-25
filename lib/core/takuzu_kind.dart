@@ -17,12 +17,6 @@ class TakuzuKind extends PuzzleKind<TakuzuPuzzle, GridMove> {
   String get id => 'takuzu';
 
   @override
-  String get title => 'Takuzu';
-
-  @override
-  String get goal => 'Fill the grid with 0s and 1s.';
-
-  @override
   List<GeneratorEntry<TakuzuPuzzle, GridMove>> get registry => takuzuRegistry;
 
   @override

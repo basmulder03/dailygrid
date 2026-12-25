@@ -31,12 +31,6 @@ class FakeKind extends PuzzleKind<String, String> {
   final String id;
 
   @override
-  String get title => 'Fake';
-
-  @override
-  String get goal => 'Press finish.';
-
-  @override
   List<GeneratorEntry<String, String>> get registry => const [
     GeneratorEntry(launchDate, 1, FakeEngine()),
   ];
@@ -211,9 +205,6 @@ class FakeBackgroundKind extends FakeKind {
 
   @override
   String get id => 'fakebg';
-
-  @override
-  String get title => 'Fake background';
 
   @override
   bool get generatesInBackground => true;

@@ -17,12 +17,6 @@ class CrownsKind extends PuzzleKind<CrownsPuzzle, GridMove> {
   String get id => 'crowns';
 
   @override
-  String get title => 'Crowns';
-
-  @override
-  String get goal => 'Place one crown in every row, column and region.';
-
-  @override
   List<GeneratorEntry<CrownsPuzzle, GridMove>> get registry => crownsRegistry;
 
   @override

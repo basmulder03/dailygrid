@@ -125,7 +125,7 @@ class GridRules
   MoveResult _apply(GridMove move) {
     if (move.action == GridAction.hint) return _hint();
     if (move.action == GridAction.fill) {
-      return _fill(move.cell, move.value, 'Hint') == null
+      return _fill(move.cell, move.value, 'hint') == null
           ? MoveResult.ignored
           : MoveResult.applied;
     }
@@ -211,7 +211,7 @@ class GridRules
       // Logic is stuck, which its own puzzles never leave it: just show one.
       final cell = board.indexOf(0);
       if (cell < 0) return MoveResult.ignored;
-      hint = GridHint(cell, solution[cell], 'Solution');
+      hint = GridHint(cell, solution[cell], 'solution');
     }
     _lock(hint);
     return MoveResult.hint;

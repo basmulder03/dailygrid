@@ -20,16 +20,17 @@ class HintWords {
   String get spoken => '$title. $body';
 }
 
-/// The localised name of the solver technique whose English label is [label].
-/// A label of no technique is kept.
+/// The localised name of the technique of a `GridHint`: an enum name for Crowns,
+/// the solver's English label for Sudoku and Takuzu (their files are frozen).
+/// Anything else is kept.
 String techniqueLabel(AppLocalizations l10n, String label) {
-  if (label == 'Solution') return l10n.hintSolutionTitle;
+  if (label == 'solution') return l10n.hintSolutionTitle;
   // What the rules call a filled hint; no technique, so the ARB's "Hint".
-  if (label == 'Hint') return l10n.techniqueName('');
+  if (label == 'hint') return l10n.techniqueName('');
   final names = {
     for (final t in SudokuTechnique.values) t.label: t.name,
     for (final t in TakuzuTechnique.values) t.label: t.name,
-    for (final t in CrownsTechnique.values) t.label: t.name,
+    for (final t in CrownsTechnique.values) t.name: t.name,
   };
   final name = names[label];
   return name == null ? label : l10n.techniqueName(name);
