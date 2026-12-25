@@ -23,6 +23,7 @@ Future<AppModel> pumpPhone(
   List<PuzzleView<Object?, Object?>> puzzles = puzzleViews,
   Generate? generate,
   bool pregenerate = false,
+  Locale? locale,
 }) async {
   await tester.runAsync(() => SvgIcons.load(rootBundle));
   tester.view.physicalSize = Size(width * 3, height * 3);
@@ -41,7 +42,12 @@ Future<AppModel> pumpPhone(
     generate: generate,
   );
   await tester.pumpWidget(
-    DailygridApp(model: model, puzzles: puzzles, pregenerate: pregenerate),
+    DailygridApp(
+      model: model,
+      puzzles: puzzles,
+      pregenerate: pregenerate,
+      locale: locale,
+    ),
   );
   return model;
 }

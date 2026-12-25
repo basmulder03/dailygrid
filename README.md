@@ -171,6 +171,20 @@ Only Docker is needed; the toolchain is in the `Dockerfile`. The first run downl
 To regenerate the screenshots in `docs/screenshots/` (by hand; not part of the tests), run
 `flutter test tool/screenshots_test.dart` in `tool/dev.sh shell`.
 
+## Add a language
+
+1. Copy `lib/l10n/app_en.arb` to `lib/l10n/app_<lang>.arb`, set `@@locale` and translate the messages (the `@`
+   entries stay in the English file). Keep placeholders and the keys of `plural` and `select` as they are.
+2. Add `Locale('<lang>')` to `shippedLocales` in `lib/ui/app.dart`, and the language to a `CFBundleLocalizations` array
+   in `ios/Runner/Info.plist`.
+
+Dates and numbers follow the locale by themselves. Rival names are part of the frozen generators and stay
+untranslated.
+
+`lib/l10n/app_en_XA.arb` is a pseudo-locale made from the English file, which `test/pseudo_locale_test.dart`
+uses to find hardcoded text and layouts too tight for longer text. It is not shipped. After changing
+`app_en.arb`, run `dart run tool/pseudo_arb.dart` in `tool/dev.sh shell` and commit the result.
+
 ## Install the APK
 
 `tool/dev.sh apk` writes `build/app/outputs/flutter-apk/app-debug.apk`.
