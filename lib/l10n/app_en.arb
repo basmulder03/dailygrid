@@ -435,6 +435,17 @@
       }
     }
   },
+  "placementSummary": "{stars}. {placement}.",
+  "@placementSummary": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      },
+      "placement": {
+        "type": "String"
+      }
+    }
+  },
   "rivalAhead": "Just ahead of you: {name}",
   "@rivalAhead": {
     "placeholders": {

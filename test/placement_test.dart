@@ -45,6 +45,7 @@ Future<void> _solve(
 }
 
 const _best = 'New personal best!';
+const _summary = '3 of 3 stars. You beat 1 of 1 rival.';
 const _slower = {'result|fake|2026-12-07|easy': 60000};
 
 void main() {
@@ -98,7 +99,7 @@ void main() {
           key: _stored(value, '2026-12-07'),
       },
     );
-    expect(find.bySemanticsLabel('3 of 3 stars'), findsOneWidget);
+    expect(find.bySemanticsLabel(_summary), findsOneWidget);
     expect(find.text('You beat 1 of 1 rival'), findsOneWidget);
     expect(find.textContaining('Just ahead'), findsNothing);
     expect(find.text(_best), findsOneWidget);
@@ -113,7 +114,7 @@ void main() {
     await tester.pumpAndSettle();
     await openDifficulty(tester, 'fake');
     await tapAndSettle(tester, find.byKey(const ValueKey('difficulty-easy')));
-    expect(find.bySemanticsLabel('3 of 3 stars'), findsOneWidget);
+    expect(find.bySemanticsLabel(_summary), findsOneWidget);
     expect(find.text(_best), findsNothing);
     semantics.dispose();
   });
