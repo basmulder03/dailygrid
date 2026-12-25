@@ -5,6 +5,7 @@ import '../core/grid_rules.dart';
 import '../core/puzzle.dart';
 import '../core/sudoku.dart';
 import '../core/sudoku_kind.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'grid_board.dart';
 import 'play_helper.dart';
@@ -30,76 +31,86 @@ class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
   PuzzleAccent get accent => PuzzleAccent.sudoku;
 
   @override
-  List<String> get howTo => const [
-    'Sudoku is a grid of 9 by 9 cells, split into nine boxes of 3 by 3. Some '
-        'cells are already filled.',
-    'Goal: fill every cell so each row, column and box has the digits 1 to 9 '
-        'exactly once. There is one solution, and you never need to guess.',
-    'Tap a cell, then a digit. Turn on Notes to pencil in possibilities; '
-        'notes are never mistakes.',
-    'A mistake is a digit that repeats in its row, column or box. It is '
-        'marked and counted once, only if it still repeats about 1 second '
-        'later or when you move to another cell. A digit that only differs '
-        'from the solution is neither marked nor counted.',
-    'Hint explains the next cell logic can find; Fill it in then puts it '
-        'there and locks the cell. A hint counts when it is shown.',
-    'Undo takes back your last change. Restart clears your entries and keeps '
-        'hinted cells. Neither lowers your time, mistakes or hints.',
+  List<String> howTo(AppLocalizations l10n) => [
+    l10n.sudokuHowToBoard,
+    l10n.sudokuHowToGoal,
+    l10n.sudokuHowToTap,
+    l10n.sudokuHowToMistake,
+    l10n.gridHowToHint,
+    l10n.gridHowToUndo,
   ];
 
   @override
-  Widget example(BuildContext context) => Semantics(
-    label:
-        'Example: a row holding 1 to 8 and one empty cell. The empty cell '
-        'must be 9.',
-    excludeSemantics: true,
-    child: const Column(
-      children: [
-        Text('Which digit is missing?', textAlign: TextAlign.center),
-        SizedBox(height: 8),
-        ExampleCells(['5', '3', '8', '1', '', '2', '7', '4', '6'], marked: 4),
-        Icon(Icons.arrow_downward),
-        ExampleCells(['5', '3', '8', '1', '9', '2', '7', '4', '6'], marked: 4),
-        SizedBox(height: 8),
-        Text('The row has no 9 yet.', textAlign: TextAlign.center),
-      ],
-    ),
-  );
+  Widget example(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      label: l10n.sudokuExampleLabel,
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          Text(l10n.sudokuExampleQuestion, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          const ExampleCells([
+            '5',
+            '3',
+            '8',
+            '1',
+            '',
+            '2',
+            '7',
+            '4',
+            '6',
+          ], marked: 4),
+          const Icon(Icons.arrow_downward),
+          const ExampleCells([
+            '5',
+            '3',
+            '8',
+            '1',
+            '9',
+            '2',
+            '7',
+            '4',
+            '6',
+          ], marked: 4),
+          const SizedBox(height: 8),
+          Text(l10n.sudokuExampleAnswer, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
 
-  static const _peers = PlayHelper(
+  static final _peers = PlayHelper(
     'peers',
-    'Highlight row, column and box',
-    'Shades the row, column and box of the selected cell.',
+    (l10n) => l10n.sudokuPeersTitle,
+    (l10n) => l10n.sudokuPeersDescription,
   );
-  static const _sameDigit = PlayHelper(
+  static final _sameDigit = PlayHelper(
     'sameDigit',
-    'Highlight the same digit',
-    'Outlines every cell holding the digit of the selected cell or of the '
-        'number key you pressed, and marks that key.',
+    (l10n) => l10n.sudokuSameDigitTitle,
+    (l10n) => l10n.sudokuSameDigitDescription,
   );
-  static const _fullKeys = PlayHelper(
+  static final _fullKeys = PlayHelper(
     'fullKeys',
-    'Disable a finished digit',
-    'Turns off a number key once all nine of that digit are on the board.',
+    (l10n) => l10n.sudokuFullKeysTitle,
+    (l10n) => l10n.sudokuFullKeysDescription,
   );
-  static const _clearNotes = PlayHelper(
+  static final _clearNotes = PlayHelper(
     'clearNotes',
-    'Clear notes of a placed digit',
-    'Removes a digit from the notes in its row, column and box when you '
-        'enter it.',
+    (l10n) => l10n.sudokuClearNotesTitle,
+    (l10n) => l10n.sudokuClearNotesDescription,
   );
-  static const _conflicts = PlayHelper(
+  static final _conflicts = PlayHelper(
     'conflicts',
-    'Mark duplicates',
-    'Marks entries that repeat a digit in a row, column or box at once. The '
-        'marking does not check against the solution.',
+    (l10n) => l10n.sudokuConflictsTitle,
+    (l10n) => l10n.sudokuConflictsDescription,
   );
 
   @override
   bool get hostsGameActions => true;
 
   @override
-  List<PlayHelper> get helpers => const [
+  List<PlayHelper> get helpers => [
     _peers,
     _sameDigit,
     _fullKeys,

@@ -4,6 +4,7 @@ import '../core/grid.dart';
 import '../core/mines.dart';
 import '../core/mines_kind.dart';
 import '../core/puzzle.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'board_colors.dart';
 import 'mines_board.dart';
@@ -23,7 +24,7 @@ class MinesView extends PuzzleView<MinesPuzzle, GridMove> {
   PuzzleAccent get accent => PuzzleAccent.mines;
 
   @override
-  List<String> get howTo => const [
+  List<String> howTo(AppLocalizations l10n) => const [
     'Mines is a grid of covered cells, some of which hide a mine. Easy is 8 '
         'by 8 with 10 mines, medium 8 by 10 with 15, hard 9 by 11 with 20.',
     'Goal: open every cell that has no mine. A number says how many mines '

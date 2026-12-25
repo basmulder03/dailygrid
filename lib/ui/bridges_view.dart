@@ -29,7 +29,7 @@ class BridgesView extends PuzzleView<BridgesPuzzle, BridgeMove> {
   PuzzleAccent get accent => PuzzleAccent.bridges;
 
   @override
-  List<String> get howTo => const [
+  List<String> howTo(AppLocalizations l10n) => const [
     'Bridges is a sea of numbered islands. Easy is 7 by 7, medium 9 by 9, '
         'hard 10 by 10.',
     'Goal: join the islands with straight bridges, across or down, so that '
@@ -73,10 +73,11 @@ class BridgesView extends PuzzleView<BridgesPuzzle, BridgeMove> {
     ),
   );
 
-  static const _completeHelper = PlayHelper(
+  static final _completeHelper = PlayHelper(
     'complete_islands',
-    'Dim finished islands',
-    'Fades an island once it has as many bridges as its number. It only '
+    (_) => 'Dim finished islands',
+    (_) =>
+        'Fades an island once it has as many bridges as its number. It only '
         'counts your own bridges, never the solution.',
   );
 
@@ -84,7 +85,7 @@ class BridgesView extends PuzzleView<BridgesPuzzle, BridgeMove> {
   bool get hostsGameActions => true;
 
   @override
-  List<PlayHelper> get helpers => const [_completeHelper];
+  List<PlayHelper> get helpers => [_completeHelper];
 
   @override
   Widget board(

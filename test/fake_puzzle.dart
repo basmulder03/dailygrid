@@ -1,5 +1,6 @@
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/accents.dart';
 import 'package:dailygrid/ui/play_helper.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
@@ -186,7 +187,7 @@ class FakeView extends PuzzleView<String, String> {
   PuzzleKind<String, String> get kind => FakeKind(id: id);
 
   @override
-  List<String> get howTo => const ['Press finish.'];
+  List<String> howTo(AppLocalizations l10n) => const ['Press finish.'];
 
   @override
   Widget example(BuildContext context) => const Text('finish');
@@ -238,10 +239,14 @@ class FakeBackgroundView extends FakeView {
 class FakeHelperView extends FakeView {
   const FakeHelperView();
 
-  static const helper = PlayHelper('shout', 'Shout', 'Says it is on.');
+  static final helper = PlayHelper(
+    'shout',
+    (_) => 'Shout',
+    (_) => 'Says it is on.',
+  );
 
   @override
-  List<PlayHelper> get helpers => const [helper];
+  List<PlayHelper> get helpers => [helper];
 
   @override
   Widget board(

@@ -20,7 +20,7 @@ Future<void> showHowTo(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final paragraph in view.howTo) ...[
+          for (final paragraph in view.howTo(l10n)) ...[
             Text(paragraph),
             const SizedBox(height: 8),
           ],

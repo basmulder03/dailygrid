@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/puzzle.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'play_helper.dart';
 
@@ -18,7 +19,7 @@ abstract class PuzzleView<P, M> {
 
   /// The rules and goal in plain language, one paragraph each, for someone who
   /// has never seen the puzzle.
-  List<String> get howTo;
+  List<String> howTo(AppLocalizations l10n);
 
   /// A small picture of a move, drawn with the board's cells. Shown in a
   /// dialog, so it must have an intrinsic width (no grid or list views).
