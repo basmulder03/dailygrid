@@ -3,6 +3,7 @@ import 'package:dailygrid/core/lights_out.dart';
 import 'package:dailygrid/core/mines_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/l10n/gen/app_localizations_en.dart';
@@ -16,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'pump.dart';
 
@@ -133,6 +135,10 @@ void main() {
       tester,
     ) async {
       final shared = _mockShare(tester);
+      SharedPreferences.setMockInitialValues({});
+      final model = AppModel(
+        ProgressStore(await SharedPreferences.getInstance()),
+      );
       final daily = Daily(kind, _day, Difficulty.hard);
       final other = Daily(kind, _day.addDays(1), Difficulty.hard).puzzle;
       final moves = kind.ranking == Ranking.movesThenTime;
@@ -156,7 +162,7 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: SingleChildScrollView(
-                child: Scoreboard(daily: board, result: result),
+                child: Scoreboard(model: model, daily: board, result: result),
               ),
             ),
           ),

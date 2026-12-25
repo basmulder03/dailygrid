@@ -4,9 +4,11 @@ import 'package:flutter/services.dart';
 
 import '../core/puzzle.dart';
 import '../core/registry.dart';
+import '../data/app_model.dart';
 import '../data/game_session.dart';
 import '../data/progress_store.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'cast_avatar.dart';
 import 'celebration.dart';
 import 'format.dart';
 import 'puzzle_names.dart';
@@ -38,12 +40,14 @@ Future<void> _share(BuildContext context, String text) async {
 class Scoreboard extends StatelessWidget {
   const Scoreboard({
     super.key,
+    required this.model,
     required this.daily,
     required this.result,
     this.session,
     this.celebrate = false,
   });
 
+  final AppModel model;
   final Daily<Object?, Object?> daily;
   final SolveResult result;
   final GameSession<Object?, Object?>? session;
@@ -66,7 +70,8 @@ class Scoreboard extends StatelessWidget {
       mistakes: result.mistakes ?? 0,
       hints: result.hints ?? 0,
     );
-    final rows = [you, ...daily.rivals()]..sort(ranking.compare);
+    final rivals = model.rivalsFor(daily, result.cast);
+    final rows = [you, ...rivals]..sort(ranking.compare);
     final replayed =
         session != null &&
         (session.moves != result.moves ||
@@ -118,7 +123,17 @@ class Scoreboard extends StatelessWidget {
         for (final (index, row) in rows.indexed)
           ListTile(
             tileColor: identical(row, you) ? colors.secondaryContainer : null,
-            leading: Text('${index + 1}', style: text.titleMedium),
+            leading: result.cast == null || identical(row, you)
+                ? Text('${index + 1}', style: text.titleMedium)
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('${index + 1}', style: text.titleMedium),
+                      const SizedBox(width: 8),
+                      // The cast comes in slot order.
+                      CastAvatar(slot: rivals.indexOf(row), name: row.name),
+                    ],
+                  ),
             title: Text(identical(row, you) ? l10n.you : row.name),
             subtitle: Text(
               identical(row, you) ? l10n.yourFirstSolve : l10n.simulatedRival,
