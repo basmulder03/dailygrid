@@ -163,4 +163,42 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('Row ${row + 1}: -1\u00d7'), findsOneWidget);
   });
+
+  testWidgets('a legal entry changes the counts strip at once', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({'seen|howto|takuzu': true});
+    final model = AppModel(
+      ProgressStore(await SharedPreferences.getInstance()),
+      clock: () => DateTime(2026, 12, 8, 12),
+    );
+    final daily = Daily(takuzuKind, CalendarDate(2026, 12, 8), Difficulty.easy);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: GameScreen(model: model, view: const TakuzuView(), daily: daily),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final rules = takuzuKind.rules(daily.puzzle);
+
+    // An open cell in row 1 that the solution holds as 0. A tap on an empty
+    // cell enters 1 at once, so the strip is read first from a given of the row.
+    final size = takuzuSize(Difficulty.easy);
+    final cells = [for (var i = 0; i < rules.givens.length; i++) i];
+    final cell = cells.firstWhere(
+      (i) => i < size && !rules.isGiven(i) && rules.solution[i] == 1,
+    );
+    final given = cells.firstWhere((i) => i < size && rules.isGiven(i));
+
+    await tapAndSettle(tester, find.byKey(ValueKey('cell-$given')));
+    final before = tester.widget<Text>(find.textContaining('Row 1: ')).data;
+    await tester.tap(find.byKey(ValueKey('cell-$cell')));
+    await tester.pump();
+
+    final after = tester.widget<Text>(find.textContaining('Row 1: ')).data;
+    expect(after, isNot(before));
+  });
 }

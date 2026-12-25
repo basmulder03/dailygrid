@@ -599,9 +599,16 @@ class _GridBoardState extends State<GridBoard> {
       List<int> line,
     ) {
       final each = line.length ~/ style.symbols.length;
+      // A legal fresh entry counts at once; only an over-full one waits.
+      int remaining(int v) {
+        final all = each - line.where((cell) => rules.cells[cell] == v).length;
+        return all < 0
+            ? each - line.where((cell) => cells[cell] == v).length
+            : all;
+      }
+
       final left = [
-        for (var v = 1; v <= style.symbols.length; v++)
-          each - line.where((cell) => cells[cell] == v).length,
+        for (var v = 1; v <= style.symbols.length; v++) remaining(v),
       ];
       final over = [
         for (var v = 1; v <= style.symbols.length; v++)
