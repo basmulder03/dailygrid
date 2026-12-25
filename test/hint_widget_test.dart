@@ -71,7 +71,9 @@ void main() {
             reason: 'one row of icon buttons',
           );
           final board = tester.getRect(find.byKey(const ValueKey('cell-0')));
-          final keys = tester.getRect(find.byKey(const ValueKey('key-1')));
+          // Only Sudoku has keys.
+          final key = find.byKey(const ValueKey('key-1'));
+          final keys = key.evaluate().isEmpty ? null : tester.getRect(key);
 
           await tester.tap(hint);
           await tester.pumpAndSettle();
@@ -86,11 +88,13 @@ void main() {
             reason: 'the board does not move',
           );
           expect(actions(), before, reason: 'the action row does not move');
-          expect(
-            tester.getRect(find.byKey(const ValueKey('key-1'))),
-            keys,
-            reason: 'the keys keep their space',
-          );
+          if (keys != null) {
+            expect(
+              tester.getRect(key),
+              keys,
+              reason: 'the keys keep their space',
+            );
+          }
           final panel = tester.getRect(
             find
                 .ancestor(

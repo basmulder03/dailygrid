@@ -55,7 +55,8 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
   and locks the cell; Close hides the panel and fills nothing. The hint counts one when it is shown, whichever
   is chosen, and the timer stands still while the panel is open. If the board holds a wrong entry, the hint points
   at it and explains the conflict ('Got it' closes it) and never overwrites it; it still counts. The panel
-  replaces the keys in their space, so nothing around it moves or wraps (360 dp, 2x text). Explanations are
+  replaces the keys in their space, so nothing around it moves or wraps (360 dp, 2x text). Takuzu and Crowns,
+  which have no keys, keep that space for it. Explanations are
   structured data (technique id, cells, values) turned into English in `lib/ui/hint_text.dart`, so they can be
   translated later. Text and highlights meet WCAG AA in light and dark, and the panel is read by screen readers.
 - Undo and restart never lower time, mistakes or hints. Restart clears entries and notes and keeps hinted cells.
@@ -68,8 +69,8 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
 - Easy is 6x6 and needs only pairs and sandwiches; medium is 8x8 and also needs count balance; hard is 10x10
   and also needs unique rows or columns, or one-step balance elimination.
 - Tapping a cell selects it and cycles it: empty, 0, 1, empty. Each tap is one move and one undo step. Given and
-  hinted cells do not change, nor does anything while a hint is open. The 0, 1 and erase keys work too. There is
-  no swipe and no double tap. A symbol passed through within 1 s is not counted (see below).
+  hinted cells do not change, nor does anything while a hint is open. Tapping is the only input: no number or erase
+  keys. There is no swipe and no double tap. A symbol passed through within 1 s is not counted (see below).
 - A mistake is an entry that breaks a rule: three in a row, more than half of a row or column in one symbol, or
   two identical complete rows or columns. It is marked and counted, once per cell and symbol, only if the break
   is still there about 1 s later or on moving to another cell. An entry that merely differs from the solution is
@@ -90,8 +91,8 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
   All colours meet WCAG AA in light and dark.
 - Tapping a cell selects it and cycles it: empty, X, crown, empty. An X is a pencil note, "no crown here", and
   never counts. Each tap is one move and one undo step, and a crown passed through within 1 s is not counted.
-  Hinted cells do not change, nor does anything while a hint is open. The crown, erase and Notes keys work too. A
-  cell the helper crossed out is still empty, so its first tap stores an X.
+  Hinted cells do not change, nor does anything while a hint is open. Tapping and swiping are the only input: no
+  crown, erase or Notes keys. A cell the helper crossed out is still empty, so its first tap stores an X.
 - Swiping from an empty cell (crossed out by the helper counts as empty) stores an X in every empty cell passed;
   from an X it removes Xs. Crowns and hinted cells are never touched, and a swipe starting on one does nothing.
   The whole swipe is one move and one undo step, and the page does not scroll with it.

@@ -23,6 +23,8 @@ void gridWidgetTests(
   final button = find.byKey(ValueKey('difficulty-${difficulty.name}'));
   Finder cell(int i) => find.byKey(ValueKey('cell-$i'));
   Finder keyFor(int value) => find.byKey(ValueKey('key-$value'));
+  // Takuzu has no keys: its cells are tapped round to the symbol.
+  final tapOnly = kind.id == 'takuzu';
   final seen = <String, Object>{'seen|howto|${kind.id}': true};
 
   Future<AppModel> pump(
@@ -96,7 +98,13 @@ void gridWidgetTests(
     // A tap alone, which may cycle the cell, counts nothing at once.
     await tapAndSettle(tester, cell(target));
     expect(find.text('Mistakes 0'), findsOneWidget);
-    await tapAndSettle(tester, keyFor(wrongFor(target)));
+    Future<void> enter(int value) async {
+      if (!tapOnly) return tapAndSettle(tester, keyFor(value));
+      await tapTo(tester, target, '${value - 1}');
+      await tester.pumpAndSettle();
+    }
+
+    await enter(wrongFor(target));
     if (rules.deferred) await tester.pump(const Duration(seconds: 1));
     expect(find.text('Mistakes 1'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(', mistake')), findsOneWidget);
@@ -108,7 +116,7 @@ void gridWidgetTests(
     expect(find.bySemanticsLabel(RegExp(', hint, locked')), findsNothing);
     await tapAndSettle(tester, find.text('Got it'));
     expect(find.bySemanticsLabel(RegExp(', mistake')), findsOneWidget);
-    await tapAndSettle(tester, keyFor(rules.solution[target]));
+    await enter(rules.solution[target]);
     expect(find.bySemanticsLabel(RegExp(', mistake')), findsNothing);
 
     // Then the hint is counted when its explanation shows, and the cell is
@@ -129,6 +137,10 @@ void gridWidgetTests(
       await tester.pump();
       // A tap that cycles to the last right symbol has solved it already.
       if (find.text('Solved!').evaluate().isNotEmpty) break;
+      if (tapOnly) {
+        await tapTo(tester, i, '${rules.solution[i] - 1}');
+        continue;
+      }
       // The hinted cell is locked, so its keys are off.
       await tester.ensureVisible(keyFor(rules.solution[i]));
       await tester.pump();

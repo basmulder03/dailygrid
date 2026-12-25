@@ -79,12 +79,7 @@ void main() {
     }
 
     Future<void> enter(int cell, int value) async {
-      await tapAndSettle(tester, find.byKey(ValueKey('cell-$cell')));
-      final key = find.byKey(ValueKey('key-$value'));
-      await tester.ensureVisible(key);
-      await tester.pumpAndSettle();
-      await tester.tap(key);
-      await tester.pump();
+      await tapTo(tester, cell, value == 0 ? 'empty' : '${value - 1}');
     }
 
     final (harmless, other) = wrong(breaking: false);

@@ -321,7 +321,6 @@ void main() {
         expect(weight(7), on ? FontWeight.w500 : FontWeight.bold);
         expect(weight(1), on ? FontWeight.w500 : FontWeight.bold);
         await _tap(tester, _cell(0));
-        await _tap(tester, find.byKey(const ValueKey('key-1')));
         await _tap(tester, _cell(7));
         expect(weight(0), on ? FontWeight.w300 : FontWeight.normal);
         expect(weight(1), on ? FontWeight.w500 : FontWeight.bold);
@@ -476,8 +475,9 @@ void main() {
     };
 
     Future<void> place(WidgetTester tester, int cell) async {
+      // Empty, cross, crown.
       await _tap(tester, _cell(cell));
-      await _tap(tester, find.byKey(const ValueKey('key-1')));
+      await _tap(tester, _cell(cell));
     }
 
     /// The board with [on] helpers; [only] auto cross when true.
@@ -510,7 +510,7 @@ void main() {
       // Display only: nothing stored, nothing counted.
       expect(rules.notes.every((v) => v == 0), isTrue);
       expect(rules.encode().board, containsPair('wrong', isEmpty));
-      // The tap's cross, then the key's crown.
+      // One tap's cross, the next one's crown.
       expect(results, [MoveResult.applied, MoveResult.applied]);
       // A second crown adds its own; erasing it takes them away again.
       final other = [
@@ -519,7 +519,7 @@ void main() {
       ].first;
       await place(tester, other);
       expect(crossed(tester), ruledOut([crown, other]));
-      await _tap(tester, find.byKey(const ValueKey('key-0')));
+      await _tap(tester, _cell(other));
       expect(crossed(tester), ruledOut([crown]));
       semantics.dispose();
     });

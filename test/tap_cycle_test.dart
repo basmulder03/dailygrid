@@ -3,6 +3,7 @@ import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/grid_rules.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
@@ -10,6 +11,7 @@ import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/game_screen.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
+import 'package:dailygrid/ui/sudoku_view.dart';
 import 'package:dailygrid/ui/takuzu_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -141,6 +143,29 @@ void main() {
     expect(find.text('Mistakes 1'), findsOneWidget);
     semantics.dispose();
   });
+
+  for (final (view, kind, keys)
+      in <(PuzzleView<Object?, Object?>, PuzzleKind<Object?, Object?>, bool)>[
+        (const TakuzuView(), takuzuKind, false),
+        (const CrownsView(), crownsKind, false),
+        (const SudokuView(), sudokuKind, true),
+      ]) {
+    testWidgets('${kind.id}: keys and notes toggle only for Sudoku', (
+      tester,
+    ) async {
+      await _open(tester, view, kind);
+      for (final control in [
+        find.byKey(const ValueKey('key-0')),
+        find.byKey(const ValueKey('key-1')),
+        find.byTooltip('Notes'),
+      ]) {
+        expect(control, keys ? findsOneWidget : findsNothing);
+      }
+      expect(find.byTooltip('Hint'), findsOneWidget);
+      expect(find.byTooltip('Undo'), findsOneWidget);
+      expect(find.byTooltip('Restart'), findsOneWidget);
+    });
+  }
 
   testWidgets('a tap changes nothing while a hint is open', (tester) async {
     final semantics = tester.ensureSemantics();

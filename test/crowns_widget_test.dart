@@ -68,9 +68,7 @@ Future<Object?> _generate(
 void main() {
   const size = 6;
 
-  testWidgets('a tap cycles cross, crown and empty; the keys still work', (
-    tester,
-  ) async {
+  testWidgets('a tap cycles cross, crown and empty', (tester) async {
     final semantics = tester.ensureSemantics();
     final rules = _fresh();
     final results = <MoveResult>[];
@@ -82,13 +80,6 @@ void main() {
     expect(results, List.filled(3, MoveResult.applied));
     expect(_label(tester, 7), contains('empty'));
 
-    await _tap(tester, find.byKey(const ValueKey('key-1')));
-    expect(rules.cells[7], 1);
-    expect(results, hasLength(4));
-    expect(_label(tester, 7), isNot(contains('empty')));
-    // Erase takes it off again.
-    await _tap(tester, find.byKey(const ValueKey('key-0')));
-    expect(rules.cells[7], 0);
     semantics.dispose();
   });
 
@@ -106,11 +97,10 @@ void main() {
     expect(rules.notes[target], 1);
     expect(results, [MoveResult.applied]);
     expect(_label(tester, target), contains('no crown'));
-    await _tap(tester, find.byTooltip('Notes'));
-    expect(find.bySemanticsLabel('Mark no crown'), findsOneWidget);
-    await _tap(tester, find.byKey(const ValueKey('key-1')));
+    await _tap(tester, _cell(target));
+    await _tap(tester, _cell(target));
     expect(rules.notes[target], 0);
-    await _tap(tester, find.byKey(const ValueKey('key-1')));
+    await _tap(tester, _cell(target));
     expect(rules.notes[target], 1);
     semantics.dispose();
   });
@@ -168,7 +158,7 @@ void main() {
       await _pumpBoard(tester, rules, results: results);
       final wrong = _puzzle.solution.indexOf(0);
       await _tap(tester, _cell(wrong));
-      await _tap(tester, find.byKey(const ValueKey('key-1')));
+      await _tap(tester, _cell(wrong));
       // Alone it breaks no rule, so it is neither counted nor marked.
       expect(rules.settle(), isFalse);
       expect(_label(tester, wrong), isNot(contains('mistake')));
@@ -176,8 +166,8 @@ void main() {
       final other = _puzzle.solution.indexOf(0, wrong + 1);
       expect(other ~/ size, wrong ~/ size);
       await _tap(tester, _cell(other));
-      await _tap(tester, find.byKey(const ValueKey('key-1')));
-      // A tap's cross and the key's crown, twice.
+      await _tap(tester, _cell(other));
+      // A tap's cross and the next tap's crown, twice.
       expect(results, List.filled(4, MoveResult.applied));
       expect(rules.settle(), isTrue);
       await _pumpBoard(tester, rules, results: results);
@@ -209,7 +199,7 @@ void main() {
         expect(last.right, lessThanOrEqualTo(width + 0.01));
         // Square cells, so the board is square.
         expect(first.width, closeTo(first.height, 0.5));
-        const tips = ['Notes', 'Hint'];
+        const tips = ['Hint'];
         for (final tip in tips) {
           expect(find.byTooltip(tip), findsOneWidget);
         }
@@ -239,7 +229,7 @@ void main() {
           find.byKey(const ValueKey('difficulty-easy')),
         );
         expect(find.byType(AppBar), findsOneWidget);
-        const tips = ['Notes', 'Hint', 'Undo', 'Restart', 'Puzzle settings'];
+        const tips = ['Hint', 'Undo', 'Restart', 'Puzzle settings'];
         final buttons = [for (final tip in tips) find.byTooltip(tip)];
         await tester.ensureVisible(buttons.last);
         await tester.pumpAndSettle();
