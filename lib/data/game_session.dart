@@ -93,14 +93,15 @@ class GameSession<P, M> extends ChangeNotifier {
   /// Counts the pending entry of rules that defer mistakes, unless it is on
   /// [keep]. The caller saves.
   bool _settle({int? keep}) {
-    final Object deferring = rules;
-    if (_solved ||
-        deferring is! DefersMistakes<M> ||
-        !deferring.settle(keep: keep)) {
-      return false;
-    }
+    if (_solved || !(_deferring?.settle(keep: keep) ?? false)) return false;
     _mistakes++;
     return true;
+  }
+
+  /// The rules, if they defer mistakes.
+  DefersMistakes<M>? get _deferring {
+    final Object current = rules;
+    return current is DefersMistakes<M> && current.deferred ? current : null;
   }
 
   void _saveAndNotify() {
@@ -183,16 +184,9 @@ class GameSession<P, M> extends ChangeNotifier {
 
   void press(M move) {
     if (_solved || _openHint != null) return;
-    final Object deferring = rules;
-    var settled = false;
-    if (deferring is DefersMistakes<M>) {
-      settled = _settle(keep: deferring.targetOf(move));
-    }
+    final settled = _settle(keep: _deferring?.targetOf(move));
     final result = rules.apply(move);
-    if (deferring is DefersMistakes<M>) {
-      _settleTimer?.cancel();
-      _settleTimer = Timer(_settleAfter, settle);
-    }
+    _armSettle();
     switch (result) {
       case MoveResult.ignored:
         if (settled) _saveAndNotify();
@@ -207,10 +201,18 @@ class GameSession<P, M> extends ChangeNotifier {
     _moved();
   }
 
+  /// Restarts the wait before a pending entry counts.
+  void _armSettle() {
+    if (_deferring == null) return;
+    _settleTimer?.cancel();
+    _settleTimer = Timer(_settleAfter, settle);
+  }
+
   /// Takes back the last move. It counts as a move.
   void undo() {
     if (!canUndo || !rules.undo()) return;
-    _settleTimer?.cancel();
+    // Undo can bring back an entry that is still to be counted.
+    _armSettle();
     _moved();
   }
 

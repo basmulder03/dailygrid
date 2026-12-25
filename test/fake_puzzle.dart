@@ -118,6 +118,9 @@ class FakeDeferringRules
   bool get canUndo => _history.isNotEmpty;
 
   @override
+  bool get deferred => true;
+
+  @override
   int targetOf(String move) => move == 'finish' ? 0 : int.parse(move[1]);
 
   @override

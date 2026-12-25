@@ -56,6 +56,7 @@ GridRules _rules(List<int> solution, int symbols, Set<int> givens) => GridRules(
   symbols: symbols,
   nextHint: (_) => null,
   notesAllowed: symbols == 9,
+  clashes: (_, _) => const [],
 );
 
 /// Every helper of [view] off except those in [on].

@@ -105,6 +105,9 @@ abstract interface class PuzzleRules<M> {
 /// [PuzzleRules.apply] never returns [MoveResult.mistake], and `encode` keeps
 /// the pending entry; `undo` and `restart` drop it.
 abstract interface class DefersMistakes<M> {
+  /// False if these rules count at once after all; the rest then does nothing.
+  bool get deferred;
+
   /// What [move] acts on, such as its cell.
   int targetOf(M move);
 

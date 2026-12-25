@@ -10,15 +10,20 @@ import 'puzzle.dart';
 /// Entries, pencil notes and hints on a board with givens. A wrong entry is a
 /// mistake the first time it is made. Hinted cells are locked, and they and the
 /// mistakes already counted survive [restart]; a replay starts new rules.
-class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
+///
+/// With [deferred], an entry is a mistake only if it visibly breaks a rule and
+/// is left to stand, see [settle]; it need not differ from the solution.
+class GridRules
+    implements PuzzleRules<GridMove>, ExplainsHints, DefersMistakes<GridMove> {
   GridRules({
     required this.givens,
     required this.solution,
     required this.symbols,
     required this.nextHint,
     this.explain,
-    this.clashes,
+    required this.clashes,
     this.notesAllowed = false,
+    this.deferred = false,
   }) : _cells = List.of(givens),
        _notes = List.filled(givens.length, 0);
 
@@ -28,6 +33,8 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
   /// Entries are 1 to this.
   final int symbols;
   final bool notesAllowed;
+  @override
+  final bool deferred;
 
   /// The logic solver's next cell on a board without wrong entries.
   final GridHint? Function(List<int> board) nextHint;
@@ -38,17 +45,21 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
 
   /// The cells that break a rule together with the entry in a cell, for the
   /// explanation of a wrong entry. Empty if it breaks none by itself.
-  final List<int> Function(List<int> board, int cell)? clashes;
+  final List<int> Function(List<int> board, int cell) clashes;
 
   List<int> _cells;
   List<int> _notes;
   final Set<int> _hinted = {};
+
+  /// The cell whose entry [settle] has yet to judge, when [deferred].
+  int? _pending;
 
   /// `cell * 16 + value` for every wrong entry counted so far.
   final Set<int> _wrong = {};
 
   /// `[cell, value, notes]` as they were before each change, then `peer,
   /// notes` for each peer whose notes [clearNote] took a note off with it.
+  /// The notes carry [_unjudged] if the value had not been judged yet.
   final List<List<int>> _history = [];
 
   /// `peer, notes` pairs from [clearNote], for the next change.
@@ -67,6 +78,28 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
   bool isHinted(int cell) => _hinted.contains(cell);
   bool isLocked(int cell) => isGiven(cell) || isHinted(cell);
   bool isWrong(int cell) => _cells[cell] != 0 && _cells[cell] != solution[cell];
+
+  /// Whether the entry in [cell] was counted and still breaks a rule.
+  bool isFlagged(int cell) =>
+      !isLocked(cell) && _wrong.contains(_code(cell)) && _breaks(cell);
+
+  /// The bit above the notes in a history entry.
+  int get _unjudged => 1 << symbols;
+
+  int _code(int cell) => cell * 16 + _cells[cell];
+  bool _breaks(int cell) =>
+      _cells[cell] != 0 && clashes(_cells, cell).isNotEmpty;
+
+  @override
+  int targetOf(GridMove move) => move.cell;
+
+  @override
+  bool settle({int? keep}) {
+    final cell = _pending;
+    if (cell == null || cell == keep) return false;
+    _pending = null;
+    return _breaks(cell) && _wrong.add(_code(cell));
+  }
 
   @override
   bool get solved {
@@ -114,7 +147,9 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
     _remember(cell);
     _cells[cell] = value;
     _notes[cell] = 0;
-    if (isWrong(cell) && _wrong.add(cell * 16 + value)) {
+    if (deferred) {
+      _pending = cell;
+    } else if (isWrong(cell) && _wrong.add(_code(cell))) {
       return MoveResult.mistake;
     }
     return MoveResult.applied;
@@ -136,7 +171,8 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
   }
 
   void _remember(int cell) {
-    _history.add([cell, _cells[cell], _notes[cell], ..._cleared]);
+    final notes = _notes[cell] | (_pending == cell ? _unjudged : 0);
+    _history.add([cell, _cells[cell], notes, ..._cleared]);
     _lastHint = null;
   }
 
@@ -160,6 +196,7 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
     _cells[hint.cell] = hint.value;
     _notes[hint.cell] = 0;
     _hinted.add(hint.cell);
+    if (_pending == hint.cell) _pending = null;
     // Undo must not reach a locked cell.
     _history.removeWhere((entry) => entry[0] == hint.cell);
     _lastHint = hint;
@@ -184,7 +221,7 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
   HintExplanation? explainHint() {
     for (var cell = 0; cell < _cells.length; cell++) {
       if (!isWrong(cell)) continue;
-      final clash = clashes?.call(_cells, cell) ?? const <int>[];
+      final clash = clashes(_cells, cell);
       return HintExplanation(
         technique: 'conflict',
         kind: HintKind.conflict,
@@ -240,11 +277,13 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
     if (!canUndo) return false;
     final [cell, value, notes, ...cleared] = _history.removeLast();
     _cells[cell] = value;
-    _notes[cell] = notes;
+    _notes[cell] = notes & ~_unjudged;
     for (var i = 0; i < cleared.length; i += 2) {
       final peer = cleared[i];
       if (_cells[peer] == 0 && !isLocked(peer)) _notes[peer] = cleared[i + 1];
     }
+    // An entry never judged must not escape by having been erased.
+    _pending = deferred && notes & _unjudged != 0 ? cell : null;
     _lastHint = null;
     return true;
   }
@@ -256,6 +295,7 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
       _notes[cell] = 0;
     }
     _history.clear();
+    _pending = null;
     _lastHint = null;
   }
 
@@ -266,6 +306,7 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
       'notes': List<int>.of(_notes),
       'hinted': _hinted.toList()..sort(),
       'wrong': _wrong.toList()..sort(),
+      'pending': ?_pending,
     },
     [for (final entry in _history) List<int>.of(entry)],
   );
@@ -302,7 +343,7 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
           entry[1] < 0 ||
           entry[1] > symbols ||
           entry[2] < 0 ||
-          entry[2] >= 1 << symbols) {
+          entry[2] >= 2 << symbols) {
         throw const FormatException('bad history');
       }
       for (var i = 3; i < entry.length; i += 2) {
@@ -320,6 +361,8 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
       'notes': notes,
       'hinted': read(json['hinted'], size),
       'wrong': read(json['wrong'], size * 16),
+      if (json['pending'] != null)
+        'pending': read([json['pending']], size).single,
     }, entries);
   }
 
@@ -350,7 +393,7 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
             return !isGiven(cell) &&
                 value >= 1 &&
                 value <= symbols &&
-                value != solution[cell];
+                (deferred || value != solution[cell]);
           }) &&
           history.every((e) => !isGiven(e[0]) && !hinted.contains(e[0])) &&
           // A finished board is never saved.
@@ -371,6 +414,7 @@ class GridRules implements PuzzleRules<GridMove>, ExplainsHints {
     _history
       ..clear()
       ..addAll(history);
+    _pending = deferred ? json['pending'] as int? : null;
     _cleared.clear();
     _lastHint = null;
   }

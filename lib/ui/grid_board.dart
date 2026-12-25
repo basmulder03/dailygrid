@@ -531,7 +531,7 @@ class _GridBoardState extends State<GridBoard> {
     final notes = rules.notes[cell];
     final given = rules.isGiven(cell);
     final hinted = rules.isHinted(cell);
-    final wrong = rules.isWrong(cell);
+    final wrong = rules.deferred ? rules.isFlagged(cell) : rules.isWrong(cell);
     final selected = cell == _selected;
     final regions = style.regions;
     final glyphs = style.glyphs;
@@ -577,10 +577,14 @@ class _GridBoardState extends State<GridBoard> {
     final letter = regions != null && regions.indexOf(regions[cell]) == cell
         ? String.fromCharCode(65 + regions[cell])
         : null;
-    void select() => setState(() {
-      _selected = cell;
-      _padDigit = null;
-    });
+    void select() {
+      GameActions.maybeOf(context)?.onSelect?.call(cell);
+      setState(() {
+        _selected = cell;
+        _padDigit = null;
+      });
+    }
+
     return Semantics(
       container: true,
       button: true,
