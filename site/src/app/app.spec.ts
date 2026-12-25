@@ -21,4 +21,25 @@ describe('App', () => {
     expect(page.querySelector('h1')?.textContent).toBe(heading);
     expect(document.title).toBe(title);
   });
+
+  it('lists the six puzzles under the shell', async () => {
+    TestBed.configureTestingModule({ providers: appConfig.providers });
+    const fixture = TestBed.createComponent(App);
+
+    await TestBed.inject(Router).navigateByUrl('/');
+    await fixture.whenStable();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect([...page.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([
+      'Lights Out',
+      'Sudoku',
+      'Takuzu',
+      'Crowns',
+      'Bridges',
+      'Mines',
+    ]);
+    expect(page.querySelector('footer a')?.getAttribute('href')).toBe(
+      'https://github.com/basmulder03/dailygrid',
+    );
+  });
 });
