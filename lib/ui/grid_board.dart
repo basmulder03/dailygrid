@@ -72,19 +72,12 @@ class GridStyle {
 
 /// The spoken labels of a grid whose symbol and pencil note are drawn marks.
 class SpokenMarks {
-  const SpokenMarks({
-    required this.value,
-    required this.enter,
-    required this.note,
-    required this.markNote,
-  });
+  const SpokenMarks({required this.value, required this.note});
 
   final String Function(AppLocalizations l10n) value;
-  final String Function(AppLocalizations l10n) enter;
 
   /// What a pencil note means.
   final String Function(AppLocalizations l10n) note;
-  final String Function(AppLocalizations l10n) markNote;
 }
 
 /// Which play helpers a grid shows. They only read the board as it is on
@@ -133,8 +126,8 @@ class GridHelpers {
 }
 
 /// A grid, the keys that fill its selected cell, and the hint button. Tapping a
-/// cell only selects it, so nothing counts until a key is chosen, unless
-/// [tapCycles].
+/// cell only selects it, so nothing counts until a key is chosen. With
+/// [tapCycles] the cells are the only input: no keys and no notes toggle.
 class GridBoard extends StatefulWidget {
   const GridBoard({
     super.key,
@@ -546,7 +539,11 @@ class _GridBoardState extends State<GridBoard> {
   /// and nothing around it moves.
   Widget _keysOrHint(bool editable, HintExplanation? open, GameActions game) {
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 176),
+      // Full width even without keys, for the panel.
+      constraints: const BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: 176,
+      ),
       child: Stack(
         children: [
           Visibility(
@@ -571,7 +568,7 @@ class _GridBoardState extends State<GridBoard> {
 
   Widget _actions() => ActionRow(
     children: [
-      if (rules.notesAllowed)
+      if (rules.notesAllowed && !widget.tapCycles)
         IconButton.filledTonal(
           tooltip: AppLocalizations.of(context).notesTooltip,
           isSelected: _noting,
@@ -880,16 +877,14 @@ class _GridBoardState extends State<GridBoard> {
   }
 
   List<Widget> _keys(bool editable) {
+    if (widget.tapCycles) return const [];
     final l10n = AppLocalizations.of(context);
-    final spoken = style.spoken;
     final keys = [
       for (var value = 1; value <= style.symbols.length; value++)
         _key(
           value,
-          _keyGlyph(value),
-          spoken != null
-              ? (_noting ? spoken.markNote(l10n) : spoken.enter(l10n))
-              : _noting
+          Text(style.symbols[value - 1]),
+          _noting
               ? l10n.keyNote(style.symbols[value - 1])
               : l10n.keyEnter(style.symbols[value - 1]),
           // Without a cell to fill, a digit key still shows its digit.
@@ -904,21 +899,6 @@ class _GridBoardState extends State<GridBoard> {
           child: Row(children: keys.sublist(i, i + style.keysPerRow)),
         ),
     ];
-  }
-
-  /// The face of a symbol key: its text, or its drawn mark (the note's while
-  /// noting) in the colour the button gives its label.
-  Widget _keyGlyph(int value) {
-    final glyphs = style.glyphs;
-    if (glyphs == null) return Text(style.symbols[value - 1]);
-    return Builder(
-      builder: (context) {
-        final color =
-            DefaultTextStyle.of(context).style.color ??
-            Theme.of(context).colorScheme.onSecondaryContainer;
-        return _noting ? glyphs.note(color) : glyphs.value(color, false);
-      },
-    );
   }
 
   Widget _key(int value, Widget child, String label, bool enabled) {

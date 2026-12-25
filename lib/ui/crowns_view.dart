@@ -208,14 +208,11 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
       symbols: const ['Crown'],
       boxRows: sqrt(regions.length).round(),
       boxColumns: sqrt(regions.length).round(),
-      keysPerRow: 2,
       regions: regions,
       glyphs: _glyphs,
       spoken: SpokenMarks(
         value: (l10n) => l10n.crownValue,
-        enter: (l10n) => l10n.crownEnter,
         note: (l10n) => l10n.crownNote,
-        markNote: (l10n) => l10n.crownMarkNote,
       ),
     );
   }

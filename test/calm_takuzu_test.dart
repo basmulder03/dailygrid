@@ -105,8 +105,6 @@ void main() {
         await _pumpBoard(tester, rules, {'complete'}, brightness: brightness);
         await tester.tap(_cell(0));
         await tester.pump();
-        await tester.tap(find.byKey(const ValueKey('key-1')));
-        await tester.pump();
         await tester.tap(_cell(20));
         await tester.pump();
         // Given and entered cells, all greyed.
@@ -170,8 +168,6 @@ void main() {
       await _pumpBoard(tester, rules, {'complete'});
       await tester.tap(_cell(0));
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('key-1')));
-      await tester.pump();
       results.add(rules.isWrong(0) ? MoveResult.mistake : MoveResult.applied);
       expect(results, [MoveResult.applied]);
       expect(rules.encode().board, containsPair('wrong', isEmpty));
@@ -188,8 +184,6 @@ void main() {
         tester.getRect(find.byType(AspectRatio)),
         tester.getRect(find.byType(SingleChildScrollView)),
         for (var i = 0; i < 36; i++) tester.getRect(_cell(i)),
-        for (var v = 0; v < 3; v++)
-          tester.getRect(find.byKey(ValueKey('key-$v'))),
         tester.getRect(find.byTooltip('Hint')),
       ];
     }
@@ -285,11 +279,6 @@ void main() {
         find.byTooltip('Undo'),
         find.byTooltip('Restart'),
       ]);
-      // The 0 and 1 keys are a row of their own.
-      expect(
-        tester.getCenter(find.byKey(const ValueKey('key-1'))).dy,
-        isNot(tester.getCenter(find.byTooltip('Hint')).dy),
-      );
       expect(tester.takeException(), isNull);
     });
 

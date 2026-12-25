@@ -110,7 +110,6 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
       symbols: const ['0', '1'],
       boxRows: size,
       boxColumns: size,
-      keysPerRow: 3,
       reserveCounts: true,
     );
   }

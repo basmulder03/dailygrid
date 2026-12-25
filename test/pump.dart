@@ -77,3 +77,18 @@ Map<String, Object> unlockedTo(
 /// Opens the difficulty sheet of the puzzle [kindId] from the home screen.
 Future<void> openDifficulty(WidgetTester tester, String kindId) =>
     tapAndSettle(tester, find.byKey(ValueKey('tile-$kindId')));
+
+/// Taps [cell] of a tap-only grid until its spoken label says [state], or the
+/// puzzle is solved.
+Future<void> tapTo(WidgetTester tester, int cell, String state) async {
+  final finder = find.byKey(ValueKey('cell-$cell'));
+  for (var taps = 0; taps < 3; taps++) {
+    if (find.text('Solved!').evaluate().isNotEmpty) return;
+    if (tester.getSemantics(finder).label.split(', ').contains(state)) return;
+    await tester.ensureVisible(finder);
+    await tester.pump();
+    await tester.tap(finder);
+    await tester.pump();
+  }
+  expect(tester.getSemantics(finder).label.split(', '), contains(state));
+}
