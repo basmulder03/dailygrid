@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/hint.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'hint_text.dart';
 
 /// The explanation of a hint, with the buttons that act on it. It fills the
@@ -20,6 +21,7 @@ class HintPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final words = hintWords(hint);
     final theme = Theme.of(context);
     final place = hint.kind == HintKind.place;
@@ -70,9 +72,9 @@ class HintPanel extends StatelessWidget {
                   Expanded(
                     child: FilledButton(
                       onPressed: onFill,
-                      child: const FittedBox(
+                      child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text('Fill it in'),
+                        child: Text(l10n.hintFill),
                       ),
                     ),
                   ),
@@ -83,7 +85,7 @@ class HintPanel extends StatelessWidget {
                     onPressed: onClose,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(place ? 'Close' : 'Got it'),
+                      child: Text(place ? l10n.hintClose : l10n.gotIt),
                     ),
                   ),
                 ),

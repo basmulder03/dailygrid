@@ -343,5 +343,90 @@
         "type": "int"
       }
     }
-  }
+  },
+  "howToPlay": "How to play",
+  "howToPlayTitle": "How to play {title}",
+  "@howToPlayTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "howToScoringMoves": "Your first solve is the one that counts. The scoreboard ranks fewer moves first, then less time.",
+  "howToScoringTimed": "Your first solve is the one that counts. The scoreboard ranks by time, plus {mistakeSeconds} s per mistake and {hintSeconds} s per hint.",
+  "@howToScoringTimed": {
+    "placeholders": {
+      "mistakeSeconds": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "hintSeconds": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "gotIt": "Got it",
+  "undo": "Undo",
+  "restart": "Restart",
+  "puzzleSettings": "Puzzle settings",
+  "puzzleSettingsTitle": "{title} settings",
+  "@puzzleSettingsTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "done": "Done",
+  "puzzleFailed": "This puzzle could not be made.",
+  "tryAgain": "Try again",
+  "makingPuzzle": "Making the puzzle...",
+  "solvedReadOnly": "Solved · read only",
+  "finishedBoardLabel": "Finished board, read only",
+  "hintFill": "Fill it in",
+  "hintClose": "Close",
+  "resultCopied": "Result copied to the clipboard",
+  "solved": "Solved!",
+  "replayMoves": "This replay: {moves, plural, one{{moves} moves} other{{moves} moves}} in {time}. Your first result counts.",
+  "@replayMoves": {
+    "placeholders": {
+      "moves": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "replayTimed": "This replay: {result}. Your first result counts.",
+  "@replayTimed": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "scoreboard": "Scoreboard",
+  "rivalsSimulated": "Rivals are simulated by the app, not real people.",
+  "rankedByTime": "Ranked by time, plus {mistakeSeconds} s per mistake and {hintSeconds} s per hint.",
+  "@rankedByTime": {
+    "placeholders": {
+      "mistakeSeconds": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "hintSeconds": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "you": "You",
+  "yourFirstSolve": "Your first solve",
+  "simulatedRival": "Simulated rival",
+  "share": "Share",
+  "playAgain": "Play again"
 }

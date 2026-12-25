@@ -10,6 +10,7 @@ import 'accents.dart';
 import 'format.dart';
 import 'game_actions.dart';
 import 'how_to.dart';
+import 'puzzle_names.dart';
 import 'puzzle_settings.dart';
 import 'puzzle_view.dart';
 import 'scoreboard.dart';
@@ -104,13 +105,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       appBar: AppBar(
         title: Text(
           l10n.puzzleTitle(
-            daily.kind.title,
+            puzzleName(l10n, daily.kind),
             difficultyName(l10n, daily.difficulty),
           ),
         ),
         actions: [
           IconButton(
-            tooltip: 'How to play',
+            tooltip: l10n.howToPlay,
             icon: const Icon(Icons.help_outline),
             onPressed: _showHowTo,
           ),
@@ -205,18 +206,18 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             IconButton.outlined(
-              tooltip: 'Undo',
+              tooltip: l10n.undo,
               icon: const Icon(Icons.undo),
               onPressed: _session.canUndo ? _session.undo : null,
             ),
             IconButton.outlined(
-              tooltip: 'Restart',
+              tooltip: l10n.restart,
               icon: const Icon(Icons.restart_alt),
               onPressed: _session.restart,
             ),
             if (widget.view.helpers.isNotEmpty)
               IconButton.outlined(
-                tooltip: 'Puzzle settings',
+                tooltip: l10n.puzzleSettings,
                 icon: const Icon(Icons.tune),
                 onPressed: _showSettings,
               ),

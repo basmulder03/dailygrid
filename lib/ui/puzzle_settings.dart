@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/app_model.dart';
+import '../l10n/gen/app_localizations.dart';
+import 'puzzle_names.dart';
 import 'puzzle_view.dart';
 
 /// Width from which the settings open as a dialog instead of a bottom sheet.
@@ -27,7 +29,8 @@ Future<void> showPuzzleSettings(
   AppModel model,
   PuzzleView<Object?, Object?> view,
 ) {
-  final title = '${view.kind.title} settings';
+  final l10n = AppLocalizations.of(context);
+  final title = l10n.puzzleSettingsTitle(puzzleName(l10n, view.kind));
   Widget switches(BuildContext context) => ListenableBuilder(
     listenable: model,
     builder: (context, _) => Column(
@@ -45,7 +48,7 @@ Future<void> showPuzzleSettings(
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Done'),
+            child: Text(l10n.done),
           ),
         ],
       ),
