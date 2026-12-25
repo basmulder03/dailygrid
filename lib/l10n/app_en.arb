@@ -409,6 +409,41 @@
       }
     }
   },
+  "starsLabel": "{total, plural, one{{stars} of {total} star} other{{stars} of {total} stars}}",
+  "@starsLabel": {
+    "placeholders": {
+      "stars": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "youBeat": "{total, plural, one{You beat {beaten} of {total} rival} other{You beat {beaten} of {total} rivals}}",
+  "@youBeat": {
+    "placeholders": {
+      "beaten": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "rivalAhead": "Just ahead of you: {name}",
+  "@rivalAhead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "personalBest": "New personal best!",
   "scoreboard": "Scoreboard",
   "rivalsSimulated": "Rivals are simulated by the app, not real people.",
   "rankedByTime": "Ranked by time, plus {mistakeSeconds} s per mistake and {hintSeconds} s per hint.",

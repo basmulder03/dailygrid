@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/placement.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
@@ -72,6 +73,11 @@ class Scoreboard extends StatelessWidget {
     );
     final rivals = model.rivalsFor(daily, result.cast);
     final rows = [you, ...rivals]..sort(ranking.compare);
+    final place = placement(rows, you, ranking);
+    final ahead = place.ahead;
+    // Only for the solve just recorded: not on a replay or when reopened.
+    final best =
+        (session?.firstSolve ?? false) && model.isPersonalBest(daily, result);
     final replayed =
         session != null &&
         (session.moves != result.moves ||
@@ -108,6 +114,17 @@ class Scoreboard extends StatelessWidget {
           ),
         if (optimum != null) Text(optimum),
         if (replayed) Text(replay, textAlign: TextAlign.center),
+        const SizedBox(height: 8),
+        _Stars(place.stars),
+        Text(l10n.youBeat(place.beaten, place.of), textAlign: TextAlign.center),
+        if (ahead != null)
+          Text(l10n.rivalAhead(ahead), textAlign: TextAlign.center),
+        if (best)
+          Text(
+            l10n.personalBest,
+            style: text.titleMedium,
+            textAlign: TextAlign.center,
+          ),
         const SizedBox(height: 16),
         Text(l10n.scoreboard, style: text.titleLarge),
         Text(l10n.rivalsSimulated, textAlign: TextAlign.center),
@@ -169,6 +186,34 @@ class Scoreboard extends StatelessWidget {
             onPressed: session.replay,
           ),
       ],
+    );
+  }
+}
+
+class _Stars extends StatelessWidget {
+  const _Stars(this.stars);
+
+  final int stars;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Semantics(
+      container: true,
+      label: AppLocalizations.of(context).starsLabel(stars, 3),
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < 3; i++)
+              Icon(
+                i < stars ? Icons.star : Icons.star_border,
+                size: 40,
+                color: color,
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

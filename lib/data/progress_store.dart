@@ -133,15 +133,21 @@ class ProgressStore {
     cast: json['cast'] as int?,
   );
 
-  /// Every stored hard result of [kind], by date. Unreadable ones are left out.
+  /// [results] on hard, which the unlock shortcut reads.
   Map<CalendarDate, SolveResult> hardResults(
     PuzzleKind<Object?, Object?> kind,
+  ) => results(kind, Difficulty.hard);
+
+  /// Every stored result of [kind] at [difficulty], by date. Unreadable ones
+  /// are left out.
+  Map<CalendarDate, SolveResult> results(
+    PuzzleKind<Object?, Object?> kind,
+    Difficulty difficulty,
   ) {
     final found = <CalendarDate, SolveResult>{};
     final prefix = '$_resultPrefix${kind.id}|';
     for (final key in _prefs.getKeys()) {
-      if (!key.startsWith(prefix) ||
-          !key.endsWith('|${Difficulty.hard.name}')) {
+      if (!key.startsWith(prefix) || !key.endsWith('|${difficulty.name}')) {
         continue;
       }
       try {
