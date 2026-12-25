@@ -65,30 +65,24 @@ Future<Object?> _generate(
 void main() {
   const size = 6;
 
-  testWidgets('tapping only selects: no crown is entered by passing through', (
+  testWidgets('a tap cycles cross, crown and empty; the keys still work', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
     final rules = _fresh();
     final results = <MoveResult>[];
     await _pumpBoard(tester, rules, results: results);
-    for (final i in [0, 1, 1, 2, 7, 7, 7]) {
-      await _tap(tester, _cell(i));
+    for (final (value, note) in [(0, 1), (1, 0), (0, 0)]) {
+      await _tap(tester, _cell(7));
+      expect((rules.cells[7], rules.notes[7]), (value, note));
     }
-    expect(rules.cells.every((v) => v == 0), isTrue);
-    expect(rules.notes.every((v) => v == 0), isTrue);
-    expect(results, isEmpty);
+    expect(results, List.filled(3, MoveResult.applied));
     expect(_label(tester, 7), contains('empty'));
 
-    // The crown key enters a crown in the selected cell; the key is the only way.
     await _tap(tester, find.byKey(const ValueKey('key-1')));
     expect(rules.cells[7], 1);
-    expect(results, hasLength(1));
+    expect(results, hasLength(4));
     expect(_label(tester, 7), isNot(contains('empty')));
-    // Tapping the cell again neither removes nor adds anything.
-    await _tap(tester, _cell(7));
-    expect(rules.cells[7], 1);
-    expect(results, hasLength(1));
     // Erase takes it off again.
     await _tap(tester, find.byKey(const ValueKey('key-0')));
     expect(rules.cells[7], 0);
@@ -104,16 +98,17 @@ void main() {
     await _pumpBoard(tester, rules, results: results);
     final target = _puzzle.solution.indexOf(1);
     await _tap(tester, _cell(target));
-    await _tap(tester, find.byTooltip('Notes'));
-    expect(find.bySemanticsLabel('Mark no crown'), findsOneWidget);
-    await _tap(tester, find.byKey(const ValueKey('key-1')));
     // Even on the cell that does hold a crown, a note is just a note.
     expect(rules.cells[target], 0);
     expect(rules.notes[target], 1);
     expect(results, [MoveResult.applied]);
     expect(_label(tester, target), contains('no crown'));
+    await _tap(tester, find.byTooltip('Notes'));
+    expect(find.bySemanticsLabel('Mark no crown'), findsOneWidget);
     await _tap(tester, find.byKey(const ValueKey('key-1')));
     expect(rules.notes[target], 0);
+    await _tap(tester, find.byKey(const ValueKey('key-1')));
+    expect(rules.notes[target], 1);
     semantics.dispose();
   });
 
@@ -179,7 +174,8 @@ void main() {
       expect(other ~/ size, wrong ~/ size);
       await _tap(tester, _cell(other));
       await _tap(tester, find.byKey(const ValueKey('key-1')));
-      expect(results, [MoveResult.applied, MoveResult.applied]);
+      // A tap's cross and the key's crown, twice.
+      expect(results, List.filled(4, MoveResult.applied));
       expect(rules.settle(), isTrue);
       await _pumpBoard(tester, rules, results: results);
       expect(_label(tester, other), contains('mistake'));

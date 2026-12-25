@@ -132,8 +132,9 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
     'Goal: place one crown in every row, every column and every region. '
         'Crowns never touch, not even corner to corner. There is one '
         'solution, and you never need to guess.',
-    'Tap a cell, then the crown key. Turn on Notes to mark a cell with a '
-        'cross for "no crown here"; notes are never mistakes.',
+    'Tap a cell to change it: empty, cross, crown and empty again. A cross '
+        'is a note for "no crown here" and never a mistake. The keys and '
+        'Notes work too. Hinted cells do not change.',
     'A mistake is a crown that shares a row, column or region with another '
         'crown, or touches one. It is marked and counted once, only if that is '
         'still so about 1 second later or when you move to another cell. A '
@@ -238,6 +239,7 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
     rules: rules as GridRules,
     style: _style(rules),
     onMove: onMove,
+    tapCycles: true,
     helpers: GridHelpers(autoCross: isOn(_autoCrossHelper)),
   );
 
