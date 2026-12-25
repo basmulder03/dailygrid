@@ -6,6 +6,7 @@ import 'package:dailygrid/core/takuzu_explain.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/game_screen.dart';
 import 'package:dailygrid/ui/takuzu_view.dart';
 import 'package:flutter/material.dart';
@@ -56,6 +57,8 @@ void main() {
     final daily = Daily(takuzuKind, CalendarDate(2026, 12, 8), Difficulty.easy);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: GameScreen(model: model, view: const TakuzuView(), daily: daily),
       ),
     );

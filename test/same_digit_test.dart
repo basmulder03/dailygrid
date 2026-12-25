@@ -1,5 +1,6 @@
 import 'package:dailygrid/core/grid_rules.dart';
 import 'package:dailygrid/core/hint.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/board_colors.dart';
 import 'package:dailygrid/ui/game_actions.dart';
 import 'package:dailygrid/ui/play_helper.dart';
@@ -43,6 +44,8 @@ Future<void> _pump(
   final rules = _rules();
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
           child: ValueListenableBuilder(

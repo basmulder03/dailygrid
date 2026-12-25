@@ -12,6 +12,7 @@ import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/game_session.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/play_helper.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
@@ -75,6 +76,8 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
           child: view.board(rules, (move) {
@@ -376,6 +379,8 @@ void main() {
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: SingleChildScrollView(
                 child: sudoku.board(

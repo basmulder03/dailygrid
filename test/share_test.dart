@@ -4,6 +4,7 @@ import 'package:dailygrid/core/mines_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:dailygrid/ui/puzzles.dart';
 import 'package:dailygrid/ui/scoreboard.dart';
@@ -144,6 +145,8 @@ void main() {
       ]) {
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: SingleChildScrollView(
                 child: Scoreboard(daily: board, result: result),

@@ -9,6 +9,7 @@ import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/game_screen.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:dailygrid/ui/play_helper.dart';
@@ -56,6 +57,8 @@ Future<void> _pumpBoard(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.teal,
@@ -251,6 +254,8 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: GameScreen(
             model: model,
             view: view,

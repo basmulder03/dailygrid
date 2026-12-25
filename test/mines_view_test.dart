@@ -3,6 +3,7 @@ import 'package:dailygrid/core/mines_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/data/solved_game.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/game_screen.dart';
 import 'package:dailygrid/ui/how_to.dart';
 import 'package:dailygrid/ui/mines_view.dart';
@@ -22,6 +23,8 @@ void main() {
   testWidgets('how-to opens with the rules and the example', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => showHowTo(context, _view),
@@ -54,6 +57,8 @@ void main() {
       final board = _view.readOnlyBoard(rules);
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: wrapped ? ReadOnlyBoard(child: board) : board),
         ),
       );

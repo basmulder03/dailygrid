@@ -6,6 +6,7 @@ import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/game_screen.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
@@ -37,6 +38,8 @@ Future<GridRules> _open(
   final daily = Daily(kind, CalendarDate(2026, 12, 8), Difficulty.easy);
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: GameScreen(model: model, view: view, daily: daily),
     ),
   );

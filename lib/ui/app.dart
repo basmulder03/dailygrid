@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/app_model.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'buttons.dart';
 import 'home_screen.dart';
 import 'puzzle_view.dart';
@@ -175,7 +176,9 @@ class _DailygridAppState extends State<DailygridApp>
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.model,
     builder: (context, _) => MaterialApp(
-      title: 'Dailygrid',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: dailygridTheme(Brightness.light),
       darkTheme: dailygridTheme(Brightness.dark),
       themeMode: switch (widget.model.theme) {

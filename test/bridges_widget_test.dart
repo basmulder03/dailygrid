@@ -3,6 +3,7 @@ import 'package:dailygrid/core/bridges_kind.dart';
 import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/bridges_view.dart';
 import 'package:dailygrid/ui/read_only_board.dart';
 import 'package:flutter/material.dart';
@@ -59,6 +60,8 @@ Future<BridgesRules> _pumpBoard(
   final rules = BridgesRules(puzzle);
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -182,6 +185,8 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
               child: const BridgesView().board(rules, rules.apply, (_) => dim),

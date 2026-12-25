@@ -41,4 +41,4 @@ future puzzle (Bridges, Mines): a new kind is not done without it. Lights Out's 
 - `lib/core`: pure Dart, no Flutter imports.
 - `lib/data`: progress and state (`ChangeNotifier`).
 - `lib/ui`: widgets (`ListenableBuilder`).
-- Only runtime dependency: `shared_preferences`.
+- Only runtime dependencies: `shared_preferences`, plus `flutter_localizations` and `intl` (needed by #46).
