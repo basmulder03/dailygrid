@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../core/calendar_date.dart';
 import '../core/cast.dart' as cast_core;
 import '../core/lights_out_kind.dart';
+import '../core/placement.dart' as placing;
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import 'cast_names.dart';
@@ -171,19 +172,30 @@ class AppModel extends ChangeNotifier {
     AnyDaily daily,
     SolveResult result,
   ) {
-    final you = RivalResult(
-      name: 'You',
-      moves: result.moves,
-      timeMs: result.elapsedMs,
-      mistakes: result.mistakes ?? 0,
-      hints: result.hints ?? 0,
-    );
+    final you = _asRow(result);
     final rivals = rivalsFor(daily, result.cast);
     return (
       rivals.where((r) => kind.ranking.compare(you, r) < 0).length,
       rivals.length,
     );
   }
+
+  static RivalResult _asRow(SolveResult result) => RivalResult(
+    name: 'You',
+    moves: result.moves,
+    timeMs: result.elapsedMs,
+    mistakes: result.mistakes ?? 0,
+    hints: result.hints ?? 0,
+  );
+
+  /// Whether [result] of [daily] beats every other day's stored result of the
+  /// same kind and difficulty.
+  bool isPersonalBest(AnyDaily daily, SolveResult result) =>
+      placing.personalBest(_asRow(result), [
+        for (final MapEntry(:key, :value)
+            in store.results(daily.kind, daily.difficulty).entries)
+          if (key != daily.date) _asRow(value),
+      ], daily.kind.ranking);
 
   @override
   void dispose() {

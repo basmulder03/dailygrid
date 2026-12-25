@@ -40,6 +40,7 @@ class GameSession<P, M> extends ChangeNotifier {
   int _hints = 0;
   int _baseMs = 0;
   bool _solved = false;
+  bool _firstSolve = false;
   bool _held = false;
   SolveResult? _result;
   HintExplanation? _openHint;
@@ -58,6 +59,10 @@ class GameSession<P, M> extends ChangeNotifier {
   int get hints => _hints;
   int get elapsedMs => _baseMs + _watch.elapsedMilliseconds;
   bool get solved => _solved;
+
+  /// Whether the solve just made here is the one that was stored, not a replay
+  /// or a result read back.
+  bool get firstSolve => _solved && _firstSolve;
 
   /// Not while a hint is open: the hint is about the board as it is.
   bool get canUndo => !_solved && _openHint == null && rules.canUndo;
@@ -267,6 +272,7 @@ class GameSession<P, M> extends ChangeNotifier {
     _watch.stop();
     _settleTimer?.cancel();
     _solved = true;
+    _firstSolve = _result == null;
     final date = daily.date;
     final difficulty = daily.difficulty;
     // SharedPreferences updates its cache at once, so reads below are current.
