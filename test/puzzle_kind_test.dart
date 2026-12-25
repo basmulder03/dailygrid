@@ -78,8 +78,12 @@ void main() {
     expect(crownsKind.generatesInBackground, isTrue);
     expect(crownsKind.ranking, Ranking.timeWithPenalties);
     final rules = crownsKind.rules(puzzle);
+    // Two crowns in the first row, at least one of them wrong.
     final wrong = puzzle.solution.indexOf(0);
-    expect(rules.apply(GridMove.enter(wrong, 1)), MoveResult.mistake);
+    final other = puzzle.solution.indexOf(0, wrong + 1);
+    expect(rules.apply(GridMove.enter(wrong, 1)), MoveResult.applied);
+    expect(rules.apply(GridMove.enter(other, 1)), MoveResult.applied);
+    expect(rules.settle(), isTrue);
     expect(rules.apply(const GridMove.hint()), MoveResult.hint);
     final saved = rules.encode();
     await store.saveGame(

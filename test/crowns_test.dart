@@ -144,10 +144,14 @@ void main() {
     expect(puzzle.solution[first.cell], 1);
     expect(rules.apply(const GridMove.hint()), MoveResult.hint);
     expect(rules.cells[first.cell], 1);
-    // A wrong crown is a mistake once, and the board still solves.
-    final empty = puzzle.solution.indexOf(0);
-    expect(rules.apply(GridMove.enter(empty, 1)), MoveResult.mistake);
+    // A crown in the row of another is a mistake once, and the board still
+    // solves.
+    final column = first.cell % 8;
+    final empty = first.cell - column + (column + 1) % 8;
+    expect(rules.apply(GridMove.enter(empty, 1)), MoveResult.applied);
+    expect(rules.settle(), isTrue);
     expect(rules.apply(GridMove.enter(empty, 1)), MoveResult.ignored);
+    expect(rules.settle(), isFalse);
     rules.apply(GridMove.enter(empty, 0));
     for (var i = 0; i < puzzle.size; i++) {
       rules.apply(const GridMove.hint());

@@ -38,8 +38,9 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
 
 - Easy needs only singles and has at least 36 givens; medium also needs pointing, claiming or pairs; hard also needs triples, X-Wing or
   XY-Wing. A puzzle is rated by the hardest technique a solver that never guesses needs.
-- A mistake is an entry that differs from the solution. The same digit in the same cell counts once. It stays
-  marked while it is there. Pencil notes never count.
+- A mistake is an entry that repeats a digit in its row, column or box. It is marked and counted, once per cell
+  and digit, only if it still repeats about 1 s later or on moving to another cell. It stays marked while it
+  repeats. An entry that merely differs from the solution is neither marked nor counted. Pencil notes never count.
 - Explained hints: Hint shows why the next cell can be filled in, then fills it in on request. The cell and value are
   the logic solver's (ignoring nothing: a wrong entry comes first); the panel under the board names the technique
   and one or two sentences, and the cells that matter are highlighted (the looked-at row, column, box or region
@@ -84,8 +85,11 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
   All colours meet WCAG AA in light and dark.
 - Tapping a cell only selects it; the crown key enters a crown, so none is entered by passing through. Notes mark a
   cell with an X, "no crown here", and never count.
-- Mistakes, hints (the next crown logic finds, explained as above), undo, restart, replay, ranking and the
-  fallback bank work as in Sudoku.
+- A mistake is a crown that shares a row, column or region with another crown, or touches one. It is marked and
+  counted, once per cell, only if that is still so about 1 s later or on moving to another cell. A crown that
+  merely differs from the solution is neither marked nor counted.
+- Hints (the next crown logic finds, explained as above), undo, restart, replay, ranking and the fallback bank
+  work as in Sudoku.
 - Helper "Cross out cells a crown rules out" (`auto_cross`, on by default, in the puzzle settings): shows a quiet
   cross in empty cells that share a row, column or region with a crown you placed, or touch it. It follows only
   your own crowns, never the solution (a wrong crown crosses out its own cells and reveals nothing), is not
