@@ -95,6 +95,36 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('cycling one, two, none within a second is free; a line that '
+      'breaks a rule counts after one second', (tester) async {
+    await _open(tester);
+    await tester.ensureVisible(_sea);
+    await tester.pumpAndSettle();
+    final e = Iterable<int>.generate(_map.edges.length).firstWhere(
+      (e) =>
+          _map.crossing[e].isEmpty &&
+          (_map.numbers[_map.edges[e].$1] == 1 ||
+              _map.numbers[_map.edges[e].$2] == 1),
+    );
+    Future<void> tap() async {
+      await tester.tapAt(tester.getCenter(_edge(e)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    for (var i = 0; i < 3; i++) {
+      await tap();
+    }
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Mistakes 0'), findsOneWidget);
+    await tap();
+    await tester.tapAt(tester.getCenter(_edge(e)));
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.text('Mistakes 0'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Mistakes 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a tap well beside the line still hits it; on an island none', (
     tester,
   ) async {

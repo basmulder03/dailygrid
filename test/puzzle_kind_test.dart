@@ -138,8 +138,12 @@ void main() {
     expect(bridgesKind.generatesInBackground, isTrue);
     expect(bridgesKind.ranking, Ranking.timeWithPenalties);
     final rules = bridgesKind.rules(puzzle);
-    final wrong = puzzle.solution.indexOf(0);
-    expect(rules.apply(BridgeMove(wrong, 1)), MoveResult.mistake);
+    // Two bridges to an island numbered 1 are too many.
+    final wrong = puzzle.map.edges.indexWhere(
+      (e) => puzzle.map.numbers[e.$1] == 1 || puzzle.map.numbers[e.$2] == 1,
+    );
+    expect(rules.apply(BridgeMove(wrong, 2)), MoveResult.applied);
+    expect(rules.settle(), isTrue);
     final saved = rules.encode();
     await store.saveGame(
       date,

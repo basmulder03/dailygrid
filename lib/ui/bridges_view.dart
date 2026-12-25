@@ -33,8 +33,10 @@ class BridgesView extends PuzzleView<BridgesPuzzle, BridgeMove> {
         'never need to guess.',
     'Tap between two islands to change the bridges there: one, two, none. Or '
         'drag from an island towards its neighbour to add one.',
-    'More bridges than the solution has are marked and count as a mistake '
-        'once. Hint explains the next bridge logic can find; Fill it in then '
+    'A mistake is an island with more bridges than its number, or a group of '
+        'full islands cut off from the rest. It is marked and counted once, '
+        'only if it is still so about 1 second later or when you go to another '
+        'line. Hint explains the next bridge logic can find; Fill it in then '
         'builds it and locks it there. A hint counts when it is shown.',
     'Undo takes back your last change. Restart clears your bridges and keeps '
         'hinted ones. Neither lowers your time, mistakes or hints.',
@@ -244,7 +246,7 @@ class _BridgesBoardState extends State<BridgesBoard> {
       floors: List.of(rules.floors),
       wrong: {
         for (var e = 0; e < map.edges.length; e++)
-          if (rules.isWrong(e)) e,
+          if (rules.isFlagged(e)) e,
       },
       dimComplete: widget.dimComplete,
       hint: open,
@@ -268,7 +270,7 @@ class _BridgesBoardState extends State<BridgesBoard> {
                     '${place(map.edges[e].$2)}',
                 'bridges ${rules.bridges[e]}',
                 if (rules.floors[e] > 0) 'hint, locked',
-                if (rules.isWrong(e)) 'mistake',
+                if (rules.isFlagged(e)) 'mistake',
                 if (hintEdge == e) 'hint target',
               ].join(', '),
               onTap: widget.readOnly ? null : () => _cycle(e),

@@ -78,10 +78,15 @@ class BridgesKind extends PuzzleKind<BridgesPuzzle, BridgeMove> {
       BridgesRules.decode(board, history);
 }
 
-/// The rules of play of one Bridges board. A line with more bridges than the
-/// solution is a mistake the first time. A hint locks a floor under its line:
-/// those bridges stay, through undo and [restart].
-class BridgesRules implements PuzzleRules<BridgeMove>, ExplainsHints {
+/// The rules of play of one Bridges board. A line is a mistake only if it
+/// visibly breaks a rule and is left to stand, see [settle]; it need not differ
+/// from the solution. A hint locks a floor under its line: those bridges stay,
+/// through undo and [restart].
+class BridgesRules
+    implements
+        PuzzleRules<BridgeMove>,
+        ExplainsHints,
+        DefersMistakes<BridgeMove> {
   BridgesRules(this.puzzle)
     : _bridges = List.filled(puzzle.map.edges.length, 0),
       _floors = List.filled(puzzle.map.edges.length, 0);
@@ -90,17 +95,55 @@ class BridgesRules implements PuzzleRules<BridgeMove>, ExplainsHints {
   List<int> _bridges;
   List<int> _floors;
 
-  /// `edge * 4 + count` for every wrong count made so far.
+  /// The line whose count [settle] has yet to judge.
+  int? _pending;
+
+  /// `edge * 4 + count` for every wrong count counted so far.
   final Set<int> _wrong = {};
 
-  /// `[edge, count]` as it was before each change.
+  /// `[edge, count]` as it was before each change. The count carries
+  /// [_unjudged] if it had not been judged yet.
   final List<List<int>> _history = [];
 
   BridgesMap get map => puzzle.map;
   List<int> get bridges => UnmodifiableListView(_bridges);
   List<int> get floors => UnmodifiableListView(_floors);
 
-  bool isWrong(int edge) => _bridges[edge] > puzzle.solution[edge];
+  /// Whether the bridges on [edge] were counted and still break a rule.
+  bool isFlagged(int edge) =>
+      !(_floors[edge] > 0 && _bridges[edge] == _floors[edge]) &&
+      _wrong.contains(_code(edge)) &&
+      _breaks(edge);
+
+  /// The bit above the count in a history entry.
+  static const _unjudged = 4;
+
+  int _code(int edge) => edge * 4 + _bridges[edge];
+
+  /// Whether an island of [edge] has too many bridges, or its bridges close a
+  /// group of full islands off from the rest.
+  bool _breaks(int edge) {
+    if (_bridges[edge] == 0) return false;
+    final (a, b) = map.edges[edge];
+    if (map.need(_bridges, a) < 0 || map.need(_bridges, b) < 0) return true;
+    final group = map.reach(a, (e) => _bridges[e] > 0);
+    return group.length < map.islands &&
+        group.every((i) => map.need(_bridges, i) == 0);
+  }
+
+  @override
+  bool get deferred => true;
+
+  @override
+  int targetOf(BridgeMove move) => move.edge;
+
+  @override
+  bool settle({int? keep}) {
+    final e = _pending;
+    if (e == null || e == keep) return false;
+    _pending = null;
+    return _breaks(e) && _wrong.add(_code(e));
+  }
 
   @override
   bool get solved {
@@ -125,9 +168,9 @@ class BridgesRules implements PuzzleRules<BridgeMove>, ExplainsHints {
         (count > 0 && map.blocked(_bridges, e))) {
       return MoveResult.ignored;
     }
-    _history.add([e, _bridges[e]]);
+    _history.add([e, _bridges[e] | (_pending == e ? _unjudged : 0)]);
     _bridges[e] = count;
-    if (isWrong(e) && _wrong.add(e * 4 + count)) return MoveResult.mistake;
+    _pending = e;
     return MoveResult.applied;
   }
 
@@ -151,6 +194,7 @@ class BridgesRules implements PuzzleRules<BridgeMove>, ExplainsHints {
     }
     _bridges[e] = atLeast;
     _floors[e] = atLeast;
+    if (_pending == e) _pending = null;
     // Undo must not reach under the floor, nor build across it.
     _history.removeWhere(
       (entry) => entry[0] == e || map.crossing[e].contains(entry[0]),
@@ -162,7 +206,9 @@ class BridgesRules implements PuzzleRules<BridgeMove>, ExplainsHints {
   bool undo() {
     if (!canUndo) return false;
     final [e, count] = _history.removeLast();
-    _bridges[e] = count;
+    _bridges[e] = count & ~_unjudged;
+    // A count never judged must not escape by having been replaced.
+    _pending = count & _unjudged != 0 ? e : null;
     return true;
   }
 
@@ -170,6 +216,7 @@ class BridgesRules implements PuzzleRules<BridgeMove>, ExplainsHints {
   void restart() {
     _bridges = List.of(_floors);
     _history.clear();
+    _pending = null;
   }
 
   @override
@@ -178,6 +225,7 @@ class BridgesRules implements PuzzleRules<BridgeMove>, ExplainsHints {
       'bridges': List<int>.of(_bridges),
       'floors': List<int>.of(_floors),
       'wrong': _wrong.toList()..sort(),
+      'pending': ?_pending,
     },
     [for (final entry in _history) List<int>.of(entry)],
   );
@@ -200,14 +248,21 @@ class BridgesRules implements PuzzleRules<BridgeMove>, ExplainsHints {
     if (floors.length != edges) bad();
     final entries = <Object>[];
     for (final raw in history) {
-      final entry = read(raw, edges < 3 ? 3 : edges);
-      if (entry.length != 2 || entry[0] >= edges || entry[1] > 2) bad();
+      final entry = read(raw, edges < 7 ? 7 : edges);
+      if (entry.length != 2 ||
+          entry[0] >= edges ||
+          entry[1] > _unjudged + 2 ||
+          entry[1] & ~_unjudged > 2) {
+        bad();
+      }
       entries.add(entry);
     }
     return SavedBoard(<String, Object>{
       'bridges': bridges,
       'floors': floors,
       'wrong': read(board['wrong'], edges * 4),
+      if (board['pending'] != null)
+        'pending': read([board['pending']], edges).single,
     }, entries);
   }
 
@@ -231,15 +286,14 @@ class BridgesRules implements PuzzleRules<BridgeMove>, ExplainsHints {
       for (var e = 0; e < bridges.length; e++) {
         if (floors[e] > solution[e] || bridges[e] < floors[e]) return false;
       }
-      if (!wrong.every(
-        (code) => code % 4 <= 2 && code % 4 > solution[code ~/ 4],
-      )) {
+      if (!wrong.every((code) => code % 4 >= 1 && code % 4 <= 2)) {
         return false;
       }
       if (crossed(bridges)) return false;
       // Every board undo can go back to is one play could have made.
       final earlier = List.of(bridges);
-      for (final [e, count] in history.reversed) {
+      for (final [e, entry] in history.reversed) {
+        final count = entry & ~_unjudged;
         if (count < floors[e]) return false;
         earlier[e] = count;
         if (crossed(earlier)) return false;
@@ -259,5 +313,6 @@ class BridgesRules implements PuzzleRules<BridgeMove>, ExplainsHints {
     _history
       ..clear()
       ..addAll(history);
+    _pending = json['pending'] as int?;
   }
 }
