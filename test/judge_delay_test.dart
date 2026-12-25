@@ -3,15 +3,19 @@ library;
 
 import 'package:dailygrid/core/bridges_kind.dart';
 import 'package:dailygrid/core/calendar_date.dart';
+import 'package:dailygrid/core/crowns_kind.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/bridges_view.dart';
+import 'package:dailygrid/ui/crowns_view.dart';
 import 'package:dailygrid/ui/game_screen.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
+import 'package:dailygrid/ui/sudoku_view.dart';
 import 'package:dailygrid/ui/takuzu_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,6 +138,57 @@ void main() {
     unmarked(tester, run);
     await tester.pump(_rest);
     expect(_label(tester, _cell(third)), contains('mistake'));
+    expect(find.text('Mistakes 1'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('Sudoku: a repeated digit is marked only after 2.5 s', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final puzzle = await _open(tester, const SudokuView(), sudokuKind);
+    final givens = sudokuKind.rules(puzzle).givens;
+    // An empty cell, and a given in its row whose digit it will repeat.
+    final cell = givens.indexOf(0);
+    final given = Iterable<int>.generate(
+      9,
+      (i) => cell ~/ 9 * 9 + i,
+    ).firstWhere((i) => givens[i] != 0);
+    await _tap(tester, _cell(cell));
+    final key = find.byKey(ValueKey('key-${givens[given]}'));
+    await tester.ensureVisible(key);
+    await tester.pumpAndSettle();
+    await _tap(tester, key);
+    await tester.pump(_almost);
+    unmarked(tester, [cell, given]);
+    expect(find.text('Mistakes 0'), findsOneWidget);
+    await tester.pump(_rest);
+    expect(_label(tester, _cell(cell)), contains('mistake'));
+    expect(_label(tester, _cell(cell)), contains('conflict'));
+    expect(_label(tester, _cell(given)), contains('conflict'));
+    expect(find.text('Mistakes 1'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('Crowns: a clashing crown is marked and counted only after '
+      '2.5 s', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, const CrownsView(), crownsKind);
+    // Two cells of the top row that do not touch. Two taps make a crown.
+    const first = 0;
+    const second = 2;
+    await _tap(tester, _cell(first));
+    await _tap(tester, _cell(first));
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Mistakes 0'), findsOneWidget);
+    await _tap(tester, _cell(second));
+    await _tap(tester, _cell(second));
+    expect(_label(tester, _cell(second)), contains(', Crown'));
+    await tester.pump(_almost);
+    unmarked(tester, [first, second]);
+    expect(find.text('Mistakes 0'), findsOneWidget);
+    await tester.pump(_rest);
+    expect(_label(tester, _cell(second)), contains('mistake'));
     expect(find.text('Mistakes 1'), findsOneWidget);
     semantics.dispose();
   });
