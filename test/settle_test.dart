@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_puzzle.dart';
 
 const _ms100 = Duration(milliseconds: 100);
-const _ms900 = Duration(milliseconds: 900);
+const _ms2400 = Duration(milliseconds: 2400);
 
 void main() {
   late AppModel model;
@@ -33,14 +33,14 @@ void main() {
     return open()..resume();
   }
 
-  testWidgets('a wrong entry counts after one second, and is saved', (
+  testWidgets('a wrong entry counts after 2.5 seconds, and is saved', (
     tester,
   ) async {
     final s = await start();
     var notified = 0;
     s.addListener(() => notified++);
     s.press('x1');
-    await tester.pump(_ms900);
+    await tester.pump(_ms2400);
     expect(s.mistakes, 0);
     await tester.pump(_ms100);
     expect(s.mistakes, 1);
@@ -67,12 +67,12 @@ void main() {
   testWidgets('the same target only restarts the timer', (tester) async {
     final s = await start();
     s.press('x1');
-    await tester.pump(_ms900);
+    await tester.pump(_ms2400);
     s.press('x1');
-    await tester.pump(_ms900);
+    await tester.pump(_ms2400);
     expect(s.mistakes, 0);
     s.press('o1');
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 3));
     expect(s.mistakes, 0);
   });
 
@@ -95,6 +95,33 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     s.pause();
     expect(s.mistakes, 0);
+  });
+
+  testWidgets('undo counts an entry that has stood for a second', (
+    tester,
+  ) async {
+    for (final (wait, mistakes) in [(500, 0), (1500, 1)]) {
+      final s = await start();
+      s.press('x1');
+      await tester.pump(Duration(milliseconds: wait));
+      s.undo();
+      await tester.pump(const Duration(seconds: 3));
+      expect(s.mistakes, mistakes, reason: 'undo after $wait ms');
+      s.dispose();
+      expect(open().mistakes, mistakes);
+    }
+  });
+
+  testWidgets('restart counts an entry that has stood for a second', (
+    tester,
+  ) async {
+    final s = await start();
+    s.press('x1');
+    await tester.pump(const Duration(milliseconds: 1500));
+    s.restart();
+    expect(s.mistakes, 1);
+    expect(open().mistakes, 1);
+    s.dispose();
   });
 
   testWidgets('a reloaded pending entry counts exactly once', (tester) async {

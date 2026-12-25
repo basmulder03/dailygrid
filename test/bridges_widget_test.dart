@@ -99,7 +99,7 @@ void main() {
   });
 
   testWidgets('cycling one, two, none within a second is free; a line that '
-      'breaks a rule counts after one second', (tester) async {
+      'breaks a rule counts after 2.5 seconds', (tester) async {
     await _open(tester);
     await tester.ensureVisible(_sea);
     await tester.pumpAndSettle();
@@ -117,11 +117,11 @@ void main() {
     for (var i = 0; i < 3; i++) {
       await tap();
     }
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 3));
     expect(find.text('Mistakes 0'), findsOneWidget);
     await tap();
     await tester.tapAt(tester.getCenter(_edge(e)));
-    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump(const Duration(milliseconds: 2400));
     expect(find.text('Mistakes 0'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Mistakes 1'), findsOneWidget);

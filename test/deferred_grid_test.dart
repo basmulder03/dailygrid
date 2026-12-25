@@ -128,7 +128,7 @@ void main() {
     s.press(GridMove.enter(cell, 0));
     s.undo();
     expect(s.mistakes, 0);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 2500));
     expect(s.mistakes, 1);
     expect(rulesOf(s).isFlagged(cell), isTrue);
     s.press(GridMove.enter(cell, 0));

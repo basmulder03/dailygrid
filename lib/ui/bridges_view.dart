@@ -238,6 +238,7 @@ class _BridgesBoardState extends State<BridgesBoard> {
     final painter = _BridgesPainter(
       map: map,
       bridges: List.of(rules.bridges),
+      markable: rules.markable,
       floors: List.of(rules.floors),
       wrong: {
         for (var e = 0; e < map.edges.length; e++)
@@ -289,7 +290,7 @@ class _BridgesBoardState extends State<BridgesBoard> {
               l10n.bridgeCount(map.numbers[i] - map.need(rules.bridges, i)),
               if (widget.dimComplete && map.need(rules.bridges, i) == 0)
                 l10n.islandComplete,
-              if (map.need(rules.bridges, i) < 0) l10n.islandTooMany,
+              if (map.need(rules.markable, i) < 0) l10n.islandTooMany,
               if (open?.evidence.contains(i) ?? false)
                 l10n.cellHintEvidence
               else if (open?.focus.contains(i) ?? false)
@@ -358,14 +359,16 @@ class _BridgesPainter extends CustomPainter {
     required this.map,
     required this.bridges,
     required this.colors,
+    List<int>? markable,
     this.floors = const [],
     this.wrong = const {},
     this.dimComplete = false,
     this.hint,
-  });
+  }) : markable = markable ?? bridges;
 
   final BridgesMap map;
   final List<int> bridges;
+  final List<int> markable;
   final List<int> floors;
   final Set<int> wrong;
   final bool dimComplete;
@@ -430,7 +433,7 @@ class _BridgesPainter extends CustomPainter {
       final look = islandLook(
         colors,
         complete: dimComplete && need == 0,
-        over: need < 0,
+        over: map.need(markable, i) < 0,
         hintFocus: hint?.focus.contains(i) ?? false,
         hintEvidence: hint?.evidence.contains(i) ?? false,
       );

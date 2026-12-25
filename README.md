@@ -43,8 +43,12 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
 - Easy needs only singles and has at least 36 givens; medium also needs pointing, claiming or pairs; hard also needs triples, X-Wing or
   XY-Wing. A puzzle is rated by the hardest technique a solver that never guesses needs.
 - A mistake is an entry that repeats a digit in its row, column or box. It is marked and counted, once per cell
-  and digit, only if it still repeats about 1 s later or on moving to another cell. It stays marked while it
+  and digit, only if it still repeats about 2.5 s later or on moving to another cell. It stays marked while it
   repeats. An entry that merely differs from the solution is neither marked nor counted. Pencil notes never count.
+- The wait (Sudoku, Takuzu, Crowns and Bridges) starts again with every change to the cell or line. Until it ends
+  nothing marks that change: no mistake, no helper's conflict or three-in-a-row mark, no red count or island. Undo or
+  restart takes a change back uncounted only within 1 s of it; after that the mistake is counted first. Leaving the
+  screen, a hint and a reload count it at once.
 - Explained hints: Hint shows why the next cell can be filled in, then fills it in on request. The cell and value are
   the logic solver's (ignoring nothing: a wrong entry comes first); the panel under the board names the technique
   and one or two sentences, and the cells that matter are highlighted (the looked-at row, column, box or region
@@ -70,10 +74,10 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
   and also needs unique rows or columns, or one-step balance elimination.
 - Tapping a cell selects it and cycles it: empty, 0, 1, empty. Each tap is one move and one undo step. Given and
   hinted cells do not change, nor does anything while a hint is open. Tapping is the only input: no number or erase
-  keys. There is no swipe and no double tap. A symbol passed through within 1 s is not counted (see below).
+  keys. There is no swipe and no double tap. A symbol passed through within 2.5 s is not counted (see below).
 - A mistake is an entry that breaks a rule: three in a row, more than half of a row or column in one symbol, or
   two identical complete rows or columns. It is marked and counted, once per cell and symbol, only if the break
-  is still there about 1 s later or on moving to another cell. An entry that merely differs from the solution is
+  is still there about 2.5 s later or on moving to another cell. An entry that merely differs from the solution is
   neither marked nor counted.
 - Hints, undo, restart, replay, ranking and the fallback bank work as in Sudoku. No pencil notes.
 
@@ -90,14 +94,14 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
 - Regions are told apart without colour: a thick border and a letter (A, B, ...) in each region's first cell.
   All colours meet WCAG AA in light and dark.
 - Tapping a cell selects it and cycles it: empty, X, crown, empty. An X is a pencil note, "no crown here", and
-  never counts. Each tap is one move and one undo step, and a crown passed through within 1 s is not counted.
+  never counts. Each tap is one move and one undo step, and a crown passed through within 2.5 s is not counted.
   Hinted cells do not change, nor does anything while a hint is open. Tapping and swiping are the only input: no
   crown, erase or Notes keys. A cell the helper crossed out is still empty, so its first tap stores an X.
 - Swiping from an empty cell (crossed out by the helper counts as empty) stores an X in every empty cell passed;
   from an X it removes Xs. Crowns and hinted cells are never touched, and a swipe starting on one does nothing.
   The whole swipe is one move and one undo step, and the page does not scroll with it.
 - A mistake is a crown that shares a row, column or region with another crown, or touches one. It is marked and
-  counted, once per cell, only if that is still so about 1 s later or on moving to another cell. A crown that
+  counted, once per cell, only if that is still so about 2.5 s later or on moving to another cell. A crown that
   merely differs from the solution is neither marked nor counted.
 - Hints (the next crown logic finds, explained as above), undo, restart, replay, ranking and the fallback bank
   work as in Sudoku.
@@ -123,7 +127,7 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
   drag from an island towards its neighbour. The board scales to the screen and fits 360 dp phones and tablets.
 - Mistakes: only what visibly breaks a rule: an island with more bridges than its number, or a connected group of
   full islands cut off from the others. The line just changed is marked and counted, once per line and count, only if
-  it still does so about 1 s later or on moving to another line. A line that merely differs from the solution is
+  it still does so about 2.5 s later or on moving to another line. A line that merely differs from the solution is
   neither marked nor counted. Hints (the next bridge logic finds,
   explained as above; a bridge count is told as "must have at least", only where that is verified), undo, restart,
   replay, ranking and the fallback bank work as in Sudoku. A hint locks its bridges: undo and restart keep them.

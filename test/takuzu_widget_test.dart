@@ -43,7 +43,7 @@ void main() {
 
   gridWidgetTests(const TakuzuView(), takuzuKind, difficulty: Difficulty.easy);
 
-  testWidgets('only an entry that breaks a rule counts, after 1 s', (
+  testWidgets('only an entry that breaks a rule counts, after 2.5 s', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -90,7 +90,7 @@ void main() {
 
     final (cell, value) = wrong(breaking: true);
     await enter(cell, value);
-    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump(const Duration(milliseconds: 2400));
     expect(find.text('Mistakes 0'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Mistakes 1'), findsOneWidget);
