@@ -50,10 +50,10 @@ List<(String, int, int, int, int)> _rows(List<RivalResult> results) => [
 ];
 
 void main() {
-  const first = CalendarDate(2027, 2, 1);
+  const first = CalendarDate(2027, 1, 1);
   final before = first.addDays(-1);
 
-  test('the cast starts on 1 February 2027', () {
+  test('the cast starts on 1 January 2027', () {
     expect(castFrom, first);
   });
 

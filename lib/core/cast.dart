@@ -10,7 +10,7 @@ import 'puzzle.dart';
 import 'registry.dart';
 
 /// The first day of the cast.
-const CalendarDate castFrom = CalendarDate(2027, 2, 1);
+const CalendarDate castFrom = CalendarDate(2027, 1, 1);
 
 /// The cast version in force on [date], or null for the engines' own rivals.
 int? castVersionOn(CalendarDate date, {CalendarDate from = castFrom}) =>

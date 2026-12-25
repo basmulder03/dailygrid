@@ -152,7 +152,7 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
 
 ### Rivals
 
-- Until 31 January 2027 each puzzle has its own few rivals. From 1 February 2027 (`castFrom`) it is one cast of 12
+- Until 31 December 2026 each puzzle has its own few rivals. From 1 January 2027 (`castFrom`) it is one cast of 12
   recurring rivals in every puzzle. Earlier days, and results already stored, keep their rivals.
 - Their names are drawn once per device from a pool, so they differ between devices; their moves and times do not.
 - Each has a skill profile: speed, how often it slips or takes a hint, and a stronger and a weaker puzzle.
