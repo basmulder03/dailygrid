@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/hint.dart';
+import '../l10n/gen/app_localizations.dart';
 
 /// Undo, restart and settings of the game, offered to a board that puts them on its own
 /// action row next to its other actions.
@@ -61,24 +62,25 @@ class ActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final game = GameActions.maybeOf(context);
+    final l10n = AppLocalizations.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         ...children,
         if (game != null) ...[
           IconButton.outlined(
-            tooltip: 'Undo',
+            tooltip: l10n.undo,
             icon: const Icon(Icons.undo),
             onPressed: game.canUndo ? game.onUndo : null,
           ),
           IconButton.outlined(
-            tooltip: 'Restart',
+            tooltip: l10n.restart,
             icon: const Icon(Icons.restart_alt),
             onPressed: game.onRestart,
           ),
           if (game.onSettings != null)
             IconButton.outlined(
-              tooltip: 'Puzzle settings',
+              tooltip: l10n.puzzleSettings,
               icon: const Icon(Icons.tune),
               onPressed: game.onSettings,
             ),

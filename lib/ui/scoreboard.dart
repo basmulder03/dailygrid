@@ -9,6 +9,7 @@ import '../data/progress_store.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'celebration.dart';
 import 'format.dart';
+import 'puzzle_names.dart';
 import 'share_text.dart';
 
 const _shareChannel = MethodChannel('io.github.basmulder03.dailygrid/share');
@@ -16,6 +17,7 @@ const _shareChannel = MethodChannel('io.github.basmulder03.dailygrid/share');
 /// Opens the system share sheet with [text]; where there is none, copies it.
 Future<void> _share(BuildContext context, String text) async {
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = AppLocalizations.of(context);
   if (defaultTargetPlatform == TargetPlatform.android) {
     try {
       await _shareChannel.invokeMethod<void>('share', text);
@@ -27,9 +29,7 @@ Future<void> _share(BuildContext context, String text) async {
     }
   }
   await Clipboard.setData(ClipboardData(text: text));
-  messenger.showSnackBar(
-    const SnackBar(content: Text('Result copied to the clipboard')),
-  );
+  messenger.showSnackBar(SnackBar(content: Text(l10n.resultCopied)));
 }
 
 /// The player's first result among the simulated rivals, in the puzzle's order.
@@ -71,23 +71,27 @@ class Scoreboard extends StatelessWidget {
         session != null &&
         (session.moves != result.moves ||
             session.elapsedMs != result.elapsedMs);
-    final optimum = kind.optimumLine(daily.puzzle);
+    final optimum = optimumLine(l10n, kind, daily.puzzle);
     final replay = session == null
         ? ''
         : switch (ranking) {
-            Ranking.movesThenTime =>
-              '${session.moves} moves in ${duration(l10n, session.elapsedMs)}',
-            Ranking.timeWithPenalties => resultStats(
-              l10n,
-              ranking,
-              RivalResult(
-                name: 'You',
-                moves: session.moves,
-                timeMs: session.elapsedMs,
-                mistakes: session.mistakes,
-                hints: session.hints,
+            Ranking.movesThenTime => l10n.replayMoves(
+              session.moves,
+              duration(l10n, session.elapsedMs),
+            ),
+            Ranking.timeWithPenalties => l10n.replayTimed(
+              resultStats(
+                l10n,
+                ranking,
+                RivalResult(
+                  name: 'You',
+                  moves: session.moves,
+                  timeMs: session.elapsedMs,
+                  mistakes: session.mistakes,
+                  hints: session.hints,
+                ),
+                inline: true,
               ),
-              inline: true,
             ),
           };
     return Column(
@@ -95,25 +99,19 @@ class Scoreboard extends StatelessWidget {
         if (session != null)
           Celebration(
             play: celebrate,
-            child: Text('Solved!', style: text.headlineSmall),
+            child: Text(l10n.solved, style: text.headlineSmall),
           ),
         if (optimum != null) Text(optimum),
-        if (replayed)
-          Text(
-            'This replay: $replay. Your first result counts.',
-            textAlign: TextAlign.center,
-          ),
+        if (replayed) Text(replay, textAlign: TextAlign.center),
         const SizedBox(height: 16),
-        Text('Scoreboard', style: text.titleLarge),
-        const Text(
-          'Rivals are simulated by the app, not real people.',
-          textAlign: TextAlign.center,
-        ),
+        Text(l10n.scoreboard, style: text.titleLarge),
+        Text(l10n.rivalsSimulated, textAlign: TextAlign.center),
         if (ranking == Ranking.timeWithPenalties)
           Text(
-            'Ranked by time, plus '
-            '${Ranking.mistakePenaltyMs ~/ 1000} s per mistake and '
-            '${Ranking.hintPenaltyMs ~/ 1000} s per hint.',
+            l10n.rankedByTime(
+              Ranking.mistakePenaltyMs ~/ 1000,
+              Ranking.hintPenaltyMs ~/ 1000,
+            ),
             textAlign: TextAlign.center,
           ),
         const SizedBox(height: 8),
@@ -121,9 +119,9 @@ class Scoreboard extends StatelessWidget {
           ListTile(
             tileColor: identical(row, you) ? colors.secondaryContainer : null,
             leading: Text('${index + 1}', style: text.titleMedium),
-            title: Text(row.name),
+            title: Text(identical(row, you) ? l10n.you : row.name),
             subtitle: Text(
-              identical(row, you) ? 'Your first solve' : 'Simulated rival',
+              identical(row, you) ? l10n.yourFirstSolve : l10n.simulatedRival,
             ),
             // Capped, so that large text wraps instead of filling the tile.
             trailing: ConstrainedBox(
@@ -137,12 +135,12 @@ class Scoreboard extends StatelessWidget {
         const SizedBox(height: 16),
         FilledButton.tonalIcon(
           icon: const Icon(Icons.share),
-          label: const Text('Share'),
+          label: Text(l10n.share),
           onPressed: () => _share(
             context,
             shareText(
               l10n: l10n,
-              title: kind.title,
+              title: puzzleName(l10n, kind),
               date: daily.date,
               difficulty: daily.difficulty,
               result: result,
@@ -152,7 +150,7 @@ class Scoreboard extends StatelessWidget {
         if (session != null)
           OutlinedButton.icon(
             icon: const Icon(Icons.replay),
-            label: const Text('Play again'),
+            label: Text(l10n.playAgain),
             onPressed: session.replay,
           ),
       ],

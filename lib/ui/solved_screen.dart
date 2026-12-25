@@ -8,6 +8,7 @@ import '../data/solved_game.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'format.dart';
+import 'puzzle_names.dart';
 import 'puzzle_view.dart';
 import 'read_only_board.dart';
 import 'scoreboard.dart';
@@ -44,7 +45,7 @@ class SolvedScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           l10n.puzzleTitle(
-            daily.kind.title,
+            puzzleName(l10n, daily.kind),
             difficultyName(l10n, daily.difficulty),
           ),
         ),
@@ -59,9 +60,9 @@ class SolvedScreen extends StatelessWidget {
                 children: [
                   Text(longDate(l10n, daily.date)),
                   const SizedBox(height: 8),
-                  const Chip(
-                    avatar: Icon(Icons.lock_outline, size: 18),
-                    label: Text('Solved · read only'),
+                  Chip(
+                    avatar: const Icon(Icons.lock_outline, size: 18),
+                    label: Text(l10n.solvedReadOnly),
                   ),
                   const SizedBox(height: 8),
                   Text(

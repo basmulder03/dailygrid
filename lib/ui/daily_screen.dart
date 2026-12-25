@@ -8,6 +8,7 @@ import '../data/progress_store.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'format.dart';
 import 'game_screen.dart';
+import 'puzzle_names.dart';
 import 'solved_screen.dart';
 import 'puzzle_view.dart';
 
@@ -95,7 +96,7 @@ class _DailyScreenState extends State<DailyScreen> {
       appBar: AppBar(
         title: Text(
           l10n.puzzleTitle(
-            widget.view.kind.title,
+            puzzleName(l10n, widget.view.kind),
             difficultyName(l10n, widget.difficulty),
           ),
         ),
@@ -105,23 +106,23 @@ class _DailyScreenState extends State<DailyScreen> {
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('This puzzle could not be made.'),
+                  Text(l10n.puzzleFailed),
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: () {
                       setState(() => _failed = false);
                       _load();
                     },
-                    child: const Text('Try again'),
+                    child: Text(l10n.tryAgain),
                   ),
                 ],
               )
-            : const Column(
+            : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Making the puzzle...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(l10n.makingPuzzle),
                 ],
               ),
       ),
