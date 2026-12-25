@@ -111,9 +111,12 @@ class BridgesRules
 
   /// Whether the bridges on [edge] were counted and still break a rule.
   bool isFlagged(int edge) =>
-      !(_floors[edge] > 0 && _bridges[edge] == _floors[edge]) &&
-      _wrong.contains(_code(edge)) &&
-      _breaks(edge);
+      !_atFloor(edge) && _wrong.contains(_code(edge)) && _breaks(edge);
+
+  /// Whether [edge] is back at its hint floor. A line there is never a mistake
+  /// of the player's: the hint put it there.
+  bool _atFloor(int edge) =>
+      _floors[edge] > 0 && _bridges[edge] == _floors[edge];
 
   /// The bit above the count in a history entry.
   static const _unjudged = 4;
@@ -142,7 +145,7 @@ class BridgesRules
     final e = _pending;
     if (e == null || e == keep) return false;
     _pending = null;
-    return _breaks(e) && _wrong.add(_code(e));
+    return !_atFloor(e) && _breaks(e) && _wrong.add(_code(e));
   }
 
   @override

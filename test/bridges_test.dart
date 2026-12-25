@@ -1,5 +1,6 @@
 import 'package:dailygrid/core/bridges.dart';
 import 'package:dailygrid/core/bridges_kind.dart';
+import 'package:dailygrid/core/hint.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -247,6 +248,31 @@ void main() {
     expect(rules.settle(), isFalse);
     rules.undo();
     expect(rules.settle(), isTrue);
+  });
+
+  test('a line back at its hint floor is not counted', () {
+    final rules = BridgesRules(_square('2.3...2.3', [1, 1, 2, 1]));
+    expect(
+      rules.fillHint(
+        const HintExplanation(
+          technique: 'bridges.cut',
+          kind: HintKind.place,
+          cell: 0,
+          value: 1,
+          args: {'edge': 0, 'atLeast': 1},
+        ),
+      ),
+      MoveResult.applied,
+    );
+    // The left line overfills the island in the corner: that is the mistake.
+    rules.apply(const BridgeMove(1, 2));
+    expect(rules.settle(keep: 0), isTrue);
+    // The top line goes 1 -> 2 -> 1 and is back at its floor: not a mistake.
+    rules.apply(const BridgeMove(0, 2));
+    rules.apply(const BridgeMove(0, 1));
+    expect(rules.settle(), isFalse);
+    expect(rules.isFlagged(0), isFalse);
+    expect(rules.isFlagged(1), isTrue);
   });
 
   test('a bridge cannot cross another', () {
