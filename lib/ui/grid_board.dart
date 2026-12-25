@@ -592,7 +592,7 @@ class _GridBoardState extends State<GridBoard> {
     }
     final colors = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    final cells = rules.cells;
+    final cells = rules.markable;
     Widget part(
       String Function(String needs) spoken,
       String Function(String counts) shown,

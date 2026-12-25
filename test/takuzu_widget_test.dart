@@ -2,6 +2,7 @@ import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/core/sudoku_kind.dart';
+import 'package:dailygrid/core/takuzu.dart';
 import 'package:dailygrid/core/takuzu_explain.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
@@ -84,7 +85,7 @@ void main() {
 
     final (harmless, other) = wrong(breaking: false);
     await enter(harmless, other);
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 3));
     expect(find.text('Mistakes 0'), findsOneWidget);
     await enter(harmless, 0);
 
@@ -100,5 +101,66 @@ void main() {
     await enter(harmless, other);
     await tapAndSettle(tester, find.byKey(ValueKey('cell-$cell')));
     expect(find.text('Mistakes 1'), findsOneWidget);
+  });
+
+  testWidgets('a fresh entry over its row shows no negative count until 2.5 s', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({'seen|howto|takuzu': true});
+    final model = AppModel(
+      ProgressStore(await SharedPreferences.getInstance()),
+      clock: () => DateTime(2026, 12, 8, 12),
+    );
+    final daily = Daily(takuzuKind, CalendarDate(2026, 12, 8), Difficulty.easy);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: GameScreen(model: model, view: const TakuzuView(), daily: daily),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final rules = takuzuKind.rules(daily.puzzle);
+    final size = takuzuSize(Difficulty.easy);
+
+    // A row, a symbol and an open cell in that row which the solution does not
+    // hold that symbol in.
+    final (row, value, cell) = () {
+      for (var row = 0; row < size; row++) {
+        for (final value in [1, 2]) {
+          for (var i = 0; i < size; i++) {
+            final cell = row * size + i;
+            if (!rules.isGiven(cell) && rules.solution[cell] != value) {
+              return (row, value, cell);
+            }
+          }
+        }
+      }
+      throw StateError('no such entry');
+    }();
+
+    Future<void> enter(int cell, int value) async {
+      await tester.ensureVisible(find.byKey(ValueKey('cell-$cell')));
+      await tester.pumpAndSettle();
+      await tapTo(tester, cell, '${value - 1}');
+    }
+
+    // The row then holds all of the symbol it can, each in its right place.
+    for (var i = 0; i < size; i++) {
+      final other = row * size + i;
+      if (!rules.isGiven(other) && rules.solution[other] == value) {
+        await enter(other, value);
+      }
+    }
+
+    // One more of the symbol is one too many, but it is not counted yet.
+    await enter(cell, value);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.textContaining('-1\u00d7'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('Row ${row + 1}: -1\u00d7'), findsOneWidget);
   });
 }
