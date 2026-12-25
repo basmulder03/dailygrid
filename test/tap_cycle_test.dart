@@ -113,7 +113,7 @@ void main() {
     for (var i = 0; i < 3; i++) {
       await _tap(tester, breaking);
     }
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 3));
     expect(find.text('Mistakes 0'), findsOneWidget);
     semantics.dispose();
   });
@@ -132,7 +132,7 @@ void main() {
     for (var i = 0; i < 3; i++) {
       await _tap(tester, 1);
     }
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 3));
     expect(find.text('Mistakes 0'), findsOneWidget);
 
     // A cross elsewhere settles the crown left pending.

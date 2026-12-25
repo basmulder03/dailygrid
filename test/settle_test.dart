@@ -81,7 +81,7 @@ void main() {
     s.press('x1');
     s.pause();
     expect(s.mistakes, 1);
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 3));
     expect(s.mistakes, 1);
     expect(open().mistakes, 1);
   });
