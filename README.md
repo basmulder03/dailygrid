@@ -168,6 +168,9 @@ Only Docker is needed; the toolchain is in the `Dockerfile`. The first run downl
     tool/dev.sh apk       # debug APK
     tool/dev.sh shell     # shell with flutter on the PATH
 
+To regenerate the screenshots in `docs/screenshots/` (by hand; not part of the tests), run
+`flutter test tool/screenshots_test.dart` in `tool/dev.sh shell`.
+
 ## Install the APK
 
 `tool/dev.sh apk` writes `build/app/outputs/flutter-apk/app-debug.apk`.
