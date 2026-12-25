@@ -479,7 +479,9 @@ class _GridBoardState extends State<GridBoard> {
                         crossed: crossed.contains(row * style.size + column),
                         focus: focus.contains(row * style.size + column),
                         evidence: evidence.contains(row * style.size + column),
+                        // An open hint's fills must not be mistaken for it.
                         sameDigit:
+                            open == null &&
                             helpers.sameDigit &&
                             digit != 0 &&
                             rules.cells[row * style.size + column] == digit,

@@ -106,15 +106,43 @@ CellLook cellLook(
 /// [hintInk] reach 4.5:1 against both, and the cells differ in ring weight as
 /// well as tint.
 Color hintFocusFill(Brightness brightness) => brightness == Brightness.light
-    ? const Color(0xFFFFF3C4)
-    : const Color(0xFF4A4420);
+    ? const Color(0xFFDCEBFF)
+    : const Color(0xFF2C4670);
 
 Color hintEvidenceFill(Brightness brightness) => brightness == Brightness.light
-    ? const Color(0xFFFFCF70)
-    : const Color(0xFF7A5A10);
+    ? const Color(0xFFA9CCFF)
+    : const Color(0xFF3D64A0);
 
-Color hintInk(Brightness brightness) =>
-    brightness == Brightness.light ? const Color(0xFF1A1A1A) : Colors.white;
+Color hintInk(Brightness brightness) => brightness == Brightness.light
+    ? const Color(0xFF2B2118)
+    : const Color(0xFFFFF4E8);
+
+/// The highlight: gold with ink by day, peach by night. Gold hardly differs
+/// from the cream page, so by day it also gets an ink [CellLook.outline].
+CellLook highlightLook(ColorScheme colors) =>
+    colors.brightness == Brightness.light
+    ? CellLook(
+        background: colors.primaryContainer,
+        foreground: colors.onPrimaryContainer,
+        outline: colors.onSurface,
+        outlineWidth: 3,
+      )
+    : CellLook(background: colors.primary, foreground: colors.onPrimary);
+
+/// The look of a Lights Out light. A lit one is the highlight; an unlit one is
+/// at least 3:1 darker.
+CellLook lightLook(ColorScheme colors, {required bool on}) {
+  if (on) return highlightLook(colors);
+  return colors.brightness == Brightness.light
+      ? CellLook(
+          background: const Color(0xFF7A6854),
+          foreground: colors.surface,
+        )
+      : CellLook(
+          background: colors.surfaceContainerHighest,
+          foreground: colors.outline,
+        );
+}
 
 /// The thin line between cells, and the heavy one between boxes.
 Color boardLine(ColorScheme colors, {required bool heavy}) =>
@@ -128,18 +156,19 @@ Color regionFill(Brightness brightness, int region) =>
     (brightness == Brightness.light ? _lightFills : _darkFills)[region % 8];
 
 /// Crowns, crosses and letters on a region fill.
-Color regionInk(Brightness brightness) =>
-    brightness == Brightness.light ? const Color(0xFF1A1A1A) : Colors.white;
+Color regionInk(Brightness brightness) => brightness == Brightness.light
+    ? const Color(0xFF2B2118)
+    : const Color(0xFFFFF4E8);
 
 /// The calm ink of the crosses the auto-cross helper shows.
 Color regionMuted(Brightness brightness) => brightness == Brightness.light
-    ? const Color(0xFF4D4D4D)
-    : const Color(0xFFD4D4D4);
+    ? const Color(0xFF574838)
+    : const Color(0xFFD9CBEA);
 
 /// The thin line between cells of a region fill, 3:1 against every fill.
 Color regionLine(Brightness brightness) => brightness == Brightness.light
-    ? const Color(0xFF666666)
-    : const Color(0xFFB4B4B4);
+    ? const Color(0xFF6E604F)
+    : const Color(0xFFBCAFD3);
 
 const _lightFills = [
   Color(0xFFFFD0D0),

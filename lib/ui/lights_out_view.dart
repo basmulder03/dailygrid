@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/lights_out.dart';
 import '../core/lights_out_kind.dart';
 import '../core/puzzle.dart';
+import 'board_colors.dart';
 import 'game_actions.dart';
 import 'hint_panel.dart';
 import 'play_helper.dart';
@@ -154,6 +155,8 @@ class _Light extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       child: Container(
+        // A gap, so the ring is seen against the page, not an unlit fill.
+        padding: EdgeInsets.all(target ? 5 : 0),
         foregroundDecoration: target ? _ring(context) : null,
         child: _Face(on: on, inkKey: ValueKey('cell-$cell'), onTap: onTap),
       ),
@@ -178,8 +181,9 @@ class _Face extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final look = lightLook(colors, on: on);
     return Material(
-      color: on ? colors.primary : colors.surfaceContainerHighest,
+      color: look.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: colors.outline, width: 1.5),
@@ -191,7 +195,7 @@ class _Face extends StatelessWidget {
         // The icon tells on from off without relying on colour.
         child: Icon(
           on ? Icons.lightbulb : Icons.circle_outlined,
-          color: on ? colors.onPrimary : colors.outline,
+          color: look.foreground,
         ),
       ),
     );
@@ -215,7 +219,7 @@ class _Example extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
-                padding: const EdgeInsets.all(2),
+                padding: EdgeInsets.all(cell == tapped ? 5 : 2),
                 // A ring marks the light to tap.
                 foregroundDecoration: cell == tapped ? _ring(context) : null,
                 child: _Face(on: lit.contains(cell)),
