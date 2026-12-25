@@ -1,3 +1,4 @@
+import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,6 +111,27 @@ void main() {
     );
     expect(icon('2026-12-07', Icons.timelapse), findsOneWidget);
     expect(icon('2026-12-07', Icons.check_circle), findsNothing);
+  });
+
+  testWidgets('a long streak fits large text at 360 dp', (tester) async {
+    final results = <String, Object>{
+      for (var i = 0; i < 120; i++)
+        'result|lightsout|${launchDate.addDays(i)}|easy': solve(
+          '${launchDate.addDays(i)}',
+        ),
+    };
+    await pumpPhone(
+      tester,
+      textScale: 3,
+      prefs: results,
+      clock: () => DateTime(2027, 3, 30, 12),
+    );
+    final badge = find.byKey(const ValueKey('streak-badge'));
+    expect(find.text('120'), findsOneWidget);
+    expect(tester.getRect(badge).right, lessThanOrEqualTo(360));
+    // As painted, so scaled down.
+    expect(tester.getRect(badge).width, lessThanOrEqualTo(112.1));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('fits large text on a narrow phone', (tester) async {

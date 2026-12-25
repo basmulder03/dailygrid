@@ -371,7 +371,14 @@ void main() {
           _luminance(lit.background),
           greaterThan(_luminance(unlit.background)),
         );
+        final streak = streakLook(colors);
         final pairs = <String, (Color, Color, double)>{
+          'streak': (streak.foreground, streak.background, 4.5),
+          'streak edge': (
+            streak.outline ?? streak.background,
+            colors.surface,
+            3,
+          ),
           'lit icon': (lit.foreground, lit.background, 4.5),
           'unlit icon': (unlit.foreground, unlit.background, 3),
           'lit against unlit': (lit.background, unlit.background, 3),

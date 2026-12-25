@@ -129,6 +129,9 @@ CellLook highlightLook(ColorScheme colors) =>
       )
     : CellLook(background: colors.primary, foreground: colors.onPrimary);
 
+/// The streak badge beside the date strip.
+CellLook streakLook(ColorScheme colors) => highlightLook(colors);
+
 /// The look of a Lights Out light. A lit one is the highlight; an unlit one is
 /// at least 3:1 darker.
 CellLook lightLook(ColorScheme colors, {required bool on}) {

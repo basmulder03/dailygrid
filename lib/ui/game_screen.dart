@@ -34,6 +34,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final Timer _tick;
   bool _howToOpen = false;
 
+  /// Set once the board is seen unsolved, so that a solve here is celebrated.
+  bool _celebrate = false;
+
   @override
   void initState() {
     super.initState();
@@ -109,28 +112,32 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([_session, widget.model]),
-          builder: (context, _) => SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  children: [
-                    Text(longDate(daily.date)),
-                    const SizedBox(height: 12),
-                    if (_session.solved)
-                      Scoreboard(
-                        daily: daily,
-                        result: _session.result!,
-                        session: _session,
-                      )
-                    else
-                      ..._playing(context),
-                  ],
+          builder: (context, _) {
+            if (!_session.solved) _celebrate = true;
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    children: [
+                      Text(longDate(daily.date)),
+                      const SizedBox(height: 12),
+                      if (_session.solved)
+                        Scoreboard(
+                          daily: daily,
+                          result: _session.result!,
+                          session: _session,
+                          celebrate: _celebrate,
+                        )
+                      else
+                        ..._playing(context),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
