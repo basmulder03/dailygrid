@@ -81,6 +81,7 @@ Map<String, Object> layout(Object? puzzle) => switch (puzzle) {
     'edges': [
       for (final (a, b) in p.map.edges) [a, b],
     ],
+    'crossing': p.map.crossing,
   },
   MinesPuzzle p => {
     'width': p.width,

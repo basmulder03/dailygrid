@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dailygrid/core/bridges.dart';
+import 'package:dailygrid/core/bridges_kind.dart';
 import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/crowns.dart';
 import 'package:dailygrid/core/lights_out.dart';
@@ -92,6 +93,16 @@ void main() {
         expect(board, expected, reason: '${kind.id} ${difficulty.name}');
       }
     }
+  });
+
+  test('a Bridges layout says which lines cross each line', () {
+    const date = CalendarDate(2026, 12, 24);
+    final puzzle = Daily(bridgesKind, date, Difficulty.hard).puzzle;
+    final ok =
+        _ask('daily', 'bridges', '$date', difficulty: 'hard')['ok']!
+            as Map<String, Object>;
+    expect(ok['crossing'], puzzle.map.crossing);
+    expect(puzzle.map.crossing.expand((edges) => edges), isNotEmpty);
   });
 
   test('a walkthrough is JSON and ends on the solution', () {
