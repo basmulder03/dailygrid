@@ -1,5 +1,6 @@
-/// The cast of recurring rivals (issue #45). Dormant: nothing shows it before
-/// [castFrom] gets a real date. The frozen engines' own rivals are untouched.
+/// The cast of recurring rivals (issue #45), shown from [castFrom] on. Published
+/// and frozen: a change is a new cast version. The frozen engines' own rivals
+/// are untouched.
 library;
 
 import 'calendar_date.dart';
@@ -8,8 +9,8 @@ import 'prng.dart';
 import 'puzzle.dart';
 import 'registry.dart';
 
-/// The first day of the cast; the year 9999 means not scheduled yet.
-const CalendarDate castFrom = CalendarDate(9999, 1, 1);
+/// The first day of the cast.
+const CalendarDate castFrom = CalendarDate(2027, 1, 1);
 
 /// The cast version in force on [date], or null for the engines' own rivals.
 int? castVersionOn(CalendarDate date, {CalendarDate from = castFrom}) =>

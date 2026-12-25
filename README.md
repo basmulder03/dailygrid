@@ -150,6 +150,16 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
   cell or flags a mine, and locks it. Undo takes back only your own flags; restart keeps hinted cells. The scoreboard
   adds 60 s per hint and 20 s per mistake.
 
+### Rivals
+
+- Until 31 December 2026 each puzzle has its own few rivals. From 1 January 2027 (`castFrom`) it is one cast of 12
+  recurring rivals in every puzzle. Earlier days, and results already stored, keep their rivals.
+- Their names are drawn once per device from a pool, so they differ between devices; their moves and times do not.
+- Each has a skill profile: speed, how often it slips or takes a hint, and a stronger and a weaker puzzle.
+- They are simulated and always labelled as rivals, never as real people.
+- A result shows 1-3 stars (3 for beating at least three quarters of the rivals, 2 for at least half) and how many
+  you beat.
+
 ### Solved puzzles
 
 - Opening a puzzle that already has a result shows it read-only: the finished board, the stored result and the
@@ -184,8 +194,8 @@ To regenerate the screenshots in `docs/screenshots/` (by hand; not part of the t
 2. Add `Locale('<lang>')` to `shippedLocales` in `lib/ui/app.dart`, and the language to a `CFBundleLocalizations` array
    in `ios/Runner/Info.plist`.
 
-Dates and numbers follow the locale by themselves. Rival names are part of the frozen generators and stay
-untranslated.
+Dates and numbers follow the locale by themselves. Rival names (those of the frozen generators and the cast's
+pool) stay untranslated.
 
 `lib/l10n/app_en_XA.arb` is a pseudo-locale made from the English file, which `test/pseudo_locale_test.dart`
 uses to find hardcoded text and layouts too tight for longer text. It is not shipped. After changing
