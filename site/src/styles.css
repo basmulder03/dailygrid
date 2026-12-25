@@ -1,9 +1,16 @@
-/* "Sunny paper" and "Warm dusk", as in lib/ui/app.dart. */
+@import './tokens.css';
+
 :root {
   color-scheme: light dark;
-  --surface: light-dark(#fff6e5, #2a2140);
-  --on-surface: light-dark(#2b2118, #fff4e8);
-  --primary: light-dark(#8a4b00, #ff9f68);
+}
+
+/* The choice of the theme switch; without one the device decides. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 /* Nunito, SIL Open Font Licence 1.1 (OFL.txt). */
@@ -15,10 +22,12 @@
 }
 
 body {
-  max-width: 40rem;
+  max-width: 56rem;
   margin: 0 auto;
   padding: 1rem;
   font-family: Nunito, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: break-word;
   background: var(--surface);
   color: var(--on-surface);
 }
@@ -27,12 +36,55 @@ a {
   color: var(--primary);
 }
 
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.brand {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0 1rem;
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
 }
 
 nav a[aria-current='page'] {
   font-weight: 800;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--outline-variant);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
