@@ -1,5 +1,6 @@
 import 'package:dailygrid/core/bridges.dart';
 import 'package:dailygrid/core/bridges_kind.dart';
+import 'package:dailygrid/core/hint.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +46,25 @@ void check(BridgesPuzzle puzzle, Difficulty difficulty, String reason) {
 /// The first line whose bridges in the solution pass [test].
 int _edge(BridgesPuzzle p, bool Function(int count) test) =>
     p.solution.indexWhere(test);
+
+/// A line to an island numbered 1: two bridges there are too many.
+int _overfills(BridgesPuzzle p) => p.map.edges.indexWhere(
+  (e) => p.map.numbers[e.$1] == 1 || p.map.numbers[e.$2] == 1,
+);
+
+/// Four islands in a square; the lines are top, left, right and bottom.
+BridgesPuzzle _square(String picture, List<int> solution) => BridgesPuzzle(
+  map: bridgesMapOf(picture),
+  solution: solution,
+  difficulty: Difficulty.easy,
+  steps: const [],
+);
+
+BridgesRules _reload(BridgesRules rules) {
+  final saved = rules.encode();
+  return BridgesRules(rules.puzzle)
+    ..restore(bridgesKind.decodeBoard(saved.board, saved.history));
+}
 
 void main() {
   test('the brute force solver counts', () {
@@ -177,15 +197,82 @@ void main() {
       rules.apply(BridgeMove(puzzle.solution.length, 1)),
       MoveResult.ignored,
     );
-    expect(rules.apply(BridgeMove(none, 1)), MoveResult.mistake);
-    expect(rules.apply(BridgeMove(none, 2)), MoveResult.mistake);
-    expect(rules.apply(BridgeMove(none, 1)), MoveResult.applied);
-    expect(rules.apply(BridgeMove(none, 0)), MoveResult.applied);
-    expect(rules.apply(BridgeMove(none, 1)), MoveResult.applied);
-    // Fewer bridges than the solution is no mistake.
-    final two = _edge(puzzle, (n) => n == 2);
-    final fresh = BridgesRules(puzzle);
-    expect(fresh.apply(BridgeMove(two, 1)), MoveResult.applied);
+    final over = _overfills(puzzle);
+    expect(rules.apply(BridgeMove(over, 2)), MoveResult.applied);
+    expect(rules.isFlagged(over), isFalse);
+    expect(rules.settle(keep: over), isFalse);
+    expect(rules.settle(), isTrue);
+    expect(rules.isFlagged(over), isTrue);
+    rules.apply(BridgeMove(over, 0));
+    rules.apply(BridgeMove(over, 2));
+    expect(rules.settle(), isFalse);
+    expect(rules.isFlagged(over), isTrue);
+  });
+
+  test('a wrong line that breaks no rule never counts', () {
+    final rules = BridgesRules(_square('2.3...2.3', [1, 1, 2, 1]));
+    rules.apply(const BridgeMove(0, 2));
+    expect(rules.settle(), isFalse);
+    expect(rules.isFlagged(0), isFalse);
+  });
+
+  test('a group cut off from the rest counts', () {
+    final rules = BridgesRules(_square('1.1...2.2', [0, 1, 1, 1]));
+    rules.apply(const BridgeMove(0, 1));
+    expect(rules.settle(), isTrue);
+    expect(rules.isFlagged(0), isTrue);
+    rules.apply(const BridgeMove(0, 0));
+    expect(rules.isFlagged(0), isFalse);
+  });
+
+  test('undo does not count a line already judged clean, also reloaded', () {
+    var rules = BridgesRules(_square('2.1...2.2', [1, 1, 0, 1]));
+    rules.apply(const BridgeMove(0, 1));
+    expect(rules.settle(), isFalse);
+    rules.apply(const BridgeMove(2, 1));
+    expect(rules.settle(), isTrue);
+    rules.apply(const BridgeMove(0, 0));
+    rules = _reload(rules)..undo();
+    expect(rules.bridges[0], 1);
+    expect(rules.settle(), isFalse);
+    expect(rules.isFlagged(0), isFalse);
+  });
+
+  test('a count never judged pends again after undo and reload', () {
+    var rules = BridgesRules(puzzle);
+    final over = _overfills(puzzle);
+    rules.apply(BridgeMove(over, 2));
+    expect(_reload(rules).settle(), isTrue);
+    rules.apply(BridgeMove(over, 0));
+    rules = _reload(rules);
+    expect(rules.settle(), isFalse);
+    rules.undo();
+    expect(rules.settle(), isTrue);
+  });
+
+  test('a line back at its hint floor is not counted', () {
+    final rules = BridgesRules(_square('2.3...2.3', [1, 1, 2, 1]));
+    expect(
+      rules.fillHint(
+        const HintExplanation(
+          technique: 'bridges.cut',
+          kind: HintKind.place,
+          cell: 0,
+          value: 1,
+          args: {'edge': 0, 'atLeast': 1},
+        ),
+      ),
+      MoveResult.applied,
+    );
+    // The left line overfills the island in the corner: that is the mistake.
+    rules.apply(const BridgeMove(1, 2));
+    expect(rules.settle(keep: 0), isTrue);
+    // The top line goes 1 -> 2 -> 1 and is back at its floor: not a mistake.
+    rules.apply(const BridgeMove(0, 2));
+    rules.apply(const BridgeMove(0, 1));
+    expect(rules.settle(), isFalse);
+    expect(rules.isFlagged(0), isFalse);
+    expect(rules.isFlagged(1), isTrue);
   });
 
   test('a bridge cannot cross another', () {
@@ -238,8 +325,10 @@ void main() {
   test('a save comes back; anything else is refused', () {
     final rules = BridgesRules(puzzle);
     final wrong = _edge(puzzle, (n) => n == 0);
-    rules.apply(BridgeMove(wrong, 1));
-    rules.apply(BridgeMove(wrong, 0));
+    final over = _overfills(puzzle);
+    rules.apply(BridgeMove(over, 2));
+    expect(rules.settle(), isTrue);
+    rules.apply(BridgeMove(over, 0));
     rules.fillHint(rules.explainHint()!);
     final saved = rules.encode();
     final again = BridgesRules(puzzle)
@@ -247,7 +336,8 @@ void main() {
     expect(again.encode().board, saved.board);
     expect(again.encode().history, saved.history);
     // The mistake was counted already.
-    expect(again.apply(BridgeMove(wrong, 1)), isNot(MoveResult.mistake));
+    again.apply(BridgeMove(over, 2));
+    expect(again.settle(), isFalse);
 
     final board = saved.board as Map<String, Object>;
     final n = puzzle.solution.length;
@@ -264,6 +354,9 @@ void main() {
         ...board,
         'wrong': ['1'],
       },
+      {...board, 'pending': n},
+      {...board, 'pending': -1},
+      {...board, 'pending': '0'},
     ]) {
       expect(
         () => bridgesKind.decodeBoard(bad, saved.history),
@@ -283,6 +376,9 @@ void main() {
       [
         [0, 3],
       ],
+      [
+        [0, 7],
+      ],
     ]) {
       expect(
         () => bridgesKind.decodeBoard(board, history),
@@ -290,6 +386,20 @@ void main() {
         reason: '$history',
       );
     }
+    // An old save: no pending line, and counted lines of any kind.
+    final right = _edge(puzzle, (v) => v > 0);
+    BridgesRules(puzzle).restore(
+      bridgesKind.decodeBoard(
+        {
+          'bridges': List.filled(n, 0),
+          'floors': List.filled(n, 0),
+          'wrong': [right * 4 + 1],
+        },
+        [
+          [right, 1],
+        ],
+      ),
+    );
     // Well formed, but not of this puzzle.
     for (final other in [
       SavedBoard({

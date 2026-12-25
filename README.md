@@ -110,7 +110,10 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
   "Arrives on ...", and the date strip and streak ignore it. The other puzzles are unchanged.
 - Touch: tap between two islands to cycle one, two, none (the hit area is generous and reaches beside the line), or
   drag from an island towards its neighbour. The board scales to the screen and fits 360 dp phones and tablets.
-- Mistakes: a line with more bridges than the solution, once per line and count. Hints (the next bridge logic finds,
+- Mistakes: only what visibly breaks a rule: an island with more bridges than its number, or a connected group of
+  full islands cut off from the others. The line just changed is marked and counted, once per line and count, only if
+  it still does so about 1 s later or on moving to another line. A line that merely differs from the solution is
+  neither marked nor counted. Hints (the next bridge logic finds,
   explained as above; a bridge count is told as "must have at least", only where that is verified), undo, restart,
   replay, ranking and the fallback bank work as in Sudoku. A hint locks its bridges: undo and restart keep them.
 - Helper "Dim finished islands" (`complete_islands`, in the puzzle settings): fades an island that has as many
