@@ -89,14 +89,14 @@ void main() {
         (r.moves, r.timeMs, r.mistakes, r.hints),
     ];
     expect(of(lightsOutKind, '2026-12-01', Difficulty.hard), [
-      (13, 46656, 0, 0),
+      (15, 46656, 0, 0),
       (13, 41547, 0, 0),
       (19, 47493, 0, 0),
       (13, 44132, 0, 0),
-      (21, 47657, 0, 0),
+      (17, 47657, 0, 0),
       (15, 59044, 0, 0),
       (15, 53792, 0, 0),
-      (13, 62941, 0, 0),
+      (17, 62941, 0, 0),
       (19, 67703, 0, 0),
       (17, 71863, 0, 0),
       (13, 64211, 0, 0),
@@ -194,6 +194,43 @@ void main() {
       careful += results[3].moves - optimum;
     }
     expect(careless, greaterThan(careful));
+  });
+
+  test('a strong Lights Out rival outranks a weak one', () {
+    int affinity(int i) => castProfiles[i].affinity['lightsout'] ?? 100;
+    final strong = [
+      for (var i = 0; i < 12; i++)
+        if (affinity(i) < 100) i,
+    ];
+    final weak = [
+      for (var i = 0; i < 12; i++)
+        if (affinity(i) > 100) i,
+    ];
+    expect(strong, isNotEmpty);
+    expect(weak, isNotEmpty);
+
+    for (final difficulty in Difficulty.values) {
+      // Summed over the days, so lower is better.
+      final ranks = List<int>.filled(12, 0);
+      for (var day = 0; day < 200; day++) {
+        final daily = Daily(lightsOutKind, launchDate.addDays(day), difficulty);
+        final results = castRivals(daily, names);
+        for (var i = 0; i < 12; i++) {
+          ranks[i] += results
+              .where((r) => Ranking.movesThenTime.compare(r, results[i]) < 0)
+              .length;
+        }
+      }
+      for (final s in strong) {
+        for (final w in weak) {
+          expect(
+            ranks[s],
+            lessThan(ranks[w]),
+            reason: '${difficulty.name}: rival $s against $w',
+          );
+        }
+      }
+    }
   });
 
   test('the median of the cast is about the middle V1 rival', () {

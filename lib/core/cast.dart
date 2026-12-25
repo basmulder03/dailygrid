@@ -30,7 +30,8 @@ class CastProfile {
   final int slipPermille;
   final int hintPermille;
 
-  /// A further time percentage by `PuzzleKind.id`; a missing kind is 100.
+  /// A further time percentage by `PuzzleKind.id`; a missing kind is 100. In
+  /// Lights Out it also scales the slip and hint chances.
   final Map<String, int> affinity;
 }
 
@@ -125,6 +126,8 @@ List<RivalResult> castRivals<P, M>(Daily<P, M> daily, List<String> names) {
   ];
 }
 
+int _sixth(int x) => x * x * x * x * x * x;
+
 RivalResult _play<P, M>(
   Daily<P, M> daily,
   RivalResult base,
@@ -156,11 +159,20 @@ RivalResult _play<P, M>(
       : base.moves - movesPerMistake * base.mistakes;
   // Lights Out has few moves; its V1 rivals slip five times as often per move.
   final scale = puzzle is LightsOutPuzzle ? 5 : 1;
+  // Lights Out ranks by moves before time, so its affinity has to show in the
+  // moves; the sixth power outweighs the differences between the base rates.
+  var slip = profile.slipPermille * scale;
+  var hint = profile.hintPermille * scale;
+  if (puzzle is LightsOutPuzzle) {
+    final affinity = profile.affinity[daily.kind.id] ?? 100;
+    slip = slip * _sixth(affinity) ~/ _sixth(100);
+    hint = hint * _sixth(affinity) ~/ _sixth(100);
+  }
   var mistakes = 0;
   var hints = 0;
   for (var step = 0; step < steps; step++) {
-    if (random.nextInt(1000) < profile.slipPermille * scale) mistakes++;
-    if (random.nextInt(1000) < profile.hintPermille * scale) hints++;
+    if (random.nextInt(1000) < slip) mistakes++;
+    if (random.nextInt(1000) < hint) hints++;
   }
 
   // As in V1, Lights Out shows slips and hints only as two extra moves each.
