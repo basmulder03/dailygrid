@@ -1,5 +1,4 @@
-/// The words of an explained hint. Those of Mines, Bridges and the Crowns
-/// patterns are still English, here.
+/// The words of an explained hint.
 ///
 /// Everything is chosen by [HintExplanation.technique] and its args, never by
 /// the board.
@@ -25,6 +24,8 @@ class HintWords {
 /// A label of no technique is kept.
 String techniqueLabel(AppLocalizations l10n, String label) {
   if (label == 'Solution') return l10n.hintSolutionTitle;
+  // What the rules call a filled hint; no technique, so the ARB's "Hint".
+  if (label == 'Hint') return l10n.techniqueName('');
   final names = {
     for (final t in SudokuTechnique.values) t.label: t.name,
     for (final t in TakuzuTechnique.values) t.label: t.name,
@@ -35,8 +36,8 @@ String techniqueLabel(AppLocalizations l10n, String label) {
 }
 
 /// "row 3, column 4" for [cell] of a grid [size] across.
-String hintPlace(int cell, int size) =>
-    'row ${cell ~/ size + 1}, column ${cell % size + 1}';
+String hintPlace(AppLocalizations l10n, int cell, int size) =>
+    l10n.hintPlace(cell ~/ size + 1, cell % size + 1);
 
 /// The symbol [value] of the puzzle named by [technique].
 String _symbol(String technique, int value) {
@@ -45,142 +46,135 @@ String _symbol(String technique, int value) {
   return '$value';
 }
 
-String _unit(Map<String, Object> args) {
-  final unit = args['unit']! as String;
-  final index = args['index']! as int;
-  return unit == 'region'
-      ? 'region ${String.fromCharCode(65 + index)}'
-      : '$unit ${index + 1}';
+/// The number of a row or column, or the letter of a region.
+String _unitName(String unit, int index) =>
+    unit == 'region' ? String.fromCharCode(65 + index) : '${index + 1}';
+
+/// Two or three units of one kind; [indices] is "0,2".
+String _units(AppLocalizations l10n, String unit, String indices) {
+  final names = [
+    for (final i in indices.split(',')) _unitName(unit, int.parse(i)),
+  ];
+  return l10n.hintCrownsUnits(
+    unit,
+    names.length,
+    names[0],
+    names[1],
+    names.length > 2 ? names[2] : '',
+  );
 }
 
-String _bridges(int n) => n == 1 ? '1 bridge' : '$n bridges';
-
 /// Bridges hints are about a line between two islands, not a cell.
-HintWords _bridgesWords(HintExplanation hint) {
+HintWords _bridgesWords(AppLocalizations l10n, HintExplanation hint) {
   final args = hint.args;
   String at(String row, String column) =>
-      'row ${(args[row]! as int) + 1}, column ${(args[column]! as int) + 1}';
+      l10n.hintPlace((args[row]! as int) + 1, (args[column]! as int) + 1);
   final here = at('row', 'column');
   final there = at('toRow', 'toColumn');
-  final line = 'the line from $here to $there';
   if (hint.kind == HintKind.conflict) {
     return HintWords(
-      'Mistake',
-      'There ${hint.value == 1 ? 'is' : 'are'} ${_bridges(hint.value)} on '
-          '$line, more than the solution has'
-          '${args['over'] == true ? ', and an island there has more bridges than its number' : ''}. '
-          'Take ${hint.value == 1 ? 'it' : 'one or both'} off before you go on.',
+      l10n.hintMistakeTitle,
+      l10n.hintBridgesConflictBody(
+        args['over'] == true ? 'yes' : 'no',
+        hint.value,
+        here,
+        there,
+      ),
     );
   }
   final atLeast = args['atLeast']! as int;
   if (hint.technique == 'bridges.beyond') {
     return HintWords(
-      'Harder step',
-      'The next step needs a pattern that this hint does not explain. The '
-          'solution has ${_bridges(atLeast)} on $line.',
+      l10n.hintHarderTitle,
+      l10n.hintBridgesBeyondBody(atLeast, here, there),
     );
   }
   if (hint.technique == 'bridges.cut') {
     return HintWords(
-      'Only link',
-      'All islands must be connected, and $line is the only one still open '
-          'between the highlighted islands on one side and the rest. So it '
-          'must have at least ${_bridges(atLeast)}.',
+      l10n.hintOnlyLinkTitle,
+      l10n.hintBridgesCutBody(atLeast, here, there),
     );
   }
-  final need = args['need']! as int;
-  final others = args['others']! as int;
-  final limits = switch (hint.technique) {
-    'bridges.count' =>
-      'A line holds two; a full island or a crossing bridge closes it.',
-    'bridges.capacity' =>
-      'A line also takes no more than the island at its other end still '
-          'needs, and two 1s are never joined, nor two 2s twice, as the pair '
-          'would be cut off.',
-    _ =>
-      'A line also takes no bridges that would finish a group of islands cut '
-          'off from the rest, counting the neighbours\' numbers too.',
+  final (title, body) = switch (hint.technique) {
+    'bridges.count' => (l10n.hintIslandCountTitle, l10n.hintBridgesCountBody),
+    'bridges.capacity' => (
+      l10n.hintNeighbourLimitsTitle,
+      l10n.hintBridgesCapacityBody,
+    ),
+    _ => (l10n.hintClosedGroupTitle, l10n.hintBridgesGroupBody),
   };
   return HintWords(
-    switch (hint.technique) {
-      'bridges.count' => 'Island count',
-      'bridges.capacity' => 'Neighbour limits',
-      _ => 'Closed group',
-    },
-    'The ${args['number']} at $here needs $need more. '
-    '${others == 0 ? 'Its other lines can take none' : 'Its other lines can take at most $others more'}. '
-    '$limits So the line to $there must have at least ${_bridges(atLeast)}.',
+    title,
+    body(
+      args['number']! as int,
+      here,
+      args['need']! as int,
+      args['others']! as int,
+      there,
+      atLeast,
+    ),
   );
 }
 
-HintWords _minesWords(HintExplanation hint) {
+HintWords _minesWords(AppLocalizations l10n, HintExplanation hint) {
   final args = hint.args;
   final size = args['size']! as int;
-  final place = hintPlace(hint.cell, size);
-  final verdict = hint.value == 1 ? 'is a mine' : 'is safe';
+  final place = hintPlace(l10n, hint.cell, size);
   if (hint.kind == HintKind.conflict) {
-    final number = args['number'];
     return HintWords(
-      'Mistake',
-      'There is no mine under the flag in $place. '
-          '${number == null ? '' : 'The highlighted $number next to it has too many flags and mines around it. '}'
-          'Remove the flag before you go on.',
+      l10n.hintMistakeTitle,
+      l10n.hintMinesFlagBody('${args['number'] ?? 'none'}', place),
     );
   }
   if (hint.technique == 'mines.beyond') {
-    return HintWords(
-      'Harder step',
-      'The next step needs a pattern that this hint does not explain. In the '
-          'solution, $place has no mine.',
-    );
+    return HintWords(l10n.hintHarderTitle, l10n.hintMinesBeyondBody(place));
   }
   if (hint.technique == 'mines.single') {
-    final at = hintPlace(args['at']! as int, size);
-    final number = 'The ${args['number']} in $at';
+    final at = hintPlace(l10n, args['at']! as int, size);
+    final number = args['number']! as int;
     final found = args['found']! as int;
-    final covered = args['covered']! as int;
-    final known = found == 1 ? '1 known mine' : '$found known mines';
     return HintWords(
-      'One number',
+      l10n.hintOneNumberTitle,
       hint.value == 0
-          ? '$number already touches $known (strongly highlighted), so no '
-                'other cell around it has one. So $place is safe.'
-          : '$number touches '
-                '${found == 0 ? '' : '$known (strongly highlighted) and '}'
-                'exactly $covered ${found == 0 ? '' : 'other '}covered '
-                'cell${covered == 1 ? '' : 's'}, so each of those is a mine, '
-                'including $place.',
+          ? l10n.hintMinesSingleSafeBody(number, at, found, place)
+          : l10n.hintMinesSingleMineBody(
+              number,
+              at,
+              found,
+              args['covered']! as int,
+              place,
+            ),
     );
   }
-  final total = hint.technique == 'mines.total';
+  final counted = hint.technique == 'mines.total';
   return HintWords(
     switch (hint.technique) {
-      'mines.pair' => 'Two numbers',
-      'mines.triple' => 'Three numbers',
-      'mines.total' => 'Mines left',
-      _ => 'Numbers together',
+      'mines.pair' => l10n.hintTwoNumbersTitle,
+      'mines.triple' => l10n.hintThreeNumbersTitle,
+      'mines.total' => l10n.hintMinesLeftTitle,
+      _ => l10n.hintNumbersTogetherTitle,
     },
-    'Try every way of placing mines in cells that are not open, so that '
-    '${total ? 'the board has ${args['total']} mines in all, ' : ''}'
-    'the strongly highlighted numbers are right and any strongly highlighted '
-    'mines stay. In every one of them, $place $verdict.',
+    l10n.hintMinesTryBody(
+      counted ? 'yes' : 'no',
+      hint.value == 1 ? 'mine' : 'safe',
+      counted ? args['total']! as int : 0,
+      place,
+    ),
   );
 }
 
 HintWords hintWords(AppLocalizations l10n, HintExplanation hint) {
-  if (hint.technique.startsWith('mines.')) return _minesWords(hint);
-  if (hint.technique.startsWith('bridges.')) return _bridgesWords(hint);
+  if (hint.technique.startsWith('mines.')) return _minesWords(l10n, hint);
+  if (hint.technique.startsWith('bridges.')) return _bridgesWords(l10n, hint);
   final args = hint.args;
   final size = (args['size'] as int?) ?? 1;
-  final place = l10n.hintPlace(hint.cell ~/ size + 1, hint.cell % size + 1);
+  final place = hintPlace(l10n, hint.cell, size);
   final symbol = _symbol(hint.technique, hint.value);
   // Only the Takuzu and unit hints read these.
   final other = '${1 - (hint.value - 1)}';
   final unit = args['unit'] as String? ?? '';
   final index = args['index'] as int? ?? 0;
-  final name = unit == 'region'
-      ? String.fromCharCode(65 + index)
-      : '${index + 1}';
+  final name = _unitName(unit, index);
   switch (hint.technique) {
     case 'lightsout.shortest':
       return HintWords(l10n.hintShortestTitle, l10n.hintShortestBody(place));
@@ -228,35 +222,18 @@ HintWords hintWords(AppLocalizations l10n, HintExplanation hint) {
         l10n.hintHarderBody(symbol, place),
       );
     case 'crowns.confinement':
-      final of = _unit(args);
       return HintWords(
         l10n.techniqueName('confinement'),
-        'A crown of $of has to go in one of the strongly highlighted '
-        'cells, its only open ones, and every one of them shares a row, '
-        'column or region with, or touches, each cell outside $of that '
-        'loses its crown option (lightly highlighted). So no crown goes in '
-        'those cells. This pattern only rules cells out. The selected cell, '
-        '$place, is where the solver\'s chain of steps ends up: Fill it in '
-        'places a crown there.',
+        l10n.hintCrownsConfinementBody(unit, name, place),
       );
     case 'crowns.group':
-      final kind = args['unit']! as String;
-      final other = args['other']! as String;
-      String names(String kind, String list) => [
-        for (final i in list.split(','))
-          kind == 'region'
-              ? 'region ${String.fromCharCode(65 + int.parse(i))}'
-              : '$kind ${int.parse(i) + 1}',
-      ].join(', ');
       return HintWords(
         l10n.techniqueName('group'),
-        'The crowns of ${names(kind, '${args['indices']}')} can only go in the '
-        'strongly highlighted cells, which lie in '
-        '${names(other, '${args['otherIndices']}')}, one crown in each. So '
-        'no other open cell of those (lightly highlighted) holds a crown, and '
-        'this step rules it out there. This pattern only rules cells out. '
-        'The selected cell, $place, is where the solver\'s chain of steps '
-        'ends up: Fill it in places a crown there.',
+        l10n.hintCrownsGroupBody(
+          _units(l10n, unit, '${args['indices']}'),
+          _units(l10n, args['other']! as String, '${args['otherIndices']}'),
+          place,
+        ),
       );
     case 'takuzu.pairs':
       return HintWords(
@@ -290,12 +267,9 @@ HintWords hintWords(AppLocalizations l10n, HintExplanation hint) {
         l10n.hintTakuzuEliminationBody(unit, name, other, place, symbol),
       );
     case 'crowns.single':
-      final of = _unit(args);
       return HintWords(
         l10n.techniqueName('single'),
-        'Every other cell of $of is ruled out by a crown (strongly highlighted) '
-        'that shares its row, column or region, or touches it. So the '
-        'crown of $of goes in $place.',
+        l10n.hintCrownsSingleBody(unit, name, place),
       );
     case 'solution':
       return HintWords(
