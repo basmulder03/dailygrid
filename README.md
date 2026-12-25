@@ -63,8 +63,9 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
 
 - Easy is 6x6 and needs only pairs and sandwiches; medium is 8x8 and also needs count balance; hard is 10x10
   and also needs unique rows or columns, or one-step balance elimination.
-- Tapping a cell only selects it; a symbol is entered with the 0 or 1 key. There is no cycling, so no symbol
-  is entered, or counted, by passing through it.
+- Tapping a cell selects it and cycles it: empty, 0, 1, empty. Each tap is one move and one undo step. Given and
+  hinted cells do not change, nor does anything while a hint is open. The 0, 1 and erase keys work too. There is
+  no swipe and no double tap. A symbol passed through within 1 s is not counted (see below).
 - A mistake is an entry that breaks a rule: three in a row, more than half of a row or column in one symbol, or
   two identical complete rows or columns. It is marked and counted, once per cell and symbol, only if the break
   is still there about 1 s later or on moving to another cell. An entry that merely differs from the solution is
@@ -83,8 +84,10 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
   "Arrives on ...", and the date strip and streak ignore it. The other puzzles are unchanged.
 - Regions are told apart without colour: a thick border and a letter (A, B, ...) in each region's first cell.
   All colours meet WCAG AA in light and dark.
-- Tapping a cell only selects it; the crown key enters a crown, so none is entered by passing through. Notes mark a
-  cell with an X, "no crown here", and never count.
+- Tapping a cell selects it and cycles it: empty, X, crown, empty. An X is a pencil note, "no crown here", and
+  never counts. Each tap is one move and one undo step, and a crown passed through within 1 s is not counted.
+  Hinted cells do not change, nor does anything while a hint is open. The crown, erase and Notes keys work too. A
+  cell the helper crossed out is still empty, so its first tap stores an X.
 - A mistake is a crown that shares a row, column or region with another crown, or touches one. It is marked and
   counted, once per cell, only if that is still so about 1 s later or on moving to another cell. A crown that
   merely differs from the solution is neither marked nor counted.

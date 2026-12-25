@@ -112,7 +112,8 @@ class GridHelpers {
 }
 
 /// A grid, the keys that fill its selected cell, and the hint button. Tapping a
-/// cell only selects it, so nothing counts until a key is chosen.
+/// cell only selects it, so nothing counts until a key is chosen, unless
+/// [tapCycles].
 class GridBoard extends StatefulWidget {
   const GridBoard({
     super.key,
@@ -121,6 +122,7 @@ class GridBoard extends StatefulWidget {
     required this.onMove,
     this.helpers = const GridHelpers(),
     this.readOnly = false,
+    this.tapCycles = false,
   });
 
   final GridRules rules;
@@ -130,6 +132,10 @@ class GridBoard extends StatefulWidget {
 
   /// Only the grid: no counts, hint text, keys or action row.
   final bool readOnly;
+
+  /// Tapping a cell also changes it, one move a tap: from empty through the
+  /// pencil note, if the rules allow notes, then each symbol, and back.
+  final bool tapCycles;
 
   @override
   State<GridBoard> createState() => _GridBoardState();
@@ -325,6 +331,16 @@ class _GridBoardState extends State<GridBoard> {
           : GridMove.enter(cell, value),
     );
     setState(() {});
+  }
+
+  /// The next step of [cell] under [GridBoard.tapCycles].
+  void _cycle(int cell) {
+    final value = rules.cells[cell];
+    widget.onMove(
+      value == 0 && rules.notesAllowed && rules.notes[cell] == 0
+          ? GridMove.note(cell, 1)
+          : GridMove.enter(cell, (value + 1) % (style.symbols.length + 1)),
+    );
   }
 
   void _hint() {
@@ -577,8 +593,15 @@ class _GridBoardState extends State<GridBoard> {
     final letter = regions != null && regions.indexOf(regions[cell]) == cell
         ? String.fromCharCode(65 + regions[cell])
         : null;
-    void select() {
+    final cycles =
+        widget.tapCycles &&
+        !widget.readOnly &&
+        !rules.isLocked(cell) &&
+        GameActions.maybeOf(context)?.openHint == null;
+    void tap() {
+      // Selecting first, which settles an entry left pending elsewhere.
       GameActions.maybeOf(context)?.onSelect?.call(cell);
+      if (cycles) _cycle(cell);
       setState(() {
         _selected = cell;
         _padDigit = null;
@@ -612,12 +635,14 @@ class _GridBoardState extends State<GridBoard> {
         else if (crossed && value == 0)
           'crossed out',
       ].join(', '),
-      onTap: select,
+      onTap: tap,
+      // Read as "double tap to change".
+      onTapHint: cycles ? 'change' : null,
       excludeSemantics: true,
       child: GestureDetector(
         key: ValueKey('cell-$cell'),
         behavior: HitTestBehavior.opaque,
-        onTap: select,
+        onTap: tap,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: look.background,

@@ -85,7 +85,7 @@ void gridWidgetTests(
           rules.clashes(List.of(rules.cells)..[i] = wrongFor(i), i).isNotEmpty,
     );
 
-    // Selecting alone changes nothing.
+    // A tap alone, which may cycle the cell, counts nothing at once.
     await tapAndSettle(tester, cell(target));
     expect(find.text('Mistakes 0'), findsOneWidget);
     await tapAndSettle(tester, keyFor(wrongFor(target)));
@@ -119,6 +119,8 @@ void gridWidgetTests(
       await tester.pump();
       await tester.tap(cell(i));
       await tester.pump();
+      // A tap that cycles to the last right symbol has solved it already.
+      if (find.text('Solved!').evaluate().isNotEmpty) break;
       // The hinted cell is locked, so its keys are off.
       await tester.ensureVisible(keyFor(rules.solution[i]));
       await tester.pump();

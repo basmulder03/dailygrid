@@ -27,7 +27,8 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
     'Goal: fill every cell so that no row or column has three equal symbols '
         'next to each other, each has as many 0s as 1s, and no two rows are '
         'the same, nor two columns. There is one solution.',
-    'Tap a cell, then 0 or 1. Selecting a cell changes nothing.',
+    'Tap a cell to change it: empty, 0, 1 and empty again. The 0, 1 and '
+        'erase keys work too. Given and hinted cells do not change.',
     'A mistake is an entry that breaks a rule: three in a row, too many 0s '
         'or 1s in a row or column, or two identical full rows or columns. It '
         'is marked and counted once, only if the break is still there about '
@@ -98,6 +99,7 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
       rules: grid,
       style: _style(grid),
       onMove: onMove,
+      tapCycles: true,
       helpers: GridHelpers(
         peers: isOn(_peers),
         counts: isOn(_counts),

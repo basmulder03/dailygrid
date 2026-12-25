@@ -283,7 +283,10 @@ void main() {
         // Nothing is beside the lines, and nothing is shown until a cell is
         // selected.
         expect(find.textContaining('Row'), findsNothing);
-        await _tap(tester, _cell(0));
+        // Three taps select the cell and leave it empty again.
+        for (var i = 0; i < 3; i++) {
+          await _tap(tester, _cell(0));
+        }
         // Row 1 still needs one 0 and one 1; column 1 one 0 and no 1.
         expect(
           find.text('Row 1: 1\u00d70 1\u00d71'),
@@ -332,7 +335,6 @@ void main() {
         // Row 2 is 1 1 2 2 1 2: a 1 at cell 1 of row 0 next to the 1 at
         // cell 0 and 2 makes three 1s in row 0.
         await _tap(tester, _cell(1));
-        await _tap(tester, find.byKey(const ValueKey('key-1')));
         for (final cell in [0, 1, 2]) {
           expect(_underlined(tester, cell), on);
         }
@@ -500,7 +502,8 @@ void main() {
       // Display only: nothing stored, nothing counted.
       expect(rules.notes.every((v) => v == 0), isTrue);
       expect(rules.encode().board, containsPair('wrong', isEmpty));
-      expect(results, [MoveResult.applied]);
+      // The tap's cross, then the key's crown.
+      expect(results, [MoveResult.applied, MoveResult.applied]);
       // A second crown adds its own; erasing it takes them away again.
       final other = [
         for (var i = 0; i < n * n; i++)
@@ -532,8 +535,6 @@ void main() {
       await place(tester, crown);
       final noted = ruledOut([crown]).first;
       await _tap(tester, _cell(noted));
-      await _tap(tester, find.byTooltip('Notes'));
-      await _tap(tester, find.byKey(const ValueKey('key-1')));
       expect(rules.notes[noted], 1);
       expect(crossed(tester), ruledOut([crown])..remove(noted));
       semantics.dispose();
@@ -549,7 +550,7 @@ void main() {
       final wrong = puzzle.solution.indexOf(0);
       await place(tester, wrong);
       // Alone it breaks no rule: nothing is counted or marked.
-      expect(results, [MoveResult.applied]);
+      expect(results, [MoveResult.applied, MoveResult.applied]);
       expect(rules.settle(), isFalse);
       final seen = crossed(tester);
       expect(seen, ruledOut([wrong]));
