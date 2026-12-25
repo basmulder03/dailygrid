@@ -59,6 +59,7 @@ class GridRules
 
   /// `[cell, value, notes]` as they were before each change, then `peer,
   /// notes` for each peer whose notes [clearNote] took a note off with it.
+  /// The notes carry [_unjudged] if the value had not been judged yet.
   final List<List<int>> _history = [];
 
   /// `peer, notes` pairs from [clearNote], for the next change.
@@ -79,7 +80,11 @@ class GridRules
   bool isWrong(int cell) => _cells[cell] != 0 && _cells[cell] != solution[cell];
 
   /// Whether the entry in [cell] was counted and still breaks a rule.
-  bool isFlagged(int cell) => _wrong.contains(_code(cell)) && _breaks(cell);
+  bool isFlagged(int cell) =>
+      !isLocked(cell) && _wrong.contains(_code(cell)) && _breaks(cell);
+
+  /// The bit above the notes in a history entry.
+  int get _unjudged => 1 << symbols;
 
   int _code(int cell) => cell * 16 + _cells[cell];
   bool _breaks(int cell) =>
@@ -166,7 +171,8 @@ class GridRules
   }
 
   void _remember(int cell) {
-    _history.add([cell, _cells[cell], _notes[cell], ..._cleared]);
+    final notes = _notes[cell] | (_pending == cell ? _unjudged : 0);
+    _history.add([cell, _cells[cell], notes, ..._cleared]);
     _lastHint = null;
   }
 
@@ -271,15 +277,13 @@ class GridRules
     if (!canUndo) return false;
     final [cell, value, notes, ...cleared] = _history.removeLast();
     _cells[cell] = value;
-    _notes[cell] = notes;
+    _notes[cell] = notes & ~_unjudged;
     for (var i = 0; i < cleared.length; i += 2) {
       final peer = cleared[i];
       if (_cells[peer] == 0 && !isLocked(peer)) _notes[peer] = cleared[i + 1];
     }
-    // An entry brought back uncounted must not escape by having been erased.
-    _pending = deferred && _breaks(cell) && !_wrong.contains(_code(cell))
-        ? cell
-        : null;
+    // An entry never judged must not escape by having been erased.
+    _pending = deferred && notes & _unjudged != 0 ? cell : null;
     _lastHint = null;
     return true;
   }
@@ -339,7 +343,7 @@ class GridRules
           entry[1] < 0 ||
           entry[1] > symbols ||
           entry[2] < 0 ||
-          entry[2] >= 1 << symbols) {
+          entry[2] >= 2 << symbols) {
         throw const FormatException('bad history');
       }
       for (var i = 3; i < entry.length; i += 2) {

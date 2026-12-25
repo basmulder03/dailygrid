@@ -137,6 +137,52 @@ void main() {
     expect(s.mistakes, 1);
   });
 
+  /// The first open cell, and a peer that can take its value without a clash.
+  (int, int) pair(GridRules rules) {
+    final a = List.generate(81, (c) => c).firstWhere((c) => !rules.isGiven(c));
+    final b = sudokuPeers(a).firstWhere((b) {
+      final board = List.of(rules.cells)..[b] = rules.solution[a];
+      return !rules.isGiven(b) && sudokuClashes(board, b).isEmpty;
+    });
+    return (a, b);
+  }
+
+  testWidgets('undo does not count an entry already judged clean', (
+    tester,
+  ) async {
+    final s = await start();
+    final (a, b) = pair(rulesOf(s));
+    final value = rulesOf(s).solution[a];
+    s.press(GridMove.enter(a, value));
+    s.press(GridMove.enter(b, value));
+    s.settle();
+    expect(s.mistakes, 1);
+    s.press(GridMove.enter(a, 0));
+    s.dispose();
+    final again = open();
+    again.undo();
+    again.settle();
+    expect(rulesOf(again).cells[a], value);
+    expect(again.mistakes, 1);
+    expect(rulesOf(again).isFlagged(a), isFalse);
+  });
+
+  testWidgets('a hinted cell is never flagged', (tester) async {
+    final s = await start();
+    final (a, b) = pair(rulesOf(s));
+    final value = rulesOf(s).solution[a];
+    s.press(GridMove.enter(b, value));
+    s.press(GridMove.enter(a, value));
+    s.settle();
+    expect(rulesOf(s).isFlagged(a), isTrue);
+    s.press(GridMove.enter(a, 0));
+    s.press(const GridMove.hint());
+    expect(rulesOf(s).isHinted(a), isTrue);
+    expect(rulesOf(s).cells[a], value);
+    expect(rulesOf(s).isFlagged(a), isFalse);
+    s.settle();
+  });
+
   testWidgets('a reloaded pending entry counts once', (tester) async {
     final s = await start();
     final (cell, value) = wrong(rulesOf(s), breaking: true);
