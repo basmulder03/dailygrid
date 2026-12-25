@@ -15,8 +15,8 @@ String shareText({
   final hints = result.hints;
   final beaten = result.rivalsBeaten;
   final rivals = result.rivalCount;
-  // Only puzzles ranked on moves store neither mistakes nor hints.
-  final score = mistakes == null && hints == null
+  // Only puzzles ranked on moves store no mistakes; their moves include hints.
+  final score = mistakes == null
       ? '${result.moves} moves'
       : resultStats(
           Ranking.timeWithPenalties,
@@ -24,7 +24,7 @@ String shareText({
             name: 'You',
             moves: result.moves,
             timeMs: result.elapsedMs,
-            mistakes: mistakes ?? 0,
+            mistakes: mistakes,
             hints: hints ?? 0,
           ),
         ).split('\n').last;

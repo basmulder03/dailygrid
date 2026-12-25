@@ -182,6 +182,12 @@ HintWords hintWords(HintExplanation hint) {
   final symbol = _symbol(hint.technique, hint.value);
   final crown = symbol == 'crown';
   switch (hint.technique) {
+    case 'lightsout.shortest':
+      return HintWords(
+        'Shortest way',
+        'The light in $place is part of a shortest way to finish from this '
+            'board. This hint added 2 moves.',
+      );
     case 'conflict':
       final entry = crown ? 'The crown' : 'The $symbol';
       return HintWords(

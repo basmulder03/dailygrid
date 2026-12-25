@@ -1,7 +1,9 @@
 /// Lights Out as a [PuzzleKind]: its rules of play, not its generator.
 library;
 
+import 'hint.dart';
 import 'lights_out.dart';
+import 'lights_out_explain.dart';
 import 'puzzle.dart';
 import 'registry.dart';
 
@@ -29,7 +31,7 @@ class LightsOutKind extends PuzzleKind<LightsOutPuzzle, int> {
   Ranking get ranking => Ranking.movesThenTime;
 
   @override
-  bool get explainsHints => false;
+  bool get explainsHints => true;
 
   @override
   Object? encodePuzzle(LightsOutPuzzle puzzle) => {
@@ -73,7 +75,7 @@ class LightsOutKind extends PuzzleKind<LightsOutPuzzle, int> {
       'Fewest possible moves: ${puzzle.optimum}';
 }
 
-class LightsOutRules implements PuzzleRules<int> {
+class LightsOutRules implements PuzzleRules<int>, ExplainsHints {
   LightsOutRules(this.puzzle) : _board = puzzle.board;
 
   final LightsOutPuzzle puzzle;
@@ -97,6 +99,13 @@ class LightsOutRules implements PuzzleRules<int> {
     _board ^= toggleMask(cell);
     return MoveResult.applied;
   }
+
+  @override
+  HintExplanation? explainHint() => explainLightsOut(_board);
+
+  @override
+  MoveResult fillHint(HintExplanation hint) =>
+      hint.args['board'] == _board ? apply(hint.cell) : MoveResult.ignored;
 
   @override
   bool undo() {
