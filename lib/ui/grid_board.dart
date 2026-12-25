@@ -217,9 +217,9 @@ class _GridBoardState extends State<GridBoard> {
   ];
 
   /// Entries that repeat a digit among their peers, or sit in three equal in
-  /// a row. Only what is on the board counts.
+  /// a row. Only what is on the board counts, bar an entry just changed.
   Set<int> _conflicts() {
-    final cells = rules.cells;
+    final cells = rules.markable;
     final found = <int>{};
     if (helpers.conflicts) {
       for (var cell = 0; cell < cells.length; cell++) {
@@ -592,18 +592,28 @@ class _GridBoardState extends State<GridBoard> {
     }
     final colors = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    final cells = rules.cells;
+    final cells = rules.markable;
     Widget part(
       String Function(String needs) spoken,
       String Function(String counts) shown,
       List<int> line,
     ) {
       final each = line.length ~/ style.symbols.length;
+      // A legal fresh entry counts at once; only an over-full one waits.
+      int remaining(int v) {
+        final all = each - line.where((cell) => rules.cells[cell] == v).length;
+        return all < 0
+            ? each - line.where((cell) => cells[cell] == v).length
+            : all;
+      }
+
       final left = [
-        for (var v = 1; v <= style.symbols.length; v++)
-          each - line.where((cell) => cells[cell] == v).length,
+        for (var v = 1; v <= style.symbols.length; v++) remaining(v),
       ];
-      final over = left.any((n) => n < 0);
+      final over = [
+        for (var v = 1; v <= style.symbols.length; v++)
+          line.where((cell) => rules.markable[cell] == v).length,
+      ].any((n) => n > each);
       return Expanded(
         child: Semantics(
           label: spoken(

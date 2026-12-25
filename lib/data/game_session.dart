@@ -46,7 +46,11 @@ class GameSession<P, M> extends ChangeNotifier {
   HintExplanation? _openHint;
   Timer? _settleTimer;
 
-  static const _settleAfter = Duration(seconds: 1);
+  /// While it runs, undo and restart take a pending entry back uncounted.
+  Timer? _graceTimer;
+
+  static const _settleAfter = Duration(milliseconds: 2500);
+  static const _grace = Duration(seconds: 1);
 
   /// The explained hint on screen, until it is filled in or closed. The timer
   /// stands still meanwhile.
@@ -120,8 +124,18 @@ class GameSession<P, M> extends ChangeNotifier {
 
   /// Counts the pending entry now.
   void settle() {
-    _settleTimer?.cancel();
-    if (_settle()) _saveAndNotify();
+    _cancelTimers();
+    if (_settle()) {
+      _saveAndNotify();
+    } else if (_deferring != null) {
+      // The mark of an entry counted before shows again.
+      notifyListeners();
+    }
+  }
+
+  /// Counts a pending entry that has stood too long to be taken back.
+  void _settleStood() {
+    if (!(_graceTimer?.isActive ?? false)) _settle();
   }
 
   /// The player has gone to [target], leaving any entry pending elsewhere.
@@ -147,7 +161,7 @@ class GameSession<P, M> extends ChangeNotifier {
   /// Stops the timer, counts a pending mistake and saves.
   void pause() {
     _watch.stop();
-    _settleTimer?.cancel();
+    _cancelTimers();
     final settled = _settle();
     _save();
     if (settled) notifyListeners();
@@ -197,7 +211,7 @@ class GameSession<P, M> extends ChangeNotifier {
     if (_solved || _openHint != null) return;
     final settled = _settle(keep: _deferring?.targetOf(move));
     final result = rules.apply(move);
-    _armSettle();
+    if (result != MoveResult.ignored) _armSettle();
     switch (result) {
       case MoveResult.ignored:
         if (settled) _saveAndNotify();
@@ -220,11 +234,20 @@ class GameSession<P, M> extends ChangeNotifier {
     if (_deferring == null) return;
     _settleTimer?.cancel();
     _settleTimer = Timer(_settleAfter, settle);
+    _graceTimer?.cancel();
+    _graceTimer = Timer(_grace, () {});
+  }
+
+  void _cancelTimers() {
+    _settleTimer?.cancel();
+    _graceTimer?.cancel();
   }
 
   /// Takes back the last move. It counts as a move.
   void undo() {
-    if (!canUndo || !rules.undo()) return;
+    if (!canUndo) return;
+    _settleStood();
+    if (!rules.undo()) return;
     // Undo can bring back an entry that is still to be counted.
     _armSettle();
     _moved();
@@ -235,7 +258,8 @@ class GameSession<P, M> extends ChangeNotifier {
     if (_solved) return;
     _openHint = null;
     resume();
-    _settleTimer?.cancel();
+    _settleStood();
+    _cancelTimers();
     rules.restart();
     _saveAndNotify();
   }
@@ -250,7 +274,7 @@ class GameSession<P, M> extends ChangeNotifier {
     _mistakes = 0;
     _hints = 0;
     _baseMs = 0;
-    _settleTimer?.cancel();
+    _cancelTimers();
     // Before restoring, which may save the time.
     _watch.reset();
     _restoreSaved();
@@ -270,7 +294,7 @@ class GameSession<P, M> extends ChangeNotifier {
 
   void _finish() {
     _watch.stop();
-    _settleTimer?.cancel();
+    _cancelTimers();
     _solved = true;
     _firstSolve = _result == null;
     final date = daily.date;
@@ -342,7 +366,7 @@ class GameSession<P, M> extends ChangeNotifier {
 
   @override
   void dispose() {
-    _settleTimer?.cancel();
+    _cancelTimers();
     super.dispose();
   }
 }

@@ -92,6 +92,9 @@ class BridgesRules
   /// The line whose count [settle] has yet to judge.
   int? _pending;
 
+  /// The line just changed, whose marks wait for [settle].
+  int? _fresh;
+
   /// `edge * 4 + count` for every wrong count counted so far.
   final Set<int> _wrong = {};
 
@@ -103,9 +106,18 @@ class BridgesRules
   List<int> get bridges => UnmodifiableListView(_bridges);
   List<int> get floors => UnmodifiableListView(_floors);
 
+  /// The bridges that may be marked: without the line just changed.
+  List<int> get markable {
+    final fresh = _fresh;
+    return fresh == null ? bridges : (List.of(_bridges)..[fresh] = 0);
+  }
+
   /// Whether the bridges on [edge] were counted and still break a rule.
   bool isFlagged(int edge) =>
-      !_atFloor(edge) && _wrong.contains(_code(edge)) && _breaks(edge);
+      edge != _fresh &&
+      !_atFloor(edge) &&
+      _wrong.contains(_code(edge)) &&
+      _breaks(edge, markable);
 
   /// Whether [edge] is back at its hint floor. A line there is never a mistake
   /// of the player's: the hint put it there.
@@ -119,13 +131,13 @@ class BridgesRules
 
   /// Whether an island of [edge] has too many bridges, or its bridges close a
   /// group of full islands off from the rest.
-  bool _breaks(int edge) {
-    if (_bridges[edge] == 0) return false;
+  bool _breaks(int edge, List<int> bridges) {
+    if (bridges[edge] == 0) return false;
     final (a, b) = map.edges[edge];
-    if (map.need(_bridges, a) < 0 || map.need(_bridges, b) < 0) return true;
-    final group = map.reach(a, (e) => _bridges[e] > 0);
+    if (map.need(bridges, a) < 0 || map.need(bridges, b) < 0) return true;
+    final group = map.reach(a, (e) => bridges[e] > 0);
     return group.length < map.islands &&
-        group.every((i) => map.need(_bridges, i) == 0);
+        group.every((i) => map.need(bridges, i) == 0);
   }
 
   @override
@@ -136,10 +148,11 @@ class BridgesRules
 
   @override
   bool settle({int? keep}) {
+    if (_fresh != keep) _fresh = null;
     final e = _pending;
     if (e == null || e == keep) return false;
     _pending = null;
-    return !_atFloor(e) && _breaks(e) && _wrong.add(_code(e));
+    return !_atFloor(e) && _breaks(e, _bridges) && _wrong.add(_code(e));
   }
 
   @override
@@ -167,7 +180,7 @@ class BridgesRules
     }
     _history.add([e, _bridges[e] | (_pending == e ? _unjudged : 0)]);
     _bridges[e] = count;
-    _pending = e;
+    _pending = _fresh = e;
     return MoveResult.applied;
   }
 
@@ -192,6 +205,7 @@ class BridgesRules
     _bridges[e] = atLeast;
     _floors[e] = atLeast;
     if (_pending == e) _pending = null;
+    if (_fresh == e) _fresh = null;
     // Undo must not reach under the floor, nor build across it.
     _history.removeWhere(
       (entry) => entry[0] == e || map.crossing[e].contains(entry[0]),
@@ -206,6 +220,7 @@ class BridgesRules
     _bridges[e] = count & ~_unjudged;
     // A count never judged must not escape by having been replaced.
     _pending = count & _unjudged != 0 ? e : null;
+    _fresh = e;
     return true;
   }
 
@@ -213,7 +228,7 @@ class BridgesRules
   void restart() {
     _bridges = List.of(_floors);
     _history.clear();
-    _pending = null;
+    _pending = _fresh = null;
   }
 
   @override
@@ -310,6 +325,6 @@ class BridgesRules
     _history
       ..clear()
       ..addAll(history);
-    _pending = json['pending'] as int?;
+    _pending = _fresh = json['pending'] as int?;
   }
 }

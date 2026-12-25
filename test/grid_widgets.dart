@@ -105,7 +105,7 @@ void gridWidgetTests(
     }
 
     await enter(wrongFor(target));
-    if (rules.deferred) await tester.pump(const Duration(seconds: 1));
+    if (rules.deferred) await tester.pump(const Duration(milliseconds: 2500));
     expect(find.text('Mistakes 1'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(', mistake')), findsOneWidget);
 

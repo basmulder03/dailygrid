@@ -54,6 +54,9 @@ class GridRules
   /// The cell whose entry [settle] has yet to judge, when [deferred].
   int? _pending;
 
+  /// The cell just changed, whose marks wait for [settle].
+  int? _fresh;
+
   /// `cell * 16 + value` for every wrong entry counted so far.
   final Set<int> _wrong = {};
 
@@ -82,9 +85,18 @@ class GridRules
   bool isLocked(int cell) => isGiven(cell) || isHinted(cell);
   bool isWrong(int cell) => _cells[cell] != 0 && _cells[cell] != solution[cell];
 
+  /// The board that may be marked: without the entry just changed.
+  List<int> get markable {
+    final fresh = _fresh;
+    return fresh == null ? cells : (List.of(_cells)..[fresh] = 0);
+  }
+
   /// Whether the entry in [cell] was counted and still breaks a rule.
   bool isFlagged(int cell) =>
-      !isLocked(cell) && _wrong.contains(_code(cell)) && _breaks(cell);
+      cell != _fresh &&
+      !isLocked(cell) &&
+      _wrong.contains(_code(cell)) &&
+      clashes(markable, cell).isNotEmpty;
 
   /// The bit above the notes in a history entry.
   int get _unjudged => 1 << symbols;
@@ -98,6 +110,7 @@ class GridRules
 
   @override
   bool settle({int? keep}) {
+    if (_fresh != keep) _fresh = null;
     final cell = _pending;
     if (cell == null || cell == keep) return false;
     _pending = null;
@@ -152,7 +165,7 @@ class GridRules
     _cells[cell] = value;
     _notes[cell] = 0;
     if (deferred) {
-      _pending = cell;
+      _pending = _fresh = cell;
     } else if (isWrong(cell) && _wrong.add(_code(cell))) {
       return MoveResult.mistake;
     }
@@ -222,6 +235,7 @@ class GridRules
     _notes[hint.cell] = 0;
     _hinted.add(hint.cell);
     if (_pending == hint.cell) _pending = null;
+    if (_fresh == hint.cell) _fresh = null;
     // Undo must not reach a locked cell.
     for (var i = _history.length - 1; i >= 0; i--) {
       final entry = _history[i];
@@ -323,6 +337,7 @@ class GridRules
     }
     // An entry never judged must not escape by having been erased.
     _pending = deferred && notes & _unjudged != 0 ? cell : null;
+    _fresh = deferred ? cell : null;
     _lastHint = null;
     return true;
   }
@@ -334,7 +349,7 @@ class GridRules
       _notes[cell] = 0;
     }
     _history.clear();
-    _pending = null;
+    _pending = _fresh = null;
     _lastHint = null;
   }
 
@@ -453,7 +468,7 @@ class GridRules
     _history
       ..clear()
       ..addAll(history);
-    _pending = deferred ? json['pending'] as int? : null;
+    _pending = _fresh = deferred ? json['pending'] as int? : null;
     _cleared.clear();
     _lastHint = null;
   }
