@@ -46,7 +46,7 @@ void main() {
 
   test('castVersionOn', () {
     expect(castVersionOn(launchDate), isNull);
-    expect(castVersionOn(const CalendarDate(9998, 12, 31)), isNull);
+    expect(castVersionOn(castFrom.addDays(-1)), isNull);
     expect(castVersionOn(castFrom), 1);
     const from = CalendarDate(2027, 3, 1);
     expect(castVersionOn(from.addDays(-1), from: from), isNull);
