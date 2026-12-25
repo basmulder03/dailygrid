@@ -4,7 +4,9 @@ import '../core/grid.dart';
 import '../core/hint.dart';
 import '../core/mines_kind.dart';
 import '../core/mines_solver.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'board_colors.dart';
+import 'board_labels.dart';
 import 'game_actions.dart';
 import 'hint_panel.dart';
 
@@ -75,7 +77,7 @@ class _MinesBoardState extends State<MinesBoard> {
         ActionRow(
           children: [
             IconButton.filledTonal(
-              tooltip: 'Flag mode',
+              tooltip: AppLocalizations.of(context).flagModeTooltip,
               isSelected: _flagging,
               icon: const Icon(Icons.flag_outlined),
               selectedIcon: const Icon(Icons.flag),
@@ -83,7 +85,7 @@ class _MinesBoardState extends State<MinesBoard> {
             ),
             if (showHint != null)
               IconButton.outlined(
-                tooltip: 'Hint',
+                tooltip: AppLocalizations.of(context).hintTooltip,
                 icon: const Icon(Icons.lightbulb_outline),
                 onPressed: showHint,
               ),
@@ -155,29 +157,30 @@ class _MinesBoardState extends State<MinesBoard> {
         : _flagging
         ? flag
         : () => _move(GridMove.enter(cell, 1));
+    final l10n = AppLocalizations.of(context);
     return Semantics(
       container: true,
       button: active,
-      label: [
-        'Row ${cell ~/ width + 1}, column ${cell % width + 1}',
+      label: spokenList(l10n, [
+        l10n.cellPosition(cell ~/ width + 1, cell % width + 1),
         if (flagged)
-          'flagged'
+          l10n.mineFlagged
         else if (hidden)
-          'hidden'
+          l10n.mineHidden
         else if (mine)
-          'mine, mistake'
+          l10n.mineMistake
         else if (value == 0)
-          'empty'
+          l10n.cellEmpty
         else
-          '$value ${value == 1 ? 'mine' : 'mines'} around',
-        if (hinted) 'hint, locked',
+          l10n.minesAround(value),
+        if (hinted) l10n.cellHintLocked,
         if (target)
-          'hint target'
+          l10n.cellHintTarget
         else if (evidence)
-          'used by the hint'
+          l10n.cellHintEvidence
         else if (focus)
-          'looked at by the hint',
-      ].join(', '),
+          l10n.cellHintFocus,
+      ]),
       onTap: tap,
       onLongPress: active ? flag : null,
       excludeSemantics: true,

@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import '../core/grid.dart';
 import '../core/grid_rules.dart';
 import '../core/hint.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'board_colors.dart';
+import 'board_labels.dart';
 import 'buttons.dart';
 import 'game_actions.dart';
 import 'hint_panel.dart';
@@ -40,7 +42,7 @@ class GridStyle {
     this.reserveCounts = false,
     this.regions,
     this.glyphs,
-    this.noteWord,
+    this.spoken,
   });
 
   /// Cells along each side.
@@ -63,8 +65,25 @@ class GridStyle {
   final List<int>? regions;
   final CellGlyphs? glyphs;
 
-  /// What a pencil note means, for spoken labels; null names the symbols.
-  final String? noteWord;
+  /// The words for a single drawn symbol; null names the symbols.
+  final SpokenMarks? spoken;
+}
+
+/// The spoken labels of a grid whose symbol and pencil note are drawn marks.
+class SpokenMarks {
+  const SpokenMarks({
+    required this.value,
+    required this.enter,
+    required this.note,
+    required this.markNote,
+  });
+
+  final String Function(AppLocalizations l10n) value;
+  final String Function(AppLocalizations l10n) enter;
+
+  /// What a pencil note means.
+  final String Function(AppLocalizations l10n) note;
+  final String Function(AppLocalizations l10n) markNote;
 }
 
 /// Which play helpers a grid shows. They only read the board as it is on
@@ -551,14 +570,14 @@ class _GridBoardState extends State<GridBoard> {
     children: [
       if (rules.notesAllowed)
         IconButton.filledTonal(
-          tooltip: 'Notes',
+          tooltip: AppLocalizations.of(context).notesTooltip,
           isSelected: _noting,
           icon: const Icon(Icons.edit_outlined),
           selectedIcon: const Icon(Icons.edit),
           onPressed: () => setState(() => _noting = !_noting),
         ),
       IconButton.outlined(
-        tooltip: 'Hint',
+        tooltip: AppLocalizations.of(context).hintTooltip,
         icon: const Icon(Icons.lightbulb_outline),
         onPressed: _hint,
       ),
@@ -572,8 +591,13 @@ class _GridBoardState extends State<GridBoard> {
       return const SizedBox(height: height);
     }
     final colors = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final cells = rules.cells;
-    Widget part(String name, List<int> line) {
+    Widget part(
+      String Function(String needs) spoken,
+      String Function(String counts) shown,
+      List<int> line,
+    ) {
       final each = line.length ~/ style.symbols.length;
       final left = [
         for (var v = 1; v <= style.symbols.length; v++)
@@ -582,16 +606,23 @@ class _GridBoardState extends State<GridBoard> {
       final over = left.any((n) => n < 0);
       return Expanded(
         child: Semantics(
-          label:
-              '$name needs ${[for (final (i, n) in left.indexed) '$n of '
-                    '${style.symbols[i]}'].join(', ')}',
+          label: spoken(
+            spokenList(l10n, [
+              for (final (i, n) in left.indexed)
+                l10n.symbolCount(n, style.symbols[i]),
+            ]),
+          ),
           excludeSemantics: true,
           child: Center(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                '$name: ${[for (final (i, n) in left.indexed) '$n\u00d7'
-                      '${style.symbols[i]}'].join(' ')}',
+                shown(
+                  [
+                    for (final (i, n) in left.indexed)
+                      l10n.symbolCountShort(n, style.symbols[i]),
+                  ].reduce(l10n.spacedPair),
+                ),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: over ? colors.error : colors.onSurfaceVariant,
                 ),
@@ -607,11 +638,13 @@ class _GridBoardState extends State<GridBoard> {
       child: Row(
         children: [
           part(
-            'Row ${selected ~/ style.size + 1}',
+            (needs) => l10n.rowNeeds(selected ~/ style.size + 1, needs),
+            (counts) => l10n.rowCounts(selected ~/ style.size + 1, counts),
             _line(selected ~/ style.size, true),
           ),
           part(
-            'Column ${selected % style.size + 1}',
+            (needs) => l10n.columnNeeds(selected % style.size + 1, needs),
+            (counts) => l10n.columnCounts(selected % style.size + 1, counts),
             _line(selected % style.size, false),
           ),
         ],
@@ -695,36 +728,45 @@ class _GridBoardState extends State<GridBoard> {
       });
     }
 
+    final l10n = AppLocalizations.of(context);
+    final spoken = style.spoken;
+
     return Semantics(
       container: true,
       button: true,
       selected: selected,
-      label: [
-        'Row ${row + 1}, column ${column + 1}',
-        value == 0 ? 'empty' : style.symbols[value - 1],
-        if (given) 'given',
+      label: spokenList(l10n, [
+        l10n.cellPosition(row + 1, column + 1),
+        value == 0
+            ? l10n.cellEmpty
+            : spoken?.value(l10n) ?? style.symbols[value - 1],
+        if (given) l10n.cellGiven,
         if (regions != null)
-          'region ${String.fromCharCode(65 + regions[cell])}',
-        if (hinted) 'hint, locked',
+          l10n.cellRegion(String.fromCharCode(65 + regions[cell])),
+        if (hinted) l10n.cellHintLocked,
         if (GameActions.maybeOf(context)?.openHint?.cell == cell)
-          'hint target'
+          l10n.cellHintTarget
         else if (evidence)
-          'used by the hint'
+          l10n.cellHintEvidence
         else if (focus)
-          'looked at by the hint',
-        if (wrong) 'mistake',
-        if (conflict) 'conflict',
-        if (notes != 0 && value == 0 && style.noteWord != null)
-          style.noteWord!
+          l10n.cellHintFocus,
+        if (wrong) l10n.cellMistake,
+        if (conflict) l10n.cellConflict,
+        if (notes != 0 && value == 0 && spoken != null)
+          spoken.note(l10n)
         else if (notes != 0)
-          'notes ${[for (var i = 0; i < style.symbols.length; i++)
-            if (notes & (1 << i) != 0) style.symbols[i]].join(' ')}'
+          l10n.cellNotes(
+            [
+              for (var i = 0; i < style.symbols.length; i++)
+                if (notes & (1 << i) != 0) style.symbols[i],
+            ].reduce(l10n.spacedPair),
+          )
         else if (crossed && value == 0)
-          'crossed out',
-      ].join(', '),
+          l10n.cellCrossedOut,
+      ]),
       onTap: tap,
       // Read as "double tap to change".
-      onTapHint: cycles ? 'change' : null,
+      onTapHint: cycles ? l10n.cellTapHint : null,
       excludeSemantics: true,
       child: GestureDetector(
         key: ValueKey('cell-$cell'),
@@ -835,18 +877,22 @@ class _GridBoardState extends State<GridBoard> {
   }
 
   List<Widget> _keys(bool editable) {
+    final l10n = AppLocalizations.of(context);
+    final spoken = style.spoken;
     final keys = [
       for (var value = 1; value <= style.symbols.length; value++)
         _key(
           value,
           _keyGlyph(value),
-          _noting && style.noteWord != null
-              ? 'Mark ${style.noteWord}'
-              : '${_noting ? 'Note' : 'Enter'} ${style.symbols[value - 1]}',
+          spoken != null
+              ? (_noting ? spoken.markNote(l10n) : spoken.enter(l10n))
+              : _noting
+              ? l10n.keyNote(style.symbols[value - 1])
+              : l10n.keyEnter(style.symbols[value - 1]),
           // Without a cell to fill, a digit key still shows its digit.
           (editable || helpers.sameDigit) && !_keyFull(value),
         ),
-      _key(0, const Icon(Icons.backspace_outlined), 'Erase', editable),
+      _key(0, const Icon(Icons.backspace_outlined), l10n.keyErase, editable),
     ];
     return [
       for (var i = 0; i < keys.length; i += style.keysPerRow)

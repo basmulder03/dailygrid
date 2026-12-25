@@ -7,8 +7,10 @@ import '../core/bridges.dart';
 import '../core/bridges_kind.dart';
 import '../core/hint.dart';
 import '../core/puzzle.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'board_colors.dart';
+import 'board_labels.dart';
 import 'game_actions.dart';
 import 'hint_panel.dart';
 import 'play_helper.dart';
@@ -231,7 +233,7 @@ class _BridgesBoardState extends State<BridgesBoard> {
         ActionRow(
           children: [
             IconButton.outlined(
-              tooltip: 'Hint',
+              tooltip: AppLocalizations.of(context).hintTooltip,
               icon: const Icon(Icons.lightbulb_outline),
               onPressed: game?.onHint,
             ),
@@ -243,7 +245,7 @@ class _BridgesBoardState extends State<BridgesBoard> {
 
   Widget _sea(BuildContext context, double cell, HintExplanation? open) {
     final hintEdge = open?.args['edge'] as int?;
-    String place(int i) => 'row ${map.row(i) + 1}, column ${map.column(i) + 1}';
+    final l10n = AppLocalizations.of(context);
     final painter = _BridgesPainter(
       map: map,
       bridges: List.of(rules.bridges),
@@ -269,14 +271,18 @@ class _BridgesBoardState extends State<BridgesBoard> {
               key: ValueKey('edge-$e'),
               container: true,
               button: !widget.readOnly,
-              label: [
-                'Line from ${place(map.edges[e].$1)} to '
-                    '${place(map.edges[e].$2)}',
-                'bridges ${rules.bridges[e]}',
-                if (rules.floors[e] > 0) 'hint, locked',
-                if (rules.isFlagged(e)) 'mistake',
-                if (hintEdge == e) 'hint target',
-              ].join(', '),
+              label: spokenList(l10n, [
+                l10n.bridgeLine(
+                  map.row(map.edges[e].$1) + 1,
+                  map.column(map.edges[e].$1) + 1,
+                  map.row(map.edges[e].$2) + 1,
+                  map.column(map.edges[e].$2) + 1,
+                ),
+                l10n.bridgeCount(rules.bridges[e]),
+                if (rules.floors[e] > 0) l10n.cellHintLocked,
+                if (rules.isFlagged(e)) l10n.cellMistake,
+                if (hintEdge == e) l10n.cellHintTarget,
+              ]),
               onTap: widget.readOnly ? null : () => _cycle(e),
               child: SizedBox.square(dimension: cell * 0.8),
             ),
@@ -288,18 +294,18 @@ class _BridgesBoardState extends State<BridgesBoard> {
           child: Semantics(
             key: ValueKey('island-$i'),
             container: true,
-            label: [
-              'Island at ${place(i)}',
-              'number ${map.numbers[i]}',
-              'bridges ${map.numbers[i] - map.need(rules.bridges, i)}',
+            label: spokenList(l10n, [
+              l10n.islandAt(map.row(i) + 1, map.column(i) + 1),
+              l10n.islandNumber(map.numbers[i]),
+              l10n.bridgeCount(map.numbers[i] - map.need(rules.bridges, i)),
               if (widget.dimComplete && map.need(rules.bridges, i) == 0)
-                'complete',
-              if (map.need(rules.bridges, i) < 0) 'too many',
+                l10n.islandComplete,
+              if (map.need(rules.bridges, i) < 0) l10n.islandTooMany,
               if (open?.evidence.contains(i) ?? false)
-                'used by the hint'
+                l10n.cellHintEvidence
               else if (open?.focus.contains(i) ?? false)
-                'looked at by the hint',
-            ].join(', '),
+                l10n.cellHintFocus,
+            ]),
             child: const SizedBox.expand(),
           ),
         ),

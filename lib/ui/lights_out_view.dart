@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../core/lights_out.dart';
 import '../core/lights_out_kind.dart';
 import '../core/puzzle.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'board_colors.dart';
+import 'board_labels.dart';
 import 'game_actions.dart';
 import 'hint_panel.dart';
 import 'play_helper.dart';
@@ -89,7 +91,7 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
                       child: ActionRow(
                         children: [
                           IconButton.outlined(
-                            tooltip: 'Hint',
+                            tooltip: AppLocalizations.of(context).hintTooltip,
                             icon: const Icon(Icons.lightbulb_outline),
                             onPressed: game.onHint,
                           ),
@@ -149,13 +151,15 @@ class _Light extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Semantics(
       container: true,
       button: true,
-      label:
-          'Row ${cell ~/ lightsOutSize + 1}, '
-          'column ${cell % lightsOutSize + 1}, light ${on ? 'on' : 'off'}'
-          '${target ? ', hint target' : ''}',
+      label: spokenList(l10n, [
+        l10n.cellPosition(cell ~/ lightsOutSize + 1, cell % lightsOutSize + 1),
+        l10n.lightState(on ? 'on' : 'off'),
+        if (target) l10n.cellHintTarget,
+      ]),
       onTap: onTap,
       excludeSemantics: true,
       child: Container(

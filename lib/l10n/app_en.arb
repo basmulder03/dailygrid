@@ -428,5 +428,219 @@
   "yourFirstSolve": "Your first solve",
   "simulatedRival": "Simulated rival",
   "share": "Share",
-  "playAgain": "Play again"
+  "playAgain": "Play again",
+  "hintTooltip": "Hint",
+  "notesTooltip": "Notes",
+  "flagModeTooltip": "Flag mode",
+  "listPair": "{first}, {rest}",
+  "@listPair": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "spacedPair": "{first} {rest}",
+  "@spacedPair": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "cellPosition": "Row {row}, column {column}",
+  "@cellPosition": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "cellEmpty": "empty",
+  "cellGiven": "given",
+  "cellRegion": "region {region}",
+  "@cellRegion": {
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "cellHintLocked": "hint, locked",
+  "cellHintTarget": "hint target",
+  "cellHintEvidence": "used by the hint",
+  "cellHintFocus": "looked at by the hint",
+  "cellMistake": "mistake",
+  "cellConflict": "conflict",
+  "cellNotes": "notes {notes}",
+  "@cellNotes": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "cellCrossedOut": "crossed out",
+  "cellTapHint": "change",
+  "keyEnter": "Enter {symbol}",
+  "@keyEnter": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "keyNote": "Note {symbol}",
+  "@keyNote": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "keyErase": "Erase",
+  "crownValue": "Crown",
+  "crownEnter": "Enter Crown",
+  "crownNote": "no crown",
+  "crownMarkNote": "Mark no crown",
+  "symbolCount": "{count} of {symbol}",
+  "@symbolCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "symbolCountShort": "{count}×{symbol}",
+  "@symbolCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "rowNeeds": "Row {row} needs {needs}",
+  "@rowNeeds": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "needs": {
+        "type": "String"
+      }
+    }
+  },
+  "columnNeeds": "Column {column} needs {needs}",
+  "@columnNeeds": {
+    "placeholders": {
+      "column": {
+        "type": "int"
+      },
+      "needs": {
+        "type": "String"
+      }
+    }
+  },
+  "rowCounts": "Row {row}: {counts}",
+  "@rowCounts": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "counts": {
+        "type": "String"
+      }
+    }
+  },
+  "columnCounts": "Column {column}: {counts}",
+  "@columnCounts": {
+    "placeholders": {
+      "column": {
+        "type": "int"
+      },
+      "counts": {
+        "type": "String"
+      }
+    }
+  },
+  "lightState": "{state, select, on{light on} other{light off}}",
+  "@lightState": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "mineFlagged": "flagged",
+  "mineHidden": "hidden",
+  "mineMistake": "mine, mistake",
+  "minesAround": "{count, plural, one{{count} mine around} other{{count} mines around}}",
+  "@minesAround": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bridgeLine": "Line from row {fromRow}, column {fromColumn} to row {toRow}, column {toColumn}",
+  "@bridgeLine": {
+    "placeholders": {
+      "fromRow": {
+        "type": "int"
+      },
+      "fromColumn": {
+        "type": "int"
+      },
+      "toRow": {
+        "type": "int"
+      },
+      "toColumn": {
+        "type": "int"
+      }
+    }
+  },
+  "islandAt": "Island at row {row}, column {column}",
+  "@islandAt": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "islandNumber": "number {number}",
+  "@islandNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "bridgeCount": "bridges {count}",
+  "@bridgeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "islandComplete": "complete",
+  "islandTooMany": "too many"
 }
