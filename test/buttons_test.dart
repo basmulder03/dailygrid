@@ -1,3 +1,4 @@
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,8 @@ Future<void> _pump(WidgetTester tester, Brightness b, double scale) async {
   );
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: theme,
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(scale)),

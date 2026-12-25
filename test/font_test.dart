@@ -1,3 +1,4 @@
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/main.dart' show registerFontLicence;
 import 'package:dailygrid/ui/app.dart';
 import 'package:flutter/foundation.dart';
@@ -10,6 +11,8 @@ void main() {
   testWidgets('button labels resolve to Nunito', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: dailygridTheme(Brightness.light),
         home: Scaffold(
           body: Column(

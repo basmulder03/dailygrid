@@ -10,3 +10,4 @@ key.properties
 .idea/
 *.iml
 .flutter-plugins-dependencies
+lib/l10n/gen/

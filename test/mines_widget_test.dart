@@ -9,6 +9,7 @@ import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/game_session.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/l10n/gen/app_localizations.dart';
 import 'package:dailygrid/ui/game_actions.dart';
 import 'package:dailygrid/ui/hint_panel.dart';
 import 'package:dailygrid/ui/mines_board.dart';
@@ -40,6 +41,8 @@ Future<void> _pumpBoard(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
           child: GameActions(
@@ -93,6 +96,8 @@ Future<void> _pumpSession(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
           child: ListenableBuilder(
