@@ -684,5 +684,61 @@
   "takuzuCompleteTitle": "Mark completed rows and columns",
   "takuzuCompleteDescription": "Softly greys a row or column that is full and breaks no rule.",
   "takuzuTriplesTitle": "Mark three in a row",
-  "takuzuTriplesDescription": "Marks three equal symbols next to each other at once. The marking does not check against the solution."
+  "takuzuTriplesDescription": "Marks three equal symbols next to each other at once. The marking does not check against the solution.",
+  "crownsHowToBoard": "Crowns is a square grid split into coloured regions, each with a letter in its first cell and a thick border. Easy is 6 by 6 with six regions, medium 7 by 7, hard 8 by 8.",
+  "crownsHowToGoal": "Goal: place one crown in every row, every column and every region. Crowns never touch, not even corner to corner. There is one solution, and you never need to guess.",
+  "crownsHowToTap": "Tap a cell to change it: empty, cross, crown and empty again. A cross is a note for \"no crown here\" and never a mistake. The keys and Notes work too. Hinted cells do not change.",
+  "crownsHowToSwipe": "Swipe from an empty cell to cross out every empty cell you pass, or from a cross to erase crosses. Crowns and hinted cells are left alone. One Undo takes back the whole swipe.",
+  "crownsHowToMistake": "A mistake is a crown that shares a row, column or region with another crown, or touches one. It is marked and counted once, only if that is still so about 1 second later or when you move to another cell. A crown that only differs from the solution is neither marked nor counted.",
+  "crownsHowToHint": "Hint explains the next crown logic can find; Fill it in then places it and locks the cell. A hint counts when it is shown.",
+  "crownsHowToUndo": "Undo takes back your last change. Restart clears your crowns and notes and keeps hinted cells. Neither lowers your time, mistakes or hints.",
+  "crownsExampleLabel": "Example: a crown in the middle of a 3 by 3 block. Every cell around it is crossed out, because crowns may not touch.",
+  "crownsExampleQuestion": "Where can the next crown not go?",
+  "crownsExampleAnswer": "A crown rules out its row, column, region and the cells around it.",
+  "crownsAutoCrossTitle": "Cross out cells a crown rules out",
+  "crownsAutoCrossDescription": "Shows a quiet cross in the empty cells that share a row, column or region with a crown you placed, or touch it. It only follows your own crowns, never the solution, and is not a note or a mistake.",
+  "minesHowToBoard": "Mines is a grid of covered cells, some of which hide a mine. Easy is 8 by 8 with 10 mines, medium 8 by 10 with 15, hard 9 by 11 with 20.",
+  "minesHowToGoal": "Goal: open every cell that has no mine. A number says how many mines are in the cells around it, corners included. Some cells are open from the start, and from there you never need to guess.",
+  "minesHowToTap": "Tap a cell to open it. Long press to flag a cell you think is a mine, or turn on Flag mode and tap. A flagged cell cannot be opened until you remove the flag.",
+  "minesHowToMistake": "Opening a mine counts as one mistake, and the game goes on.",
+  "minesHowToHint": "Hint explains a cell that logic can decide, or points at a wrong flag. Fill it in then opens the cell, or flags it if it is a mine, and locks it. A hint counts when it is shown. The scoreboard adds 60 s to your time for each hint and 20 s for each mistake.",
+  "minesHowToUndo": "Undo only takes back flags you placed: an opened cell stays open. Restart covers your cells again and removes your flags, but keeps hinted cells. Neither lowers your time, mistakes or hints.",
+  "minesExampleLabel": "Example: an open cell numbered 1 with one covered cell next to it. That cell is the mine.",
+  "minesExampleQuestion": "Where is the mine?",
+  "minesExampleAnswer": "The 1 touches only one covered cell, so the mine is there.",
+  "bridgesHowToBoard": "Bridges is a sea of numbered islands. Easy is 7 by 7, medium 9 by 9, hard 10 by 10.",
+  "bridgesHowToGoal": "Goal: join the islands with straight bridges, across or down, so that each island has as many bridges as its number. At most two bridges join the same pair, bridges never cross, and in the end you can get from every island to every other. There is one solution, and you never need to guess.",
+  "bridgesHowToTap": "Tap between two islands to change the bridges there: one, two, none. Or drag from an island towards its neighbour to add one.",
+  "bridgesHowToMistake": "A mistake is an island with more bridges than its number, or a group of full islands cut off from the rest. It is marked and counted once, only if it is still so about 1 second later or when you go to another line. Hint explains the next bridge logic can find; Fill it in then builds it and locks it there. A hint counts when it is shown.",
+  "bridgesHowToUndo": "Undo takes back your last change. Restart clears your bridges and keeps hinted ones. Neither lowers your time, mistakes or hints.",
+  "bridgesExampleLabel": "Example: an island numbered 2 with one bridge to the island on its right and one to the island below, each numbered 1.",
+  "bridgesExampleAnswer": "The 2 has two bridges.",
+  "bridgesCompleteTitle": "Dim finished islands",
+  "bridgesCompleteDescription": "Fades an island once it has as many bridges as its number. It only counts your own bridges, never the solution.",
+  "bridgesTapPrompt": "Tap between islands, or drag from one.",
+  "minesLeft": "Mines left: {count}",
+  "@minesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastHint": "{technique}: {symbol} in row {row}, column {column}.",
+  "@lastHint": {
+    "placeholders": {
+      "technique": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      },
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  }
 }

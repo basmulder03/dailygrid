@@ -72,7 +72,7 @@ class _MinesBoardState extends State<MinesBoard> {
     final open = game?.openHint;
     final controls = Column(
       children: [
-        Text('Mines left: ${widget.rules.minesLeft}'),
+        Text(AppLocalizations.of(context).minesLeft(widget.rules.minesLeft)),
         const SizedBox(height: 8),
         ActionRow(
           children: [

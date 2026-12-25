@@ -457,9 +457,6 @@ class _GridBoardState extends State<GridBoard> {
     },
   );
 
-  String _place(int cell) =>
-      'row ${cell ~/ style.size + 1}, column ${cell % style.size + 1}';
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -523,8 +520,13 @@ class _GridBoardState extends State<GridBoard> {
         const SizedBox(height: 8),
         if (hint != null && game?.onHint == null)
           Text(
-            '${hint.technique}: ${style.symbols[hint.value - 1]} in '
-            '${_place(hint.cell)}.',
+            AppLocalizations.of(context).lastHint(
+              hint.technique,
+              style.spoken?.value(AppLocalizations.of(context)) ??
+                  style.symbols[hint.value - 1],
+              hint.cell ~/ style.size + 1,
+              hint.cell % style.size + 1,
+            ),
             textAlign: TextAlign.center,
           ),
         const SizedBox(height: 4),
