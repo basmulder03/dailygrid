@@ -91,6 +91,7 @@ class CrownsRules extends GridRules {
         explain: (board) => explainCrowns(puzzle.regions, board),
         clashes: (board, cell) => crownsClashes(puzzle.regions, board, cell),
         notesAllowed: true,
+        deferred: true,
       );
 
   /// The region number of every cell.

@@ -363,7 +363,12 @@ void main() {
             if (!rules.isGiven(c)) c,
         ];
         int right(int cell) => rules.solution[cell];
-        int wrong(int cell) => rules.solution[cell] % 9 + 1;
+        // A digit that a given in the same row, column or box already holds.
+        int wrong(int cell) => [for (var v = 1; v <= 9; v++) v].firstWhere(
+          (v) => rules
+              .clashes(List.of(rules.cells)..[cell] = v, cell)
+              .any(rules.isGiven),
+        );
         tester.view.physicalSize = const Size(1080, 2400);
         tester.view.devicePixelRatio = 3;
         addTearDown(tester.view.reset);
@@ -392,10 +397,14 @@ void main() {
         await key(open[0], wrong(open[0]));
         await _tap(tester, find.byTooltip('Notes'));
         await key(open[0], wrong(open[0]));
+        session.settle();
         await key(open[0], right(open[0]));
         await key(open[1], wrong(open[1]));
+        session.settle();
         session.undo();
         await _tap(tester, find.byTooltip('Hint'));
+        // Stops the timer that would judge an entry undo brought back.
+        session.pause();
         return [
           session.mistakes,
           session.hints,
@@ -539,15 +548,16 @@ void main() {
       await pump(tester, rules, results: results);
       final wrong = puzzle.solution.indexOf(0);
       await place(tester, wrong);
-      // The normal mistake rule, once, and nothing more.
-      expect(results, [MoveResult.mistake]);
+      // Alone it breaks no rule: nothing is counted or marked.
+      expect(results, [MoveResult.applied]);
+      expect(rules.settle(), isFalse);
       final seen = crossed(tester);
       expect(seen, ruledOut([wrong]));
       final mistakes = [
         for (var i = 0; i < n * n; i++)
           if (tester.getSemantics(_cell(i)).label.contains('mistake')) i,
       ];
-      expect(mistakes, [wrong]);
+      expect(mistakes, isEmpty);
       // Crossed cells that really hold crowns look like any other crossed cell.
       for (final i in seen) {
         final label = tester.getSemantics(_cell(i)).label;

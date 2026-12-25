@@ -33,9 +33,12 @@ class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
         'exactly once. There is one solution, and you never need to guess.',
     'Tap a cell, then a digit. Turn on Notes to pencil in possibilities; '
         'notes are never mistakes.',
-    'A wrong digit is marked and counts as a mistake once. Hint explains '
-        'the next cell logic can find; Fill it in then puts it there and locks '
-        'the cell. A hint counts when it is shown.',
+    'A mistake is a digit that repeats in its row, column or box. It is '
+        'marked and counted once, only if it still repeats about 1 second '
+        'later or when you move to another cell. A digit that only differs '
+        'from the solution is neither marked nor counted.',
+    'Hint explains the next cell logic can find; Fill it in then puts it '
+        'there and locks the cell. A hint counts when it is shown.',
     'Undo takes back your last change. Restart clears your entries and keeps '
         'hinted cells. Neither lowers your time, mistakes or hints.',
   ];
@@ -84,8 +87,8 @@ class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
   static const _conflicts = PlayHelper(
     'conflicts',
     'Mark duplicates',
-    'Marks entries that repeat a digit in a row, column or box. This is not '
-        'a mistake and does not check against the solution.',
+    'Marks entries that repeat a digit in a row, column or box at once. The '
+        'marking does not check against the solution.',
   );
 
   @override

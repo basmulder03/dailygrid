@@ -78,6 +78,7 @@ class SudokuKind extends PuzzleKind<SudokuPuzzle, GridMove> {
     nextHint: sudokuHint,
     explain: explainSudoku,
     clashes: sudokuClashes,
+    deferred: true,
   );
 
   @override

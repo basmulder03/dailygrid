@@ -162,7 +162,7 @@ void main() {
   );
 
   testWidgets(
-    'a wrong crown is a mistake once, shown as one; a hint names a crown',
+    'crowns that break a rule are a mistake, shown as one; a hint names one',
     (tester) async {
       final semantics = tester.ensureSemantics();
       final rules = _fresh();
@@ -171,8 +171,18 @@ void main() {
       final wrong = _puzzle.solution.indexOf(0);
       await _tap(tester, _cell(wrong));
       await _tap(tester, find.byKey(const ValueKey('key-1')));
-      expect(results, [MoveResult.mistake]);
-      expect(_label(tester, wrong), contains('mistake'));
+      // Alone it breaks no rule, so it is neither counted nor marked.
+      expect(rules.settle(), isFalse);
+      expect(_label(tester, wrong), isNot(contains('mistake')));
+      // A second one in the same row does.
+      final other = _puzzle.solution.indexOf(0, wrong + 1);
+      expect(other ~/ size, wrong ~/ size);
+      await _tap(tester, _cell(other));
+      await _tap(tester, find.byKey(const ValueKey('key-1')));
+      expect(results, [MoveResult.applied, MoveResult.applied]);
+      expect(rules.settle(), isTrue);
+      await _pumpBoard(tester, rules, results: results);
+      expect(_label(tester, other), contains('mistake'));
       await _tap(tester, find.byTooltip('Hint'));
       expect(results.last, MoveResult.hint);
       expect(find.textContaining('Crown in row'), findsOneWidget);
