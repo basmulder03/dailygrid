@@ -18,9 +18,80 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
+  test('the palettes', () {
+    for (final (brightness, page, card, ink, secondary, highlight) in [
+      (
+        Brightness.light,
+        0xFFFFF6E5,
+        0xFFFFFFFF,
+        0xFF2B2118,
+        0xFF6B5A48,
+        0xFFFFD466,
+      ),
+      (
+        Brightness.dark,
+        0xFF2A2140,
+        0xFF3A2F57,
+        0xFFFFF4E8,
+        0xFFD9CBEA,
+        0xFFFF9F68,
+      ),
+    ]) {
+      final colors = dailygridTheme(brightness).colorScheme;
+      expect(colors.surface, Color(page));
+      expect(colors.surfaceContainerLow, Color(card));
+      expect(colors.onSurface, Color(ink));
+      expect(colors.onSurfaceVariant, Color(secondary));
+      expect(
+        brightness == Brightness.light
+            ? colors.primaryContainer
+            : colors.primary,
+        Color(highlight),
+      );
+    }
+  });
+
   for (final brightness in Brightness.values) {
     final colors = dailygridTheme(brightness).colorScheme;
     group('WCAG AA, ${brightness.name}', () {
+      test('ink and secondary on page and cards, text on highlight', () {
+        for (final fill in [colors.surface, colors.surfaceContainerLow]) {
+          for (final ink in [colors.onSurface, colors.onSurfaceVariant]) {
+            expect(contrast(ink, fill), greaterThanOrEqualTo(4.5));
+          }
+          for (final accent in [
+            colors.primary,
+            colors.secondary,
+            colors.tertiary,
+            colors.error,
+          ]) {
+            expect(contrast(accent, fill), greaterThanOrEqualTo(4.5));
+          }
+          expect(contrast(colors.outline, fill), greaterThanOrEqualTo(3));
+        }
+        for (final (ink, fill) in [
+          (colors.onPrimary, colors.primary),
+          (colors.onPrimaryContainer, colors.primaryContainer),
+          (colors.onSecondary, colors.secondary),
+          (colors.onSecondaryContainer, colors.secondaryContainer),
+          (colors.onSurfaceVariant, colors.secondaryContainer),
+          (colors.onTertiary, colors.tertiary),
+          (colors.onTertiaryContainer, colors.tertiaryContainer),
+          (colors.onError, colors.error),
+          (colors.onErrorContainer, colors.errorContainer),
+          (colors.onInverseSurface, colors.inverseSurface),
+          (colors.inversePrimary, colors.inverseSurface),
+          (colors.onSurface, colors.surfaceContainerHighest),
+          (colors.onSurfaceVariant, colors.surfaceContainerHighest),
+        ]) {
+          expect(
+            contrast(ink, fill),
+            greaterThanOrEqualTo(4.5),
+            reason: '$ink on $fill',
+          );
+        }
+      });
+
       test('every cell state: text 4.5, outline 3', () {
         for (var bits = 0; bits < 256; bits++) {
           bool on(int i) => bits & (1 << i) != 0;
