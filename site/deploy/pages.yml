@@ -13,6 +13,12 @@ on:
 permissions:
   contents: read
 
+# One run per branch at a time, so an older one cannot deploy over a newer one. A newer push replaces a
+# waiting run; only pull request runs are cancelled midway, never a deployment.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -28,11 +34,18 @@ jobs:
           channel: stable
           flutter-version: '3.44.0'
           cache: true
+      - name: Build the puzzle engine
+        working-directory: .
+        run: |
+          flutter pub get
+          dart compile js -O2 --no-source-maps -o build/site/engine.js site/dart/engine.dart
+          cp build/site/engine.js site/public/
       - uses: actions/setup-node@v6
         with:
           node-version: '24.24.0'
           cache: npm
           cache-dependency-path: site/package-lock.json
+      - run: node dart/smoke.js
       - run: npm ci
       - run: npm run lint
       - run: npm test
@@ -53,8 +66,6 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    concurrency:
-      group: pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
