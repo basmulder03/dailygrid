@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:dailygrid/ui/accents.dart';
 import 'package:dailygrid/ui/app.dart';
 import 'package:dailygrid/ui/board_colors.dart';
 import 'package:flutter/material.dart';
@@ -89,6 +90,26 @@ void main() {
             greaterThanOrEqualTo(4.5),
             reason: '$ink on $fill',
           );
+        }
+      });
+
+      test('puzzle accents: icons on them; boards on the card', () {
+        for (final accent in PuzzleAccent.values) {
+          expect(
+            contrast(accentInk(brightness), accent.of(brightness)),
+            greaterThanOrEqualTo(4.5),
+            reason: 'icon on ${accent.name}',
+          );
+        }
+        // Boards sit on a card: what is drawn straight onto it.
+        final card = colors.surfaceContainerLow;
+        for (final ink in [
+          bridgeInk(colors),
+          bridgeInk(colors, wrong: true),
+          bridgeInk(colors, hint: true),
+          islandLook(colors, complete: true).outline!,
+        ]) {
+          expect(contrast(ink, card), greaterThanOrEqualTo(3));
         }
       });
 

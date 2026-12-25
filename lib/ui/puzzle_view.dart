@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/puzzle.dart';
+import 'accents.dart';
 import 'play_helper.dart';
 
 /// The widgets of one kind of puzzle.
@@ -11,6 +12,9 @@ abstract class PuzzleView<P, M> {
 
   /// The name of the icon in `assets/icons`, without the extension.
   String get icon;
+
+  /// The colour of this puzzle's tile and board.
+  PuzzleAccent get accent;
 
   /// The rules and goal in plain language, one paragraph each, for someone who
   /// has never seen the puzzle.

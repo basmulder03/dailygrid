@@ -5,6 +5,7 @@ import '../core/registry.dart';
 import '../data/app_model.dart';
 import '../data/progress_store.dart';
 import '../data/solved_game.dart';
+import 'accents.dart';
 import 'format.dart';
 import 'puzzle_view.dart';
 import 'read_only_board.dart';
@@ -62,7 +63,12 @@ class SolvedScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
-                  ReadOnlyBoard(child: view.readOnlyBoard(solvedRules(daily))),
+                  BoardCard(
+                    accent: view.accent,
+                    child: ReadOnlyBoard(
+                      child: view.readOnlyBoard(solvedRules(daily)),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   Scoreboard(daily: daily, result: result),
                 ],

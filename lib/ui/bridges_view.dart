@@ -7,6 +7,7 @@ import '../core/bridges.dart';
 import '../core/bridges_kind.dart';
 import '../core/hint.dart';
 import '../core/puzzle.dart';
+import 'accents.dart';
 import 'board_colors.dart';
 import 'game_actions.dart';
 import 'hint_panel.dart';
@@ -21,6 +22,9 @@ class BridgesView extends PuzzleView<BridgesPuzzle, BridgeMove> {
 
   @override
   String get icon => 'bridges';
+
+  @override
+  PuzzleAccent get accent => PuzzleAccent.bridges;
 
   @override
   List<String> get howTo => const [

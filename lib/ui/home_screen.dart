@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/registry.dart';
 import '../data/app_model.dart';
+import 'accents.dart';
 import 'date_strip.dart';
 import 'difficulty_sheet.dart';
 import 'format.dart';
@@ -128,15 +129,16 @@ class _PuzzleTile extends StatelessWidget {
       onTap: () => showDifficultySheet(context, model: model, view: view),
       child: Card(
         margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: ValueKey('tile-$id'),
           borderRadius: BorderRadius.circular(12),
           onTap: () => showDifficultySheet(context, model: model, view: view),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
+          child: _accented(
+            context,
+            Row(
               children: [
-                SvgIcon(view.icon),
+                _backed(context, SvgIcon(view.icon)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -187,11 +189,12 @@ class _PuzzleTile extends StatelessWidget {
       child: Card(
         key: ValueKey('tile-$id'),
         margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
+        clipBehavior: Clip.antiAlias,
+        child: _accented(
+          context,
+          Row(
             children: [
-              Icon(Icons.lock_outline, color: colors.onSurfaceVariant),
+              _backed(context, const Icon(Icons.lock_outline)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -212,6 +215,36 @@ class _PuzzleTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// The tile's content, with the puzzle's accent as a strip at its start.
+  Widget _accented(BuildContext context, Widget child) => Container(
+    key: ValueKey('tile-accent-${view.kind.id}'),
+    decoration: BoxDecoration(
+      border: BorderDirectional(
+        start: BorderSide(
+          color: view.accent.of(Theme.of(context).brightness),
+          width: 8,
+        ),
+      ),
+    ),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    child: child,
+  );
+
+  Widget _backed(BuildContext context, Widget icon) {
+    final brightness = Theme.of(context).brightness;
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: view.accent.of(brightness),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: IconTheme.merge(
+        data: IconThemeData(color: accentInk(brightness)),
+        child: icon,
       ),
     );
   }

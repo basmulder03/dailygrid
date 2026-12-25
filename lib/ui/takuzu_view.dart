@@ -7,6 +7,7 @@ import '../core/grid_rules.dart';
 import '../core/puzzle.dart';
 import '../core/takuzu.dart';
 import '../core/takuzu_kind.dart';
+import 'accents.dart';
 import 'grid_board.dart';
 import 'play_helper.dart';
 import 'puzzle_view.dart';
@@ -19,6 +20,9 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
 
   @override
   String get icon => 'takuzu';
+
+  @override
+  PuzzleAccent get accent => PuzzleAccent.takuzu;
 
   @override
   List<String> get howTo => const [

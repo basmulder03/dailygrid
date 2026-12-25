@@ -7,6 +7,7 @@ import '../core/crowns_kind.dart';
 import '../core/grid.dart';
 import '../core/grid_rules.dart';
 import '../core/puzzle.dart';
+import 'accents.dart';
 import 'board_colors.dart';
 import 'grid_board.dart';
 import 'play_helper.dart';
@@ -123,6 +124,9 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
 
   @override
   String get icon => 'crowns';
+
+  @override
+  PuzzleAccent get accent => PuzzleAccent.crowns;
 
   @override
   List<String> get howTo => const [

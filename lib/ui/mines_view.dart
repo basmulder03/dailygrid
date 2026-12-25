@@ -4,6 +4,7 @@ import '../core/grid.dart';
 import '../core/mines.dart';
 import '../core/mines_kind.dart';
 import '../core/puzzle.dart';
+import 'accents.dart';
 import 'board_colors.dart';
 import 'mines_board.dart';
 import 'play_helper.dart';
@@ -17,6 +18,9 @@ class MinesView extends PuzzleView<MinesPuzzle, GridMove> {
 
   @override
   String get icon => 'mines';
+
+  @override
+  PuzzleAccent get accent => PuzzleAccent.mines;
 
   @override
   List<String> get howTo => const [

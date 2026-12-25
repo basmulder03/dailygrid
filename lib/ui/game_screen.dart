@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
 import '../data/game_session.dart';
+import 'accents.dart';
 import 'format.dart';
 import 'game_actions.dart';
 import 'how_to.dart';
@@ -159,23 +160,26 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         ),
       ),
       const SizedBox(height: 12),
-      GameActions(
-        canUndo: _session.canUndo,
-        onUndo: _session.undo,
-        onRestart: _session.restart,
-        onSettings: widget.view.helpers.isNotEmpty ? _showSettings : null,
-        onSelect: _session.moveTo,
-        openHint: _session.openHint,
-        onHint: widget.daily.kind.explainsHints ? _session.showHint : null,
-        onFillHint: _session.fillHint,
-        onCloseHint: _session.closeHint,
-        child: widget.view.board(
-          _session.rules,
-          _session.press,
-          (helper) => widget.model.helperOn(
-            widget.view.kind,
-            helper.id,
-            defaultOn: helper.defaultOn,
+      BoardCard(
+        accent: widget.view.accent,
+        child: GameActions(
+          canUndo: _session.canUndo,
+          onUndo: _session.undo,
+          onRestart: _session.restart,
+          onSettings: widget.view.helpers.isNotEmpty ? _showSettings : null,
+          onSelect: _session.moveTo,
+          openHint: _session.openHint,
+          onHint: widget.daily.kind.explainsHints ? _session.showHint : null,
+          onFillHint: _session.fillHint,
+          onCloseHint: _session.closeHint,
+          child: widget.view.board(
+            _session.rules,
+            _session.press,
+            (helper) => widget.model.helperOn(
+              widget.view.kind,
+              helper.id,
+              defaultOn: helper.defaultOn,
+            ),
           ),
         ),
       ),

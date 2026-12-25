@@ -1,5 +1,6 @@
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
+import 'package:dailygrid/ui/accents.dart';
 import 'package:dailygrid/ui/play_helper.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:flutter/material.dart';
@@ -177,6 +178,9 @@ class FakeView extends PuzzleView<String, String> {
 
   @override
   final String icon;
+
+  @override
+  PuzzleAccent get accent => PuzzleAccent.sudoku;
 
   @override
   PuzzleKind<String, String> get kind => FakeKind(id: id);

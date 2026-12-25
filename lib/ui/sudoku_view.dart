@@ -5,6 +5,7 @@ import '../core/grid_rules.dart';
 import '../core/puzzle.dart';
 import '../core/sudoku.dart';
 import '../core/sudoku_kind.dart';
+import 'accents.dart';
 import 'grid_board.dart';
 import 'play_helper.dart';
 import 'puzzle_view.dart';
@@ -24,6 +25,9 @@ class SudokuView extends PuzzleView<SudokuPuzzle, GridMove> {
 
   @override
   String get icon => 'sudoku';
+
+  @override
+  PuzzleAccent get accent => PuzzleAccent.sudoku;
 
   @override
   List<String> get howTo => const [

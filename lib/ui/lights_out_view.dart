@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/lights_out.dart';
 import '../core/lights_out_kind.dart';
 import '../core/puzzle.dart';
+import 'accents.dart';
 import 'board_colors.dart';
 import 'game_actions.dart';
 import 'hint_panel.dart';
@@ -17,6 +18,9 @@ class LightsOutView extends PuzzleView<LightsOutPuzzle, int> {
 
   @override
   String get icon => 'lights_out';
+
+  @override
+  PuzzleAccent get accent => PuzzleAccent.lightsOut;
 
   @override
   List<String> get howTo => const [

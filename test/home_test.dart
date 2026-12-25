@@ -117,6 +117,46 @@ void main() {
     expect(find.text('Moves 0'), findsNothing);
   });
 
+  for (final brightness in Brightness.values) {
+    testWidgets('each home tile carries its accent, ${brightness.name}', (
+      tester,
+    ) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpPhone(tester, clock: () => DateTime(2026, 12, 20, 12));
+      final light = brightness == Brightness.light;
+      final accents = {
+        'sudoku': light ? 0xFFFFD466 : 0xFFFFD166,
+        'takuzu': light ? 0xFFA8DDB5 : 0xFF7EE0B0,
+        'crowns': light ? 0xFFFFB3A1 : 0xFFFF8FA3,
+        'mines': light ? 0xFFC9C2FF : 0xFFC3B1FF,
+        'bridges': light ? 0xFFA5D8F3 : 0xFF8FD3FF,
+        'lightsout': light ? 0xFFFFC6DD : 0xFFFFB784,
+      };
+      for (final MapEntry(key: id, value: accent) in accents.entries) {
+        final strip = tester.widget<Container>(
+          find.byKey(ValueKey('tile-accent-$id')),
+        );
+        final border =
+            (strip.decoration! as BoxDecoration).border! as BorderDirectional;
+        expect(border.start.color, Color(accent), reason: id);
+      }
+    });
+  }
+
+  testWidgets('the board card leaves the board its full width', (tester) async {
+    await pumpPhone(
+      tester,
+      prefs: {'seen|howto|lightsout': true},
+      puzzles: const [LightsOutView()],
+    );
+    await openDifficulty(tester, 'lightsout');
+    await tapAndSettle(tester, find.byKey(const ValueKey('difficulty-easy')));
+    expect(tester.getSize(find.byType(GridView)).width, 328);
+    final card = tester.getRect(find.byKey(const ValueKey('board-card')));
+    expect((card.left, card.right), (8, 352));
+  });
+
   final sizes = <(String, double, double, double)>[
     ('phone 2x text', 360, 640, 2),
     ('tablet', 1024, 768, 1),
