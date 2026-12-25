@@ -101,6 +101,18 @@ abstract interface class PuzzleRules<M> {
   void restore(SavedBoard saved);
 }
 
+/// Rules that count a wrong entry only once it has been left to stand. Their
+/// [PuzzleRules.apply] never returns [MoveResult.mistake], and `encode` keeps
+/// the pending entry; `undo` and `restart` drop it.
+abstract interface class DefersMistakes<M> {
+  /// What [move] acts on, such as its cell.
+  int targetOf(M move);
+
+  /// Counts the pending entry if it still breaks a rule, unless [keep] is its
+  /// target. True if that newly counts a mistake.
+  bool settle({int? keep});
+}
+
 /// Everything about one kind of puzzle that is not a widget.
 abstract class PuzzleKind<P, M> {
   const PuzzleKind();

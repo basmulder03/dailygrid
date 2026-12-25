@@ -49,7 +49,7 @@ class FakeKind extends PuzzleKind<String, String> {
   bool get explainsHints => false;
 
   @override
-  FakeRules rules(String puzzle) => FakeRules();
+  PuzzleRules<String> rules(String puzzle) => FakeRules();
 
   @override
   SavedBoard decodeBoard(Object? board, Object? history) =>
@@ -91,6 +91,80 @@ class FakeRules implements PuzzleRules<String> {
 
   @override
   void restore(SavedBoard saved) => _board = saved.board as String;
+}
+
+/// [FakeKind] with rules that defer mistakes.
+class FakeDeferringKind extends FakeKind {
+  const FakeDeferringKind() : super(id: 'fakedefer');
+
+  @override
+  PuzzleRules<String> rules(String puzzle) => FakeDeferringRules();
+}
+
+/// Moves are 'finish', or `x` (wrong) or `o` (right) followed by a target digit.
+class FakeDeferringRules
+    implements PuzzleRules<String>, DefersMistakes<String> {
+  /// The wrong targets and the pending one, as `12;2`.
+  String _board = ';';
+  final _history = <String>[];
+
+  Set<String> get _wrong => _board.split(';').first.split('').toSet();
+  String get _pending => _board.split(';').last;
+
+  @override
+  bool get solved => _board == 'done';
+
+  @override
+  bool get canUndo => _history.isNotEmpty;
+
+  @override
+  int targetOf(String move) => move == 'finish' ? 0 : int.parse(move[1]);
+
+  @override
+  MoveResult apply(String move) {
+    _history.add(_board);
+    if (move == 'finish') {
+      _board = 'done';
+    } else if (move[0] == 'x') {
+      _board = '${(_wrong..add(move[1])).join()};${move[1]}';
+    } else {
+      _board = '${(_wrong..remove(move[1])).join()};';
+    }
+    return MoveResult.applied;
+  }
+
+  @override
+  bool settle({int? keep}) {
+    if (solved || _pending.isEmpty || _pending == '$keep') return false;
+    final counts = _wrong.contains(_pending);
+    _board = '${_wrong.join()};';
+    return counts;
+  }
+
+  @override
+  bool undo() {
+    if (!canUndo) return false;
+    _board = _history.removeLast().split(';').first;
+    _board = '$_board;';
+    return true;
+  }
+
+  @override
+  void restart() {
+    _board = ';';
+    _history.clear();
+  }
+
+  @override
+  SavedBoard encode() => SavedBoard(_board, List.of(_history));
+
+  @override
+  void restore(SavedBoard saved) {
+    _board = saved.board as String;
+    _history
+      ..clear()
+      ..addAll(saved.history.cast<String>());
+  }
 }
 
 class FakeView extends PuzzleView<String, String> {
