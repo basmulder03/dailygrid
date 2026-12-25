@@ -6,6 +6,7 @@ import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/game_session.dart';
 import '../data/progress_store.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'celebration.dart';
 import 'format.dart';
 import 'share_text.dart';
@@ -52,6 +53,7 @@ class Scoreboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final session = this.session;
@@ -74,8 +76,9 @@ class Scoreboard extends StatelessWidget {
         ? ''
         : switch (ranking) {
             Ranking.movesThenTime =>
-              '${session.moves} moves in ${duration(session.elapsedMs)}',
+              '${session.moves} moves in ${duration(l10n, session.elapsedMs)}',
             Ranking.timeWithPenalties => resultStats(
+              l10n,
               ranking,
               RivalResult(
                 name: 'You',
@@ -84,7 +87,8 @@ class Scoreboard extends StatelessWidget {
                 mistakes: session.mistakes,
                 hints: session.hints,
               ),
-            ).replaceFirst('\n', ', '),
+              inline: true,
+            ),
           };
     return Column(
       children: [
@@ -124,7 +128,10 @@ class Scoreboard extends StatelessWidget {
             // Capped, so that large text wraps instead of filling the tile.
             trailing: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 130),
-              child: Text(resultStats(ranking, row), textAlign: TextAlign.end),
+              child: Text(
+                resultStats(l10n, ranking, row),
+                textAlign: TextAlign.end,
+              ),
             ),
           ),
         const SizedBox(height: 16),
@@ -134,6 +141,7 @@ class Scoreboard extends StatelessWidget {
           onPressed: () => _share(
             context,
             shareText(
+              l10n: l10n,
               title: kind.title,
               date: daily.date,
               difficulty: daily.difficulty,

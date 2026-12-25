@@ -1,67 +1,75 @@
+import 'package:intl/intl.dart';
+
 import '../core/calendar_date.dart';
 import '../core/puzzle.dart';
+import '../l10n/gen/app_localizations.dart';
 
-const weekdayNames = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
+DateTime _dateTime(CalendarDate date) =>
+    DateTime.utc(date.year, date.month, date.day);
 
-const monthNames = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+String longDate(AppLocalizations l10n, CalendarDate date) =>
+    l10n.longDate(_dateTime(date));
 
-String longDate(CalendarDate date) =>
-    '${weekdayNames[date.weekday - 1]} ${date.day} '
-    '${monthNames[date.month - 1]} ${date.year}';
+String weekdayShort(AppLocalizations l10n, CalendarDate date) =>
+    l10n.weekdayShort(_dateTime(date));
 
-String difficultyName(Difficulty difficulty) => switch (difficulty) {
-  Difficulty.easy => 'Easy',
-  Difficulty.medium => 'Medium',
-  Difficulty.hard => 'Hard',
-};
+String monthShort(AppLocalizations l10n, CalendarDate date) =>
+    l10n.monthShort(_dateTime(date));
 
-String duration(int ms) {
+String dayOfMonth(AppLocalizations l10n, CalendarDate date) =>
+    l10n.dayOfMonth(_dateTime(date));
+
+String difficultyName(AppLocalizations l10n, Difficulty difficulty) =>
+    switch (difficulty) {
+      Difficulty.easy => l10n.difficultyEasy,
+      Difficulty.medium => l10n.difficultyMedium,
+      Difficulty.hard => l10n.difficultyHard,
+    };
+
+String duration(AppLocalizations l10n, int ms) {
   final total = ms ~/ 1000;
   final hours = total ~/ 3600;
+  final plain = NumberFormat('0', l10n.localeName);
+  final padded = NumberFormat('00', l10n.localeName);
   final minutes = (total ~/ 60) % 60;
-  final seconds = (total % 60).toString().padLeft(2, '0');
-  if (hours == 0) return '$minutes:$seconds';
-  return '$hours:${minutes.toString().padLeft(2, '0')}:$seconds';
+  final seconds = padded.format(total % 60);
+  if (hours == 0) {
+    return l10n.durationMinutes(plain.format(minutes), seconds);
+  }
+  return l10n.durationHours(
+    plain.format(hours),
+    padded.format(minutes),
+    seconds,
+  );
 }
 
 /// The counts shown beside the time while playing.
 List<String> playingStats(
+  AppLocalizations l10n,
   Ranking ranking, {
   required int moves,
   required int mistakes,
   required int hints,
 }) => switch (ranking) {
-  Ranking.movesThenTime => ['Moves $moves'],
-  Ranking.timeWithPenalties => ['Mistakes $mistakes', 'Hints $hints'],
+  Ranking.movesThenTime => [l10n.statMoves(moves)],
+  Ranking.timeWithPenalties => [
+    l10n.statMistakes(mistakes),
+    l10n.statHints(hints),
+  ],
 };
 
-String _count(int n, String noun) => '$n $noun${n == 1 ? '' : 's'}';
-
-/// The raw numbers of a finished solve, as [ranking] compares them.
-String resultStats(Ranking ranking, RivalResult r) => switch (ranking) {
-  Ranking.movesThenTime => '${r.moves} moves, ${duration(r.timeMs)}',
-  Ranking.timeWithPenalties =>
-    '${duration(r.timeMs)}\n${_count(r.mistakes, 'mistake')}, '
-        '${_count(r.hints, 'hint')}',
-};
+/// The raw numbers of a finished solve, as [ranking] compares them; on two
+/// lines where the ranking has penalties, unless [inline].
+String resultStats(
+  AppLocalizations l10n,
+  Ranking ranking,
+  RivalResult r, {
+  bool inline = false,
+}) {
+  final time = duration(l10n, r.timeMs);
+  if (ranking == Ranking.movesThenTime) return l10n.resultMoves(r.moves, time);
+  final counts = l10n.mistakesAndHints(r.mistakes, r.hints);
+  return inline
+      ? l10n.resultTimedInline(time, counts)
+      : l10n.resultTimed(time, counts);
+}

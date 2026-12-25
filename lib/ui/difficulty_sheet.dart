@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/puzzle.dart';
 import '../data/app_model.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'daily_screen.dart';
 import 'format.dart';
 import 'puzzle_view.dart';
@@ -37,7 +38,10 @@ class DifficultySheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(view.kind.title, style: text.titleLarge),
-              Text(longDate(date), style: text.bodyMedium),
+              Text(
+                longDate(AppLocalizations.of(context), date),
+                style: text.bodyMedium,
+              ),
               const SizedBox(height: 4),
               Text(view.kind.goal),
               const SizedBox(height: 12),
@@ -60,7 +64,7 @@ class DifficultySheet extends StatelessWidget {
     final date = model.selected;
     final solved = model.result(date, difficulty, kind: view.kind) != null;
     final saved = model.store.hasSavedGame(date, difficulty, kind: view.kind);
-    final name = difficultyName(difficulty);
+    final name = difficultyName(AppLocalizations.of(context), difficulty);
     final lock = model.lockReason(view.kind, date, difficulty);
     if (lock != null) {
       return FilledButton.tonalIcon(

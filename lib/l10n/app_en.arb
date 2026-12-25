@@ -1,4 +1,187 @@
 {
   "@@locale": "en",
-  "appTitle": "Dailygrid"
+  "appTitle": "Dailygrid",
+  "longDate": "{date}",
+  "@longDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "EEEE d MMMM y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "weekdayShort": "{date}",
+  "@weekdayShort": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "EEE",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "monthShort": "{date}",
+  "@monthShort": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "dayOfMonth": "{date}",
+  "@dayOfMonth": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "difficultyEasy": "Easy",
+  "difficultyMedium": "Medium",
+  "difficultyHard": "Hard",
+  "puzzleTitle": "{title}, {difficulty}",
+  "@puzzleTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutes": "{minutes}:{seconds}",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{hours}:{minutes}:{seconds}",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "statTime": "Time {time}",
+  "@statTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statMoves": "Moves {moves}",
+  "@statMoves": {
+    "placeholders": {
+      "moves": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statMistakes": "Mistakes {mistakes}",
+  "@statMistakes": {
+    "placeholders": {
+      "mistakes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statHints": "Hints {hints}",
+  "@statHints": {
+    "placeholders": {
+      "hints": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "moveCount": "{moves, plural, one{{moves} moves} other{{moves} moves}}",
+  "@moveCount": {
+    "placeholders": {
+      "moves": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "mistakesAndHints": "{mistakes, plural, one{{mistakes} mistake} other{{mistakes} mistakes}}, {hints, plural, one{{hints} hint} other{{hints} hints}}",
+  "@mistakesAndHints": {
+    "placeholders": {
+      "mistakes": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "hints": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "resultMoves": "{moves, plural, one{{moves} moves} other{{moves} moves}}, {time}",
+  "@resultMoves": {
+    "placeholders": {
+      "moves": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resultTimed": "{time}\n{counts}",
+  "@resultTimed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "counts": {
+        "type": "String"
+      }
+    }
+  },
+  "resultTimedInline": "{time}, {counts}",
+  "@resultTimedInline": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "counts": {
+        "type": "String"
+      }
+    }
+  },
+  "shareRivalsBeaten": "Beat {beaten} of {rivals} simulated rivals",
+  "@shareRivalsBeaten": {
+    "placeholders": {
+      "beaten": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "rivals": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  }
 }

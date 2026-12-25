@@ -5,6 +5,7 @@ import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/l10n/gen/app_localizations.dart';
+import 'package:dailygrid/l10n/gen/app_localizations_en.dart';
 import 'package:dailygrid/ui/lights_out_view.dart';
 import 'package:dailygrid/ui/puzzles.dart';
 import 'package:dailygrid/ui/scoreboard.dart';
@@ -13,6 +14,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'pump.dart';
 
@@ -81,10 +83,13 @@ Future<void> _openSolved(WidgetTester tester, {double textScale = 1}) async {
 }
 
 void main() {
+  setUpAll(initializeDateFormatting);
+
   group('text', () {
     test('Lights Out tells moves', () {
       expect(
         shareText(
+          l10n: AppLocalizationsEn(),
           title: 'Lights Out',
           date: _day,
           difficulty: Difficulty.easy,
@@ -97,6 +102,7 @@ void main() {
     test('others tell mistakes, hints and the rivals beaten', () {
       expect(
         shareText(
+          l10n: AppLocalizationsEn(),
           title: 'Mines',
           date: _day,
           difficulty: Difficulty.hard,
