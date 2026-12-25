@@ -5,6 +5,7 @@ import '../core/registry.dart';
 import '../data/app_model.dart';
 import '../data/progress_store.dart';
 import '../data/solved_game.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'format.dart';
 import 'puzzle_view.dart';
@@ -29,6 +30,7 @@ class SolvedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ranking = daily.kind.ranking;
     final you = RivalResult(
@@ -40,7 +42,12 @@ class SolvedScreen extends StatelessWidget {
     );
     return Scaffold(
       appBar: AppBar(
-        title: Text('${daily.kind.title}, ${difficultyName(daily.difficulty)}'),
+        title: Text(
+          l10n.puzzleTitle(
+            daily.kind.title,
+            difficultyName(l10n, daily.difficulty),
+          ),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -50,7 +57,7 @@ class SolvedScreen extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
                 children: [
-                  Text(longDate(daily.date)),
+                  Text(longDate(l10n, daily.date)),
                   const SizedBox(height: 8),
                   const Chip(
                     avatar: Icon(Icons.lock_outline, size: 18),
@@ -58,7 +65,7 @@ class SolvedScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    resultStats(ranking, you).replaceFirst('\n', ', '),
+                    resultStats(l10n, ranking, you, inline: true),
                     style: text.titleMedium,
                     textAlign: TextAlign.center,
                   ),

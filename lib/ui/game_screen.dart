@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
 import '../data/game_session.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'format.dart';
 import 'game_actions.dart';
@@ -98,9 +99,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final daily = widget.daily;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text('${daily.kind.title}, ${difficultyName(daily.difficulty)}'),
+        title: Text(
+          l10n.puzzleTitle(
+            daily.kind.title,
+            difficultyName(l10n, daily.difficulty),
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: 'How to play',
@@ -121,7 +128,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: Column(
                     children: [
-                      Text(longDate(daily.date)),
+                      Text(longDate(l10n, daily.date)),
                       const SizedBox(height: 12),
                       if (_session.solved)
                         Scoreboard(
@@ -144,6 +151,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   List<Widget> _playing(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return [
       SizedBox(
@@ -153,10 +161,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           spacing: 16,
           children: [
             Text(
-              'Time ${duration(_session.elapsedMs)}',
+              l10n.statTime(duration(l10n, _session.elapsedMs)),
               style: text.titleMedium,
             ),
             for (final stat in playingStats(
+              l10n,
               widget.daily.kind.ranking,
               moves: _session.moves,
               mistakes: _session.mistakes,

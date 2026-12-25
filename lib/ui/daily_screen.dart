@@ -5,6 +5,7 @@ import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
 import '../data/progress_store.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'format.dart';
 import 'game_screen.dart';
 import 'solved_screen.dart';
@@ -89,10 +90,14 @@ class _DailyScreenState extends State<DailyScreen> {
       }
       return GameScreen(model: widget.model, view: widget.view, daily: daily);
     }
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          '${widget.view.kind.title}, ${difficultyName(widget.difficulty)}',
+          l10n.puzzleTitle(
+            widget.view.kind.title,
+            difficultyName(l10n, widget.difficulty),
+          ),
         ),
       ),
       body: Center(

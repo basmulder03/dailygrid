@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/registry.dart';
 import '../data/app_model.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'date_strip.dart';
 import 'difficulty_sheet.dart';
@@ -54,7 +55,7 @@ class HomeScreen extends StatelessWidget {
                             ? _tiles(context, wide)
                             : Text(
                                 'The first puzzles arrive on '
-                                '${longDate(launchDate)}.',
+                                '${longDate(AppLocalizations.of(context), launchDate)}.',
                               ),
                       ),
                     ),
@@ -74,7 +75,7 @@ class HomeScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          longDate(model.selected),
+          longDate(AppLocalizations.of(context), model.selected),
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: gap),
@@ -181,7 +182,8 @@ class _PuzzleTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final id = view.kind.id;
-    final reason = 'Arrives on ${longDate(view.kind.firstDate)}';
+    final reason =
+        'Arrives on ${longDate(AppLocalizations.of(context), view.kind.firstDate)}';
     return Semantics(
       container: true,
       excludeSemantics: true,

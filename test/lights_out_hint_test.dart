@@ -6,9 +6,11 @@ import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/game_session.dart';
 import 'package:dailygrid/data/progress_store.dart';
+import 'package:dailygrid/l10n/gen/app_localizations_en.dart';
 import 'package:dailygrid/ui/share_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'pump.dart';
@@ -16,6 +18,8 @@ import 'pump.dart';
 const _date = CalendarDate(2026, 12, 8);
 
 void main() {
+  setUpAll(initializeDateFormatting);
+
   late AppModel model;
 
   GameSession<Object?, Object?> open() => GameSession<Object?, Object?>(
@@ -82,6 +86,7 @@ void main() {
     );
     expect(
       shareText(
+        l10n: AppLocalizationsEn(),
         title: 'Lights Out',
         date: _date,
         difficulty: Difficulty.hard,

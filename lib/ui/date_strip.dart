@@ -6,6 +6,7 @@ import '../core/calendar_date.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'board_colors.dart';
 import 'format.dart';
 import 'puzzle_view.dart';
@@ -109,6 +110,7 @@ class DateStrip extends StatelessWidget {
   }
 
   Widget _day(BuildContext context, CalendarDate day) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final selected = day == model.selected;
@@ -125,7 +127,7 @@ class DateStrip extends StatelessWidget {
       button: true,
       selected: selected,
       label: [
-        longDate(day),
+        longDate(l10n, day),
         if (today) 'today',
         if (done == _Done.all) 'all solved',
         if (done == _Done.partly) 'partly solved',
@@ -155,17 +157,14 @@ class DateStrip extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Column(
               children: [
+                Text(weekdayShort(l10n, day), style: small),
                 Text(
-                  weekdayNames[day.weekday - 1].substring(0, 3),
-                  style: small,
-                ),
-                Text(
-                  '${day.day}',
+                  dayOfMonth(l10n, day),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: foreground,
                   ),
                 ),
-                Text(monthNames[day.month - 1].substring(0, 3), style: small),
+                Text(monthShort(l10n, day), style: small),
                 SizedBox(
                   height: 14,
                   child: Row(
