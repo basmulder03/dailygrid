@@ -28,9 +28,13 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
         'next to each other, each has as many 0s as 1s, and no two rows are '
         'the same, nor two columns. There is one solution.',
     'Tap a cell, then 0 or 1. Selecting a cell changes nothing.',
-    'A wrong symbol is marked and counts as a mistake once. Hint explains '
-        'the next cell logic can find; Fill it in then puts it there and locks '
-        'the cell. A hint counts when it is shown.',
+    'A mistake is an entry that breaks a rule: three in a row, too many 0s '
+        'or 1s in a row or column, or two identical full rows or columns. It '
+        'is marked and counted once, only if the break is still there about '
+        '1 second later or when you move to another cell. A symbol that only '
+        'differs from the solution is neither marked nor counted.',
+    'Hint explains the next cell logic can find; Fill it in then puts it '
+        'there and locks the cell. A hint counts when it is shown.',
     'Undo takes back your last change. Restart clears your entries and keeps '
         'hinted cells. Neither lowers your time, mistakes or hints.',
   ];
@@ -73,8 +77,8 @@ class TakuzuView extends PuzzleView<TakuzuPuzzle, GridMove> {
   static const _triples = PlayHelper(
     'triples',
     'Mark three in a row',
-    'Marks three equal symbols next to each other. This is not a mistake '
-        'and does not check against the solution.',
+    'Marks three equal symbols next to each other at once. The marking does '
+        'not check against the solution.',
   );
 
   @override

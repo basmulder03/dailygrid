@@ -77,11 +77,19 @@ void gridWidgetTests(
         if (!rules.isGiven(i)) i,
     ];
 
+    // Rules that defer mistakes count only an entry that breaks a rule.
+    int wrongFor(int i) => rules.solution[i] == 1 ? 2 : 1;
+    final target = empty.lastWhere(
+      (i) =>
+          !rules.deferred ||
+          rules.clashes(List.of(rules.cells)..[i] = wrongFor(i), i).isNotEmpty,
+    );
+
     // Selecting alone changes nothing.
-    await tapAndSettle(tester, cell(empty.last));
+    await tapAndSettle(tester, cell(target));
     expect(find.text('Mistakes 0'), findsOneWidget);
-    final wrong = rules.solution[empty.last] == 1 ? 2 : 1;
-    await tapAndSettle(tester, keyFor(wrong));
+    await tapAndSettle(tester, keyFor(wrongFor(target)));
+    if (rules.deferred) await tester.pump(const Duration(seconds: 1));
     expect(find.text('Mistakes 1'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(', mistake')), findsOneWidget);
 
@@ -92,7 +100,7 @@ void gridWidgetTests(
     expect(find.bySemanticsLabel(RegExp(', hint, locked')), findsNothing);
     await tapAndSettle(tester, find.text('Got it'));
     expect(find.bySemanticsLabel(RegExp(', mistake')), findsOneWidget);
-    await tapAndSettle(tester, keyFor(rules.solution[empty.last]));
+    await tapAndSettle(tester, keyFor(rules.solution[target]));
     expect(find.bySemanticsLabel(RegExp(', mistake')), findsNothing);
 
     // Then the hint is counted when its explanation shows, and the cell is
