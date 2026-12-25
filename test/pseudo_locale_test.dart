@@ -23,6 +23,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../tool/pseudo_arb.dart';
+import 'fake_puzzle.dart';
 import 'pump.dart';
 
 const _locale = Locale('en', 'XA');
@@ -201,8 +202,13 @@ void main() {
 
   testWidgets('home and settings', (tester) async {
     final semantics = tester.ensureSemantics();
+    const later = FakeLaterView();
+    // A fake has no localised name, so its id is shown.
+    _names.add(later.kind.id);
     final model = await _pump(
       tester,
+      // First, so that it is on screen: what is far off has no semantics.
+      puzzles: [later, ...puzzleViews],
       prefs: {
         'game|sudoku|$_day|easy':
             '{"board":[],"moves":1,"elapsedMs":1,"history":[]}',
@@ -214,6 +220,10 @@ void main() {
     _check(tester, 'home');
     model.select(launchDate);
     await tester.pumpAndSettle();
+    expect(
+      find.byKey(ValueKey('tile-reason-${later.kind.id}')),
+      findsOneWidget,
+    );
     _check(tester, 'home with unreleased puzzles');
     await _tap(tester, find.byTooltip(_l10n.settings));
     _check(tester, 'settings');

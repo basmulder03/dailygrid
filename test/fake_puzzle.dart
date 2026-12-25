@@ -1,3 +1,4 @@
+import 'package:dailygrid/core/calendar_date.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/core/registry.dart';
 import 'package:dailygrid/l10n/gen/app_localizations.dart';
@@ -87,6 +88,23 @@ class FakeRules implements PuzzleRules<String> {
 
   @override
   void restore(SavedBoard saved) => _board = saved.board as String;
+}
+
+/// [FakeKind] released the day after [launchDate].
+class FakeLaterKind extends FakeKind {
+  const FakeLaterKind();
+
+  @override
+  List<GeneratorEntry<String, String>> get registry => const [
+    GeneratorEntry(CalendarDate(2026, 12, 2), 1, FakeEngine()),
+  ];
+}
+
+class FakeLaterView extends FakeView {
+  const FakeLaterView();
+
+  @override
+  PuzzleKind<String, String> get kind => const FakeLaterKind();
 }
 
 /// [FakeKind] with rules that defer mistakes.
