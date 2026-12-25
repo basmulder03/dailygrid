@@ -1,5 +1,7 @@
 import 'package:dailygrid/core/grid_rules.dart';
+import 'package:dailygrid/core/hint.dart';
 import 'package:dailygrid/ui/board_colors.dart';
+import 'package:dailygrid/ui/game_actions.dart';
 import 'package:dailygrid/ui/play_helper.dart';
 import 'package:dailygrid/ui/sudoku_view.dart';
 import 'package:flutter/material.dart';
@@ -30,7 +32,11 @@ GridRules _rules() => GridRules(
 Finder _cell(int i) => find.byKey(ValueKey('cell-$i'));
 Finder _key(int v) => find.byKey(ValueKey('key-$v'));
 
-Future<void> _pump(WidgetTester tester, Set<String> on) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Set<String> on, {
+  ValueNotifier<HintExplanation?>? hint,
+}) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -39,10 +45,21 @@ Future<void> _pump(WidgetTester tester, Set<String> on) async {
     MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
-          child: const SudokuView().board(
-            rules,
-            (move) => rules.apply(move as dynamic),
-            (PlayHelper h) => on.contains(h.id),
+          child: ValueListenableBuilder(
+            valueListenable: hint ?? ValueNotifier(null),
+            builder: (context, open, _) => GameActions(
+              canUndo: false,
+              onUndo: () {},
+              onRestart: () {},
+              openHint: open,
+              onHint: () {},
+              onFillHint: () {},
+              child: const SudokuView().board(
+                rules,
+                (move) => rules.apply(move as dynamic),
+                (PlayHelper h) => on.contains(h.id),
+              ),
+            ),
           ),
         ),
       ),
@@ -106,6 +123,28 @@ void main() {
     await tester.tap(_cell(1));
     await tester.pump();
     expect(_keyActive(tester, 3), isTrue);
+  });
+
+  testWidgets('an open hint hides the highlight until it closes', (
+    tester,
+  ) async {
+    final hint = ValueNotifier<HintExplanation?>(null);
+    await _pump(tester, {'sameDigit'}, hint: hint);
+    hint.value = const HintExplanation(
+      technique: 'sudoku.hiddenSingle',
+      kind: HintKind.place,
+      cell: 0,
+      value: 5,
+      args: {'unit': 'row', 'index': 0},
+    );
+    await tester.pump();
+    // Opening selects the hint's cell; the player then taps a filled one.
+    await tester.tap(_cell(fives.first));
+    await tester.pump();
+    expect(_ringed(tester, except: fives.first), isEmpty);
+    hint.value = null;
+    await tester.pump();
+    expect(_ringed(tester), fives);
   });
 
   testWidgets('the helper off disables both ways', (tester) async {
