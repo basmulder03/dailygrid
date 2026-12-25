@@ -1,5 +1,8 @@
-// What every board shares: the highlight inputs of a walkthrough, and its spoken words.
-import { Directive, input } from '@angular/core';
+// What every board shares: the highlight inputs of a walkthrough, its spoken words and arrow keys.
+import { Directive, booleanAttribute, input, signal } from '@angular/core';
+
+/** How far a finger moves before a tap is no longer one, as in the app. */
+export const TOUCH_SLOP = 18;
 
 @Directive()
 export abstract class Board {
@@ -9,6 +12,10 @@ export abstract class Board {
   readonly eliminated = input<readonly number[]>([]);
   /** The cell a hint is about. */
   readonly target = input<number | null>(null);
+  readonly interactive = input(false, { transform: booleanAttribute });
+
+  /** The cell that Tab reaches; the arrow keys move it. */
+  protected readonly current = signal(0);
 
   /** As in the app, eliminated cells look like the ones looked at. */
   protected highlight(cell: number): 'evidence' | 'focus' | null {
@@ -21,6 +28,23 @@ export abstract class Board {
     const highlight = this.highlight(cell);
     if (highlight === 'evidence') return $localize`:@@cell.hintEvidence:used by the hint`;
     return highlight === 'focus' && $localize`:@@cell.hintFocus:looked at by the hint`;
+  }
+
+  /** Moves the focus among the grid's buttons, `width` to a row. */
+  protected arrows(event: KeyboardEvent, cell: number, width: number): void {
+    const buttons = (event.currentTarget as HTMLElement).parentElement!.children;
+    const column = cell % width;
+    const next = {
+      ArrowLeft: column > 0 ? cell - 1 : cell,
+      ArrowRight: column < width - 1 ? cell + 1 : cell,
+      ArrowUp: cell >= width ? cell - width : cell,
+      ArrowDown: cell + width < buttons.length ? cell + width : cell,
+    }[event.key];
+    // With a modifier the key is the browser's, such as Alt+Left for back.
+    if (next === undefined || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    this.current.set(next);
+    (buttons[next] as HTMLElement).focus();
   }
 }
 

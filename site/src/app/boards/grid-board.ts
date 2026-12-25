@@ -1,43 +1,81 @@
 // The Sudoku, Takuzu and Crowns board, after lib/ui/grid_board.dart.
-import { Component, computed, input } from '@angular/core';
-import { Board, position, spoken } from './board';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { Board, TOUCH_SLOP, position, spoken } from './board';
+
+export interface CellChange {
+  cell: number;
+  value: number;
+  /** Crowns: the cell's "no crown" cross, after the change. */
+  cross?: boolean;
+  /** Part of the same swipe as the change before it, so one undo takes both. */
+  join?: boolean;
+}
+
+interface Swipe {
+  pointer: number;
+  x: number;
+  y: number;
+  /** The cell it started in, until it has moved far enough to be a swipe. */
+  from: number | null;
+  /** What it does: paints crosses or erases them. */
+  cross: boolean;
+  done: Set<number>;
+}
 
 @Component({
   selector: 'app-grid-board',
   template: `<div
-    class="grid"
-    role="group"
-    [attr.aria-label]="name()"
-    [class]="kind()"
-    [style.--size]="size()"
-  >
-    @for (cell of cells(); track cell.index) {
-      <button
-        type="button"
-        [class]="cell.classes"
-        [style.--fill]="cell.fill"
-        [attr.aria-label]="cell.label"
-        [attr.aria-current]="cell.selected || null"
-        tabindex="-1"
-      >
-        @if (cell.value && kind() === 'crowns') {
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M10 80L4 28L30 50L50 16L70 50L96 28L90 80Z" />
-            <rect x="10" y="86" width="80" height="9" rx="3" />
-          </svg>
-        } @else if (cell.value) {
-          {{ kind() === 'takuzu' ? cell.value - 1 : cell.value }}
-        } @else if (cell.cross) {
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path class="cross" d="M18 18L82 82M82 18L18 82" />
-          </svg>
+      class="grid"
+      role="group"
+      [attr.aria-label]="name()"
+      [class]="kind()"
+      [class.interactive]="interactive()"
+      [style.--size]="size()"
+      (pointerdown)="down($event)"
+      (pointermove)="move($event)"
+      (pointerup)="up($event)"
+      (pointercancel)="up($event)"
+    >
+      @for (cell of cells(); track cell.index) {
+        <button
+          type="button"
+          [class]="cell.classes"
+          [style.--fill]="cell.fill"
+          [attr.aria-label]="cell.label"
+          [attr.aria-current]="cell.selected || null"
+          [attr.aria-disabled]="!interactive() || null"
+          [tabindex]="interactive() && cell.index === current() ? 0 : -1"
+          (click)="tap(cell.index, $event)"
+          (focus)="current.set(cell.index)"
+          (keydown)="key($event, cell.index)"
+        >
+          @if (cell.value && kind() === 'crowns') {
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M10 80L4 28L30 50L50 16L70 50L96 28L90 80Z" />
+              <rect x="10" y="86" width="80" height="9" rx="3" />
+            </svg>
+          } @else if (cell.value) {
+            {{ kind() === 'takuzu' ? cell.value - 1 : cell.value }}
+          } @else if (cell.cross) {
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path class="cross" d="M18 18L82 82M82 18L18 82" />
+            </svg>
+          }
+          @if (cell.letter) {
+            <span class="letter" aria-hidden="true">{{ cell.letter }}</span>
+          }
+        </button>
+      }
+    </div>
+    @if (interactive() && kind() === 'sudoku') {
+      <div class="keys">
+        @for (key of keys; track key.value) {
+          <button type="button" [attr.aria-label]="key.label" (click)="enter(key.value)">
+            {{ key.value || '⌫' }}
+          </button>
         }
-        @if (cell.letter) {
-          <span class="letter" aria-hidden="true">{{ cell.letter }}</span>
-        }
-      </button>
-    }
-  </div>`,
+      </div>
+    }`,
   styleUrl: './grid-board.css',
 })
 export class GridBoard extends Board {
@@ -49,6 +87,16 @@ export class GridBoard extends Board {
   readonly givens = input<readonly number[]>([]);
   readonly regions = input<readonly number[]>([]);
   readonly crosses = input<readonly number[]>([]);
+  readonly cellChange = output<CellChange>();
+
+  /** A hint's target becomes the selected cell, as in the app; taps and keys then move it. */
+  protected override readonly current = linkedSignal<number | null, number>({
+    source: this.target,
+    computation: (target, previous) => target ?? previous?.value ?? 0,
+  });
+
+  private swipe: Swipe | null = null;
+  private swiped = false;
 
   protected readonly name = computed(
     () =>
@@ -58,6 +106,11 @@ export class GridBoard extends Board {
         crowns: $localize`:@@puzzle.crowns.name:Crowns`,
       })[this.kind()],
   );
+
+  protected readonly keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((value) => ({
+    value,
+    label: value ? $localize`:@@key.enter:Enter ${value}:symbol:` : $localize`:@@key.erase:Erase`,
+  }));
 
   protected readonly cells = computed(() => {
     const size = this.size();
@@ -70,8 +123,7 @@ export class GridBoard extends Board {
       const letter = region === undefined ? '' : String.fromCharCode(65 + region);
       const given = !!this.givens()[index];
       const cross = !value && this.crosses().includes(index);
-      // A hint's target is the selected cell, as in the app.
-      const selected = index === this.target();
+      const selected = index === (this.interactive() ? this.current() : (this.target() ?? -1));
       const classes = [
         given ? 'given' : '',
         this.highlight(index) ?? '',
@@ -110,4 +162,112 @@ export class GridBoard extends Board {
       };
     });
   });
+
+  /** One step: empty, then for Crowns a cross, then each symbol, and empty again. */
+  protected tap(cell: number, event: MouseEvent): void {
+    // The click that ends a swipe is not a tap; a key's click has no detail.
+    if (!this.interactive() || (this.swiped && event.detail)) return;
+    this.current.set(cell);
+    const kind = this.kind();
+    if (kind === 'sudoku' || this.givens()[cell]) return;
+    const value = this.values()[cell];
+    if (kind === 'takuzu') {
+      this.cellChange.emit({ cell, value: (value + 1) % 3 });
+    } else if (value) {
+      this.cellChange.emit({ cell, value: 0, cross: false });
+    } else {
+      const crossed = this.crosses().includes(cell);
+      this.cellChange.emit({ cell, value: crossed ? 1 : 0, cross: !crossed });
+    }
+  }
+
+  protected enter(value: number): void {
+    const cell = this.current();
+    if (!this.givens()[cell] && this.values()[cell] !== value) {
+      this.cellChange.emit({ cell, value });
+    }
+  }
+
+  protected key(event: KeyboardEvent, cell: number): void {
+    if (!this.interactive() || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this.kind() === 'sudoku' && /^([0-9]|Backspace|Delete)$/.test(event.key)) {
+      event.preventDefault();
+      this.current.set(cell);
+      this.enter(Number(event.key) || 0);
+    } else {
+      this.arrows(event, cell, this.size());
+    }
+  }
+
+  private cellAt(grid: HTMLElement, x: number, y: number): number | null {
+    const box = grid.getBoundingClientRect();
+    const size = this.size();
+    const column = Math.floor(((x - box.left) * size) / box.width);
+    const row = Math.floor(((y - box.top) * size) / box.height);
+    return column >= 0 && column < size && row >= 0 && row < size ? row * size + column : null;
+  }
+
+  protected down(event: PointerEvent): void {
+    // One finger at a time, or the line would jump between two.
+    if (this.swipe || event.button !== 0) return;
+    this.swiped = false;
+    if (!this.interactive() || this.kind() !== 'crowns') return;
+    const { pointerId: pointer, clientX: x, clientY: y } = event;
+    const from = this.cellAt(event.currentTarget as HTMLElement, x, y);
+    this.swipe = { pointer, x, y, from, cross: true, done: new Set() };
+  }
+
+  protected move(event: PointerEvent): void {
+    const swipe = this.swipe;
+    if (!swipe || swipe.pointer !== event.pointerId) return;
+    // A mouse let go outside, before the board captured it, sends no pointerup.
+    if (!(event.buttons & 1)) {
+      this.swipe = null;
+      return;
+    }
+    const grid = event.currentTarget as HTMLElement;
+    const { clientX: x, clientY: y } = event;
+    const distance = Math.hypot(x - swipe.x, y - swipe.y);
+    const from = swipe.from;
+    if (!this.swiped) {
+      if (distance <= TOUCH_SLOP) return;
+      this.swiped = true;
+      // Only from an empty cell or a cross.
+      if (from === null || this.givens()[from] || this.values()[from]) {
+        this.swipe = null;
+        return;
+      }
+      grid.setPointerCapture?.(swipe.pointer);
+      swipe.cross = !this.crosses().includes(from);
+      this.paint(swipe, from);
+    }
+    // In short steps, so that a fast finger skips no cell.
+    const step = grid.getBoundingClientRect().width / this.size() / 8;
+    const steps = Math.ceil(distance / step);
+    for (let i = 1; i <= steps; i++) {
+      const at = i / steps;
+      const cell = this.cellAt(grid, swipe.x + (x - swipe.x) * at, swipe.y + (y - swipe.y) * at);
+      if (cell !== null) this.paint(swipe, cell);
+    }
+    swipe.x = x;
+    swipe.y = y;
+  }
+
+  protected up(event: PointerEvent): void {
+    if (this.swipe?.pointer === event.pointerId) this.swipe = null;
+  }
+
+  private paint(swipe: Swipe, cell: number): void {
+    if (
+      swipe.done.has(cell) ||
+      this.givens()[cell] ||
+      this.values()[cell] ||
+      this.crosses().includes(cell) === swipe.cross
+    ) {
+      return;
+    }
+    const join = swipe.done.size > 0;
+    swipe.done.add(cell);
+    this.cellChange.emit({ cell, value: 0, cross: swipe.cross, join });
+  }
 }

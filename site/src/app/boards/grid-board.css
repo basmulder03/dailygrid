@@ -3,6 +3,15 @@
   max-width: 30rem;
 }
 
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+[aria-disabled] {
+  cursor: default;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(var(--size), 1fr);
@@ -12,8 +21,12 @@
   user-select: none;
 }
 
+/* A swipe must not scroll the page. */
+.grid.crowns.interactive {
+  touch-action: none;
+}
+
 .grid button {
-  font: inherit;
   position: relative;
   display: grid;
   place-items: center;
@@ -110,4 +123,20 @@ svg {
   font-size: calc(22cqw / var(--size));
   font-weight: 800;
   line-height: 1;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.keys button {
+  min-height: 3rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font-weight: 800;
 }
