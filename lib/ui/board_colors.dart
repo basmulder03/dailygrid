@@ -117,6 +117,33 @@ Color hintInk(Brightness brightness) => brightness == Brightness.light
     ? const Color(0xFF2B2118)
     : const Color(0xFFFFF4E8);
 
+/// The highlight: gold with ink by day, peach by night. Gold hardly differs
+/// from the cream page, so by day it also gets an ink [CellLook.outline].
+CellLook highlightLook(ColorScheme colors) =>
+    colors.brightness == Brightness.light
+    ? CellLook(
+        background: colors.primaryContainer,
+        foreground: colors.onPrimaryContainer,
+        outline: colors.onSurface,
+        outlineWidth: 3,
+      )
+    : CellLook(background: colors.primary, foreground: colors.onPrimary);
+
+/// The look of a Lights Out light. A lit one is the highlight; an unlit one is
+/// at least 3:1 darker.
+CellLook lightLook(ColorScheme colors, {required bool on}) {
+  if (on) return highlightLook(colors);
+  return colors.brightness == Brightness.light
+      ? CellLook(
+          background: const Color(0xFF7A6854),
+          foreground: colors.surface,
+        )
+      : CellLook(
+          background: colors.surfaceContainerHighest,
+          foreground: colors.outline,
+        );
+}
+
 /// The thin line between cells, and the heavy one between boxes.
 Color boardLine(ColorScheme colors, {required bool heavy}) =>
     heavy ? colors.onSurface : colors.outline;

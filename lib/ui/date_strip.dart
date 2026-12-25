@@ -6,6 +6,7 @@ import '../core/calendar_date.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import '../data/app_model.dart';
+import 'board_colors.dart';
 import 'format.dart';
 import 'puzzle_view.dart';
 
@@ -83,7 +84,8 @@ class DateStrip extends StatelessWidget {
     final unfinished = model.hasUnfinished(day, [
       for (final view in puzzles) view.kind,
     ]);
-    final foreground = selected ? colors.onPrimary : colors.onSurface;
+    final highlight = highlightLook(colors);
+    final foreground = selected ? highlight.foreground : colors.onSurface;
     final small = theme.textTheme.labelSmall?.copyWith(color: foreground);
     final radius = BorderRadius.circular(12);
     return Semantics(
@@ -106,8 +108,13 @@ class DateStrip extends StatelessWidget {
           margin: const EdgeInsets.all(2),
           decoration: BoxDecoration(
             borderRadius: radius,
-            color: selected ? colors.primary : null,
-            border: today
+            color: selected ? highlight.background : null,
+            border: selected && highlight.outline != null
+                ? Border.all(
+                    color: highlight.outline!,
+                    width: highlight.outlineWidth,
+                  )
+                : today
                 ? Border.all(color: colors.primary, width: 2)
                 : Border.all(color: colors.outline),
           ),

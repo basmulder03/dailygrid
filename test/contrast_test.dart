@@ -338,11 +338,37 @@ void main() {
       });
 
       test('Lights Out, date strip, scoreboard, buttons and focus', () {
+        final lit = lightLook(colors, on: true);
+        final unlit = lightLook(colors, on: false);
+        final selected = highlightLook(colors);
+        expect(
+          selected.background,
+          Color(brightness == Brightness.light ? 0xFFFFD466 : 0xFFFF9F68),
+        );
+        expect(lit.background, selected.background);
+        expect(
+          _luminance(lit.background),
+          greaterThan(_luminance(unlit.background)),
+        );
         final pairs = <String, (Color, Color, double)>{
-          'lit icon': (colors.onPrimary, colors.primary, 3),
-          'unlit icon': (colors.outline, colors.surfaceContainerHighest, 3),
+          'lit icon': (lit.foreground, lit.background, 4.5),
+          'unlit icon': (unlit.foreground, unlit.background, 3),
+          'lit against unlit': (lit.background, unlit.background, 3),
+          // The tile's own edge: against the page, and against a lit fill by
+          // day (by night the fill itself stands out from the page).
+          'lit edge': (colors.outline, colors.surface, 3),
+          if (brightness == Brightness.light)
+            'lit edge against fill': (colors.outline, lit.background, 3)
+          else
+            'lit fill against page': (lit.background, colors.surface, 3),
+          'hint ring against the page': (colors.tertiary, colors.surface, 3),
+          'selected day edge': (
+            selected.outline ?? selected.background,
+            colors.surface,
+            3,
+          ),
           'tile edge': (colors.outline, colors.surface, 3),
-          'selected day': (colors.onPrimary, colors.primary, 4.5),
+          'selected day': (selected.foreground, selected.background, 4.5),
           'day': (colors.onSurface, colors.surface, 4.5),
           'day edge': (colors.outline, colors.surface, 3),
           'your row': (colors.onSurface, colors.secondaryContainer, 4.5),
