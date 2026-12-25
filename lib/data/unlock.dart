@@ -10,15 +10,6 @@ class Lock {
 
   /// The difficulty to solve first; null if the puzzle is not released yet.
   final Difficulty? needs;
-
-  String get message =>
-      needs == null ? 'Not released yet' : 'Solve ${_name(needs!)} first';
-
-  static String _name(Difficulty d) => switch (d) {
-    Difficulty.easy => 'Easy',
-    Difficulty.medium => 'Medium',
-    Difficulty.hard => 'Hard',
-  };
 }
 
 /// How many hard solves in a row decide the shortcut.

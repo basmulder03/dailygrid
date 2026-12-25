@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/app_version.dart';
 import '../data/app_model.dart';
+import '../l10n/gen/app_localizations.dart';
+import 'puzzle_names.dart';
 import 'puzzle_settings.dart';
 import 'puzzle_view.dart';
 
@@ -9,31 +11,36 @@ import 'puzzle_view.dart';
 class SettingsSection {
   const SettingsSection(this.title, this.build);
 
-  final String title;
-  final Widget Function(AppModel model) build;
+  final String Function(AppLocalizations l10n) title;
+  final Widget Function(AppLocalizations l10n, AppModel model) build;
 }
 
 const List<SettingsSection> settingsSections = [
-  SettingsSection('Theme', _theme),
-  SettingsSection('About', _about),
+  SettingsSection(_themeTitle, _theme),
+  SettingsSection(_aboutTitle, _about),
 ];
 
-Widget _theme(AppModel model) => SegmentedButton<ThemeSetting>(
-  segments: const [
-    ButtonSegment(value: ThemeSetting.system, label: Text('System')),
-    ButtonSegment(value: ThemeSetting.light, label: Text('Light')),
-    ButtonSegment(value: ThemeSetting.dark, label: Text('Dark')),
-  ],
-  selected: {model.theme},
-  onSelectionChanged: (chosen) => model.setTheme(chosen.single),
-);
+String _themeTitle(AppLocalizations l10n) => l10n.settingsTheme;
 
-Widget _about(AppModel model) => const Column(
+String _aboutTitle(AppLocalizations l10n) => l10n.settingsAbout;
+
+Widget _theme(AppLocalizations l10n, AppModel model) =>
+    SegmentedButton<ThemeSetting>(
+      segments: [
+        ButtonSegment(
+          value: ThemeSetting.system,
+          label: Text(l10n.themeSystem),
+        ),
+        ButtonSegment(value: ThemeSetting.light, label: Text(l10n.themeLight)),
+        ButtonSegment(value: ThemeSetting.dark, label: Text(l10n.themeDark)),
+      ],
+      selected: {model.theme},
+      onSelectionChanged: (chosen) => model.setTheme(chosen.single),
+    );
+
+Widget _about(AppLocalizations l10n, AppModel model) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    Text('Dailygrid: daily puzzles, generated on the device.'),
-    Text('Version $appVersion'),
-  ],
+  children: [Text(l10n.aboutDescription), Text(l10n.aboutVersion(appVersion))],
 );
 
 /// One switch per play helper, under the name of its puzzle. Puzzles without
@@ -47,7 +54,10 @@ Widget _helpers(
   children: [
     for (final view in puzzles)
       if (view.helpers.isNotEmpty) ...[
-        Text(view.kind.title, style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          puzzleName(AppLocalizations.of(context), view.kind),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         ...helperSwitches(model, view),
       ],
   ],
@@ -65,7 +75,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Settings')),
+    appBar: AppBar(title: Text(AppLocalizations.of(context).settings)),
     body: SafeArea(
       child: ListenableBuilder(
         listenable: model,
@@ -78,16 +88,16 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 for (final section in settingsSections) ...[
                   Text(
-                    section.title,
+                    section.title(AppLocalizations.of(context)),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
-                  section.build(model),
+                  section.build(AppLocalizations.of(context), model),
                   const SizedBox(height: 24),
                 ],
                 if (puzzles.any((view) => view.helpers.isNotEmpty)) ...[
                   Text(
-                    'Play helpers',
+                    AppLocalizations.of(context).playHelpers,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),

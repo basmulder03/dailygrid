@@ -183,5 +183,165 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "settings": "Settings",
+  "firstPuzzlesArrive": "The first puzzles arrive on {date}.",
+  "@firstPuzzlesArrive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tileContinue": "Continue",
+  "tileDone": "Done",
+  "tilePlay": "Play",
+  "tileLabel": "{title}, {solved} of {total} solved",
+  "@tileLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "solved": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "tileLabelInProgress": "{title}, {solved} of {total} solved, in progress",
+  "@tileLabelInProgress": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "solved": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "arrivesOn": "Arrives on {date}",
+  "@arrivesOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tileLabelUnreleased": "{title}, not released yet. Arrives on {date}",
+  "@tileLabelUnreleased": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "streakLabel": "{days, plural, one{Streak: {days} day} other{Streak: {days} days}}",
+  "@streakLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "dayLabel": "{date}{today, select, yes{, today} other{}}{solved, select, all{, all solved} partly{, partly solved} other{}}{unfinished, select, yes{, unfinished game} other{}}",
+  "@dayLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "today": {
+        "type": "String"
+      },
+      "solved": {
+        "type": "String"
+      },
+      "unfinished": {
+        "type": "String"
+      }
+    }
+  },
+  "difficultySolved": "{difficulty}, solved",
+  "@difficultySolved": {
+    "placeholders": {
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
+  "difficultyContinue": "{difficulty}, continue",
+  "@difficultyContinue": {
+    "placeholders": {
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
+  "difficultyLocked": "{difficulty}, {reason}",
+  "@difficultyLocked": {
+    "placeholders": {
+      "difficulty": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "lockNotReleased": "Not released yet",
+  "lockSolveFirst": "{needs, select, easy{Solve Easy first} medium{Solve Medium first} hard{Solve Hard first} other{}}",
+  "@lockSolveFirst": {
+    "placeholders": {
+      "needs": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsAbout": "About",
+  "aboutDescription": "Dailygrid: daily puzzles, generated on the device.",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "playHelpers": "Play helpers",
+  "puzzleNameLightsOut": "Lights Out",
+  "puzzleGoalLightsOut": "Turn every light off.",
+  "puzzleNameSudoku": "Sudoku",
+  "puzzleGoalSudoku": "Fill every row, column and box with 1 to 9.",
+  "puzzleNameTakuzu": "Takuzu",
+  "puzzleGoalTakuzu": "Fill the grid with 0s and 1s.",
+  "puzzleNameCrowns": "Crowns",
+  "puzzleGoalCrowns": "Place one crown in every row, column and region.",
+  "puzzleNameBridges": "Bridges",
+  "puzzleGoalBridges": "Join all the islands with the bridges their numbers ask.",
+  "puzzleNameMines": "Mines",
+  "puzzleGoalMines": "Open every cell that has no mine.",
+  "optimumMoves": "Fewest possible moves: {moves}",
+  "@optimumMoves": {
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      }
+    }
   }
 }

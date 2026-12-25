@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 import '../core/calendar_date.dart';
 import '../core/puzzle.dart';
+import '../data/unlock.dart';
 import '../l10n/gen/app_localizations.dart';
 
 DateTime _dateTime(CalendarDate date) =>
@@ -25,6 +26,12 @@ String difficultyName(AppLocalizations l10n, Difficulty difficulty) =>
       Difficulty.medium => l10n.difficultyMedium,
       Difficulty.hard => l10n.difficultyHard,
     };
+
+/// Why a difficulty is locked.
+String lockMessage(AppLocalizations l10n, Lock lock) {
+  final needs = lock.needs;
+  return needs == null ? l10n.lockNotReleased : l10n.lockSolveFirst(needs.name);
+}
 
 String duration(AppLocalizations l10n, int ms) {
   final total = ms ~/ 1000;
