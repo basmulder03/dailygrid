@@ -14,13 +14,12 @@ import 'puzzle.dart';
 
 /// Solving techniques, easiest first. [level] 1 is easy, 3 is hard.
 enum CrownsTechnique {
-  single('Only cell left', 1, 2500),
-  confinement('Confinement', 2, 7000),
-  group('Pairs and triples', 3, 16000);
+  single(1, 2500),
+  confinement(2, 7000),
+  group(3, 16000);
 
-  const CrownsTechnique(this.label, this.level, this.rivalMs);
+  const CrownsTechnique(this.level, this.rivalMs);
 
-  final String label;
   final int level;
 
   /// How long an average rival takes to apply it once.
@@ -252,7 +251,7 @@ GridHint? crownsHint(List<int> regions, List<int> board) {
     if (board[i] == 1) solver.place(i);
   }
   final step = solver.nextCrown(3);
-  return step == null ? null : GridHint(step.cell, 1, step.technique.label);
+  return step == null ? null : GridHint(step.cell, 1, step.technique.name);
 }
 
 /// Whether [board] has exactly one crown in every row, column and region, and

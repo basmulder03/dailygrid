@@ -16,12 +16,6 @@ class LightsOutKind extends PuzzleKind<LightsOutPuzzle, int> {
   String get id => 'lightsout';
 
   @override
-  String get title => 'Lights Out';
-
-  @override
-  String get goal => 'Turn every light off.';
-
-  @override
   List<GeneratorEntry<LightsOutPuzzle, int>> get registry => lightsOutRegistry;
 
   @override
@@ -69,10 +63,6 @@ class LightsOutKind extends PuzzleKind<LightsOutPuzzle, int> {
   SavedBoard decodeBoard(Object? board, Object? history) =>
       // Copied, so a wrong element fails here and not at the first undo.
       SavedBoard(board as int, List<int>.from(history as List<dynamic>));
-
-  @override
-  String optimumLine(LightsOutPuzzle puzzle) =>
-      'Fewest possible moves: ${puzzle.optimum}';
 }
 
 class LightsOutRules implements PuzzleRules<int>, ExplainsHints {

@@ -15,14 +15,13 @@ const int minesMine = -2;
 
 /// Solving techniques, easiest first. [level] 1 is easy, 3 is hard.
 enum MinesTechnique {
-  single('One number', 1, 1500),
-  pair('Two numbers', 2, 6000),
-  triple('Three numbers', 3, 12000),
-  total('Mines left', 3, 15000);
+  single(1, 1500),
+  pair(2, 6000),
+  triple(3, 12000),
+  total(3, 15000);
 
-  const MinesTechnique(this.label, this.level, this.rivalMs);
+  const MinesTechnique(this.level, this.rivalMs);
 
-  final String label;
   final int level;
 
   /// How long an average rival takes to apply it once.

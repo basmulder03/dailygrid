@@ -20,12 +20,6 @@ class MinesKind extends PuzzleKind<MinesPuzzle, GridMove> {
   String get id => 'mines';
 
   @override
-  String get title => 'Mines';
-
-  @override
-  String get goal => 'Open every cell that has no mine.';
-
-  @override
   List<GeneratorEntry<MinesPuzzle, GridMove>> get registry => minesRegistry;
 
   @override

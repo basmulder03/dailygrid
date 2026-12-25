@@ -17,12 +17,6 @@ class SudokuKind extends PuzzleKind<SudokuPuzzle, GridMove> {
   String get id => 'sudoku';
 
   @override
-  String get title => 'Sudoku';
-
-  @override
-  String get goal => 'Fill every row, column and box with 1 to 9.';
-
-  @override
   List<GeneratorEntry<SudokuPuzzle, GridMove>> get registry => sudokuRegistry;
 
   @override

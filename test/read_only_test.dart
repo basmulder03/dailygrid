@@ -68,7 +68,7 @@ void main() {
   }
 
   for (final (view, kind, cells) in cases) {
-    group(kind.title, () {
+    group(kind.id, () {
       testWidgets('opens read-only, shows board and result, writes nothing', (
         tester,
       ) async {

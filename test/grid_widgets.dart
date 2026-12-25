@@ -7,6 +7,8 @@ import 'package:dailygrid/core/grid_rules.dart';
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/l10n/gen/app_localizations.dart';
+import 'package:dailygrid/l10n/gen/app_localizations_en.dart';
+import 'package:dailygrid/ui/puzzle_names.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,7 +58,9 @@ void gridWidgetTests(
     final model = await pump(tester, prefs: {}, width: 320);
     expect(model.dailies.ready(kind, model.today, difficulty), isNull);
     await open(tester, model);
-    final title = find.text('How to play ${kind.title}');
+    final title = find.text(
+      'How to play ${puzzleName(AppLocalizationsEn(), kind)}',
+    );
     expect(title, findsOneWidget);
     expect(
       find.text(view.howTo(lookupAppLocalizations(const Locale('en'))).first),
@@ -151,7 +155,10 @@ void gridWidgetTests(
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       final model = await pump(tester, prefs: {});
       await open(tester, model);
-      expect(find.text('How to play ${kind.title}'), findsOneWidget);
+      expect(
+        find.text('How to play ${puzzleName(AppLocalizationsEn(), kind)}'),
+        findsOneWidget,
+      );
       await tapAndSettle(tester, find.text('Got it'));
       await tapAndSettle(tester, find.byTooltip('Hint'));
       await tapAndSettle(tester, find.byTooltip('Restart'));

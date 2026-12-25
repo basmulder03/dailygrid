@@ -18,12 +18,6 @@ class BridgesKind extends PuzzleKind<BridgesPuzzle, BridgeMove> {
   String get id => 'bridges';
 
   @override
-  String get title => 'Bridges';
-
-  @override
-  String get goal => 'Join all the islands with the bridges their numbers ask.';
-
-  @override
   List<GeneratorEntry<BridgesPuzzle, BridgeMove>> get registry =>
       bridgesRegistry;
 

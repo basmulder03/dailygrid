@@ -125,10 +125,6 @@ abstract class PuzzleKind<P, M> {
 
   /// Used in seeds and storage keys: never change it.
   String get id;
-  String get title;
-
-  /// One line saying what to do.
-  String get goal;
 
   /// Generator versions, append only.
   List<GeneratorEntry<P, M>> get registry;
@@ -171,7 +167,4 @@ abstract class PuzzleKind<P, M> {
   /// values are not a valid puzzle of [difficulty].
   P decodePuzzle(Object? json, Difficulty difficulty) =>
       throw UnsupportedError('$id puzzles are not cached');
-
-  /// A line about the best possible solve, if there is such a thing.
-  String? optimumLine(P puzzle) => null;
 }
