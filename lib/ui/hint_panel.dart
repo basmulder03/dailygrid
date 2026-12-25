@@ -22,7 +22,7 @@ class HintPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final words = hintWords(hint);
+    final words = hintWords(l10n, hint);
     final theme = Theme.of(context);
     final place = hint.kind == HintKind.place;
     return Material(

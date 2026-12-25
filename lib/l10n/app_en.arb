@@ -740,5 +740,248 @@
         "type": "int"
       }
     }
+  },
+  "techniqueName": "{technique, select, hiddenSingle{Hidden single} nakedSingle{Naked single} pointing{Pointing} claiming{Claiming} nakedPair{Naked pair} hiddenPair{Hidden pair} nakedTriple{Naked triple} hiddenTriple{Hidden triple} xWing{X-Wing} xyWing{XY-Wing} pairs{Pairs} sandwich{Sandwich} balance{Count balance} uniqueLines{Unique lines} elimination{Balance elimination} single{Only cell left} confinement{Confinement} group{Pairs and triples} other{Hint}}",
+  "@techniqueName": {
+    "placeholders": {
+      "technique": {
+        "type": "String"
+      }
+    }
+  },
+  "hintPlace": "row {row}, column {column}",
+  "@hintPlace": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "hintShortestTitle": "Shortest way",
+  "hintShortestBody": "The light in {place} is part of a shortest way to finish from this board. This hint added 2 moves.",
+  "@hintShortestBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintMistakeTitle": "Mistake",
+  "hintConflictBody": "{symbol, select, crown{{clash, select, yes{The crown in {place} breaks a rule together with the highlighted cells. Erase it or change it before you go on.} no{The crown in {place} breaks no rule yet, but it does not fit the solution of this puzzle. Erase it or change it before you go on.} other{The crown in {place} does not fit the solution of this puzzle. Erase it or change it before you go on.}}} other{{clash, select, yes{The {symbol} in {place} breaks a rule together with the highlighted cells. Erase it or change it before you go on.} no{The {symbol} in {place} breaks no rule yet, but it does not fit the solution of this puzzle. Erase it or change it before you go on.} other{The {symbol} in {place} does not fit the solution of this puzzle. Erase it or change it before you go on.}}}}",
+  "@hintConflictBody": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "clash": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintNakedSingleBody": "The cell in {place} sees every digit except {symbol} in its row, column and box (the cells holding them are strongly highlighted), so it must be {symbol}.",
+  "@hintNakedSingleBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "hintLastCellBody": "{unit, select, row{The {symbol} of row {name} has to go in the one empty cell left, {place}.} column{The {symbol} of column {name} has to go in the one empty cell left, {place}.} other{The {symbol} of box {name} has to go in the one empty cell left, {place}.}}",
+  "@hintLastCellBody": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintHiddenSingleBody": "{unit, select, row{In row {name}, the {symbol} can only go in {place}: every other empty cell there already sees a {symbol} (strongly highlighted).} column{In column {name}, the {symbol} can only go in {place}: every other empty cell there already sees a {symbol} (strongly highlighted).} other{In box {name}, the {symbol} can only go in {place}: every other empty cell there already sees a {symbol} (strongly highlighted).}}",
+  "@hintHiddenSingleBody": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintEliminationBody": "{technique, select, pointing{In the lightly highlighted box the {digits} can only go in the strongly highlighted cells, which share one line, so no other cell of that line can hold it. So this step removes it as an option from {count, plural, =1{1 cell} other{{count} cells}} (lightly highlighted). This pattern only rules options out. The selected cell, {place}, is where the solver's chain of steps ends up: Fill it in places {symbol} there.} claiming{In the lightly highlighted line the {digits} can only go in the strongly highlighted cells, which share one box, so no other cell of that box can hold it. So this step removes it as an option from {count, plural, =1{1 cell} other{{count} cells}} (lightly highlighted). This pattern only rules options out. The selected cell, {place}, is where the solver's chain of steps ends up: Fill it in places {symbol} there.} nakedPair{The strongly highlighted cells can only hold two digits between them ({digits}), so no other cell of the lightly highlighted group can hold either of them. So this step removes them as options from {count, plural, =1{1 cell} other{{count} cells}} (lightly highlighted). This pattern only rules options out. The selected cell, {place}, is where the solver's chain of steps ends up: Fill it in places {symbol} there.} other{The strongly highlighted cells can only hold three digits between them ({digits}), so no other cell of the lightly highlighted group can hold any of them. So this step removes them as options from {count, plural, =1{1 cell} other{{count} cells}} (lightly highlighted). This pattern only rules options out. The selected cell, {place}, is where the solver's chain of steps ends up: Fill it in places {symbol} there.}}",
+  "@hintEliminationBody": {
+    "placeholders": {
+      "technique": {
+        "type": "String"
+      },
+      "digits": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "hintHarderTitle": "Harder step",
+  "hintHarderBody": "{symbol, select, crown{The next step needs a pattern that this hint does not explain. The solution has a crown in {place}.} other{The next step needs a pattern that this hint does not explain. The solution has a {symbol} in {place}.}}",
+  "@hintHarderBody": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintTakuzuPairsBody": "{unit, select, row{row {name} has two {other} next to each other (strongly highlighted), and three equal symbols may not be in a row. So {place} must be {symbol}.} other{column {name} has two {other} next to each other (strongly highlighted), and three equal symbols may not be in a row. So {place} must be {symbol}.}}",
+  "@hintTakuzuPairsBody": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "hintTakuzuSandwichBody": "{unit, select, row{row {name} has a {other} on each side of {place} (strongly highlighted), and three equal symbols may not be in a row. So {place} must be {symbol}.} other{column {name} has a {other} on each side of {place} (strongly highlighted), and three equal symbols may not be in a row. So {place} must be {symbol}.}}",
+  "@hintTakuzuSandwichBody": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "hintTakuzuBalanceBody": "{unit, select, row{row {name} already has all its {half} {other} (strongly highlighted), and each symbol must appear {half} times. So every empty cell left in it, including {place}, is {symbol}.} other{column {name} already has all its {half} {other} (strongly highlighted), and each symbol must appear {half} times. So every empty cell left in it, including {place}, is {symbol}.}}",
+  "@hintTakuzuBalanceBody": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "half": {
+        "type": "int"
+      },
+      "other": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "hintTakuzuUniqueBody": "{unit, select, row{row {name} has two empty cells left, which must hold one 0 and one 1. Filling {place} the other way round would make row {name} identical to row {twin} (strongly highlighted), and no two rows may be the same. So {place} must be {symbol}.} other{column {name} has two empty cells left, which must hold one 0 and one 1. Filling {place} the other way round would make column {name} identical to column {twin} (strongly highlighted), and no two columns may be the same. So {place} must be {symbol}.}}",
+  "@hintTakuzuUniqueBody": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "twin": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "hintTakuzuEliminationBody": "{unit, select, row{If {place} were {other}, row {name} would have all its {other}, so every empty cell left would have to be {symbol}, and row {name} would then have three equal symbols in a row. That is not allowed, so {place} must be {symbol}.} other{If {place} were {other}, column {name} would have all its {other}, so every empty cell left would have to be {symbol}, and column {name} would then have three equal symbols in a row. That is not allowed, so {place} must be {symbol}.}}",
+  "@hintTakuzuEliminationBody": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      },
+      "symbol": {
+        "type": "String"
+      }
+    }
+  },
+  "hintSolutionTitle": "Solution",
+  "hintSolutionBody": "{symbol, select, crown{Logic finds no further step here. In the solution, {place} holds a crown.} other{Logic finds no further step here. In the solution, {place} holds {symbol}.}}",
+  "@hintSolutionBody": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "hintLogicBody": "The logic solver can fill {place}.",
+  "@hintLogicBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -10,6 +10,7 @@ import 'board_labels.dart';
 import 'buttons.dart';
 import 'game_actions.dart';
 import 'hint_panel.dart';
+import 'hint_text.dart';
 
 /// Drawn marks that stand in for the symbol text, for puzzles whose symbols are
 /// pictures (Crowns). Each is painted in the colour it is given, which has been
@@ -521,7 +522,7 @@ class _GridBoardState extends State<GridBoard> {
         if (hint != null && game?.onHint == null)
           Text(
             AppLocalizations.of(context).lastHint(
-              hint.technique,
+              techniqueLabel(AppLocalizations.of(context), hint.technique),
               style.spoken?.value(AppLocalizations.of(context)) ??
                   style.symbols[hint.value - 1],
               hint.cell ~/ style.size + 1,

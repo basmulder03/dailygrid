@@ -33,7 +33,7 @@ Every day from `launchDate` on is published. Its board and rival scoreboard must
 (`lib/core/hint.dart`): `explainHint()` gives a `HintExplanation` (technique id, cell, value, focus and evidence
 cells, args; never English text) and changes nothing, and `fillHint` applies it. Put the explanation in a new file
 (`lib/core/<puzzle>_explain.dart`) that calls the frozen solver for the cell and value and works out the cells
-from the board; never edit a frozen solver for it. The English is in `lib/ui/hint_text.dart`. This applies to every
+from the board; never edit a frozen solver for it. The words are in `lib/ui/hint_text.dart` and `lib/l10n/app_en.arb`. This applies to every
 future puzzle (Bridges, Mines): a new kind is not done without it. Lights Out's hint is a light of a shortest solution.
 
 ## Layout
