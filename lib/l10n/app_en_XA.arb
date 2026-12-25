@@ -81,6 +81,7 @@
   "replayTimed": "⟦Ṫḣííś ŕŕéṕṕĺááý: {result}. ÝÝÝóúúŕ ḟḟíŕŕśṫṫ ŕééśúúĺṫ ċċóóúńṫṫś.⟧",
   "starsLabel": "⟦{total, plural, one{{stars} óḟḟ {total} śśṫááŕ} other{{stars} óóḟ {total} śśśṫáŕŕś}}⟧",
   "youBeat": "⟦{total, plural, one{Ýóúú ḃḃéáṫṫ {beaten} óóḟ {total} ŕŕŕíṽááĺ} other{ÝÝóú ḃḃééáṫ {beaten} óóóḟ {total} ŕŕííṽáĺĺś}}⟧",
+  "placementSummary": "⟦{stars}. {placement}.⟧",
   "rivalAhead": "⟦Ĵúśśṫ ááḣééáḋḋ óḟḟ ýýóú: {name}⟧",
   "personalBest": "⟦Ńéẃẃ ṕṕéŕśśóńńáĺ ḃḃééśṫ!⟧",
   "scoreboard": "⟦Śċóóŕééḃóááŕḋḋ⟧",

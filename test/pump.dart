@@ -1,3 +1,5 @@
+import 'package:dailygrid/core/calendar_date.dart';
+import 'package:dailygrid/core/cast.dart' as cast;
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/daily_loader.dart';
@@ -24,6 +26,7 @@ Future<AppModel> pumpPhone(
   Generate? generate,
   bool pregenerate = false,
   Locale? locale,
+  CalendarDate castFrom = cast.castFrom,
 }) async {
   await tester.runAsync(() => SvgIcons.load(rootBundle));
   tester.view.physicalSize = Size(width * 3, height * 3);
@@ -40,6 +43,7 @@ Future<AppModel> pumpPhone(
     clock: clock ?? () => DateTime(2026, 12, 8, 12),
     stopwatch: stopwatch,
     generate: generate,
+    castFrom: castFrom,
   );
   await tester.pumpWidget(
     DailygridApp(

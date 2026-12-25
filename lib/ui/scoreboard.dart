@@ -12,6 +12,7 @@ import '../l10n/gen/app_localizations.dart';
 import 'cast_avatar.dart';
 import 'celebration.dart';
 import 'format.dart';
+import 'placement_reveal.dart';
 import 'puzzle_names.dart';
 import 'share_text.dart';
 
@@ -115,8 +116,14 @@ class Scoreboard extends StatelessWidget {
         if (optimum != null) Text(optimum),
         if (replayed) Text(replay, textAlign: TextAlign.center),
         const SizedBox(height: 8),
-        _Stars(place.stars),
-        Text(l10n.youBeat(place.beaten, place.of), textAlign: TextAlign.center),
+        PlacementReveal(
+          key: const ValueKey('placement'),
+          // Not on a replay or when reopened.
+          play: session?.firstSolve ?? false,
+          stars: place.stars,
+          beaten: place.beaten,
+          of: place.of,
+        ),
         if (ahead != null)
           Text(l10n.rivalAhead(ahead), textAlign: TextAlign.center),
         if (best)
@@ -186,34 +193,6 @@ class Scoreboard extends StatelessWidget {
             onPressed: session.replay,
           ),
       ],
-    );
-  }
-}
-
-class _Stars extends StatelessWidget {
-  const _Stars(this.stars);
-
-  final int stars;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.primary;
-    return Semantics(
-      container: true,
-      label: AppLocalizations.of(context).starsLabel(stars, 3),
-      child: ExcludeSemantics(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < 3; i++)
-              Icon(
-                i < stars ? Icons.star : Icons.star_border,
-                size: 40,
-                color: color,
-              ),
-          ],
-        ),
-      ),
     );
   }
 }
