@@ -193,6 +193,9 @@ class GameSession<P, M> extends ChangeNotifier {
         return;
       case MoveResult.applied:
         break;
+      case MoveResult.continued:
+        _saveAndNotify();
+        return;
       case MoveResult.mistake:
         _mistakes++;
       case MoveResult.hint:

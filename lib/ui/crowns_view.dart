@@ -135,6 +135,9 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
     'Tap a cell to change it: empty, cross, crown and empty again. A cross '
         'is a note for "no crown here" and never a mistake. The keys and '
         'Notes work too. Hinted cells do not change.',
+    'Swipe from an empty cell to cross out every empty cell you pass, or from '
+        'a cross to erase crosses. Crowns and hinted cells are left alone. One '
+        'Undo takes back the whole swipe.',
     'A mistake is a crown that shares a row, column or region with another '
         'crown, or touches one. It is marked and counted once, only if that is '
         'still so about 1 second later or when you move to another cell. A '
@@ -240,6 +243,7 @@ class CrownsView extends PuzzleView<CrownsPuzzle, GridMove> {
     style: _style(rules),
     onMove: onMove,
     tapCycles: true,
+    swipeCrosses: true,
     helpers: GridHelpers(autoCross: isOn(_autoCrossHelper)),
   );
 
