@@ -52,7 +52,7 @@ class DateStrip extends StatelessWidget {
     final look = streakLook(theme.colorScheme);
     return Semantics(
       key: const ValueKey('streak'),
-      label: 'Streak: $streak ${streak == 1 ? 'day' : 'days'}',
+      label: AppLocalizations.of(context).streakLabel(streak),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.only(left: 4, right: 12),
@@ -126,13 +126,12 @@ class DateStrip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: [
+      label: l10n.dayLabel(
         longDate(l10n, day),
-        if (today) 'today',
-        if (done == _Done.all) 'all solved',
-        if (done == _Done.partly) 'partly solved',
-        if (unfinished) 'unfinished game',
-      ].join(', '),
+        today ? 'yes' : 'no',
+        done.name,
+        unfinished ? 'yes' : 'no',
+      ),
       onTap: () => model.select(day),
       excludeSemantics: true,
       child: InkWell(

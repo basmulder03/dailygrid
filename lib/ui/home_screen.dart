@@ -7,6 +7,7 @@ import 'accents.dart';
 import 'date_strip.dart';
 import 'difficulty_sheet.dart';
 import 'format.dart';
+import 'puzzle_names.dart';
 import 'puzzle_view.dart';
 import 'settings_screen.dart';
 import 'svg_icon.dart';
@@ -20,10 +21,10 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Dailygrid'),
+      title: Text(AppLocalizations.of(context).appTitle),
       actions: [
         IconButton(
-          tooltip: 'Settings',
+          tooltip: AppLocalizations.of(context).settings,
           icon: const Icon(Icons.settings),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -54,8 +55,12 @@ class HomeScreen extends StatelessWidget {
                         child: model.launched
                             ? _tiles(context, wide)
                             : Text(
-                                'The first puzzles arrive on '
-                                '${longDate(AppLocalizations.of(context), launchDate)}.',
+                                AppLocalizations.of(context).firstPuzzlesArrive(
+                                  longDate(
+                                    AppLocalizations.of(context),
+                                    launchDate,
+                                  ),
+                                ),
                               ),
                       ),
                     ),
@@ -116,17 +121,19 @@ class _PuzzleTile extends StatelessWidget {
     final each = model.difficultyStatus(view.kind, date);
     final status = model.status(view.kind, date);
     final solved = each.where((s) => s == DayStatus.solved).length;
+    final l10n = AppLocalizations.of(context);
+    final name = puzzleName(l10n, view.kind);
     final action = status == DayStatus.inProgress
-        ? 'Continue'
+        ? l10n.tileContinue
         : status == DayStatus.solved
-        ? 'Done'
-        : 'Play';
+        ? l10n.tileDone
+        : l10n.tilePlay;
     return Semantics(
       button: true,
       excludeSemantics: true,
-      label:
-          '${view.kind.title}, $solved of ${each.length} solved'
-          '${status == DayStatus.inProgress ? ', in progress' : ''}',
+      label: status == DayStatus.inProgress
+          ? l10n.tileLabelInProgress(name, solved, each.length)
+          : l10n.tileLabel(name, solved, each.length),
       onTap: () => showDifficultySheet(context, model: model, view: view),
       child: Card(
         margin: EdgeInsets.zero,
@@ -145,7 +152,7 @@ class _PuzzleTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(view.kind.title, style: text.titleMedium),
+                      Text(name, style: text.titleMedium),
                       const SizedBox(height: 2),
                       Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
@@ -182,12 +189,13 @@ class _PuzzleTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final id = view.kind.id;
-    final reason =
-        'Arrives on ${longDate(AppLocalizations.of(context), view.kind.firstDate)}';
+    final l10n = AppLocalizations.of(context);
+    final name = puzzleName(l10n, view.kind);
+    final arrives = longDate(l10n, view.kind.firstDate);
     return Semantics(
       container: true,
       excludeSemantics: true,
-      label: '${view.kind.title}, not released yet. $reason',
+      label: l10n.tileLabelUnreleased(name, arrives),
       child: Card(
         key: ValueKey('tile-$id'),
         margin: EdgeInsets.zero,
@@ -202,11 +210,11 @@ class _PuzzleTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(view.kind.title, style: text.titleMedium),
+                    Text(name, style: text.titleMedium),
                     const SizedBox(height: 2),
                     Text(
                       key: ValueKey('tile-reason-$id'),
-                      reason,
+                      l10n.arrivesOn(arrives),
                       style: text.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

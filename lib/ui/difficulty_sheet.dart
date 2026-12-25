@@ -5,6 +5,7 @@ import '../data/app_model.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'daily_screen.dart';
 import 'format.dart';
+import 'puzzle_names.dart';
 import 'puzzle_view.dart';
 
 /// Asks which difficulty of [view] to open on the selected day, then opens it.
@@ -29,6 +30,7 @@ class DifficultySheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final date = model.selected;
+    final l10n = AppLocalizations.of(context);
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -37,13 +39,10 @@ class DifficultySheet extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(view.kind.title, style: text.titleLarge),
-              Text(
-                longDate(AppLocalizations.of(context), date),
-                style: text.bodyMedium,
-              ),
+              Text(puzzleName(l10n, view.kind), style: text.titleLarge),
+              Text(longDate(l10n, date), style: text.bodyMedium),
               const SizedBox(height: 4),
-              Text(view.kind.goal),
+              Text(puzzleGoal(l10n, view.kind)),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -64,13 +63,14 @@ class DifficultySheet extends StatelessWidget {
     final date = model.selected;
     final solved = model.result(date, difficulty, kind: view.kind) != null;
     final saved = model.store.hasSavedGame(date, difficulty, kind: view.kind);
-    final name = difficultyName(AppLocalizations.of(context), difficulty);
+    final l10n = AppLocalizations.of(context);
+    final name = difficultyName(l10n, difficulty);
     final lock = model.lockReason(view.kind, date, difficulty);
     if (lock != null) {
       return FilledButton.tonalIcon(
         key: ValueKey('difficulty-${difficulty.name}'),
         icon: const Icon(Icons.lock),
-        label: Text('$name, ${lock.message}'),
+        label: Text(l10n.difficultyLocked(name, lockMessage(l10n, lock))),
         onPressed: null,
       );
     }
@@ -79,9 +79,9 @@ class DifficultySheet extends StatelessWidget {
       icon: Icon(solved ? Icons.check_circle : Icons.play_arrow),
       label: Text(
         solved
-            ? '$name, solved'
+            ? l10n.difficultySolved(name)
             : saved
-            ? '$name, continue'
+            ? l10n.difficultyContinue(name)
             : name,
       ),
       onPressed: () {

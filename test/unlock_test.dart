@@ -9,6 +9,8 @@ import 'package:dailygrid/core/takuzu_kind.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/data/unlock.dart';
+import 'package:dailygrid/l10n/gen/app_localizations_en.dart';
+import 'package:dailygrid/ui/format.dart';
 import 'package:dailygrid/ui/app.dart';
 import 'package:dailygrid/ui/puzzles.dart';
 import 'package:dailygrid/ui/svg_icon.dart';
@@ -67,7 +69,10 @@ void main() {
         Difficulty.easy,
       );
       expect(
-        model.lockReason(lo, today, Difficulty.hard)!.message,
+        lockMessage(
+          AppLocalizationsEn(),
+          model.lockReason(lo, today, Difficulty.hard)!,
+        ),
         'Solve Medium first',
       );
     });
@@ -312,7 +317,9 @@ void main() {
       lockFor(Difficulty.hard, solved: (_) => false, shortcut: true),
       isNull,
     );
-    expect(Lock(Difficulty.easy).message, 'Solve Easy first');
+    final en = AppLocalizationsEn();
+    expect(lockMessage(en, const Lock(Difficulty.easy)), 'Solve Easy first');
+    expect(lockMessage(en, const Lock.notReleased()), 'Not released yet');
   });
 
   testWidgets('locked levels are disabled and say why', (tester) async {
