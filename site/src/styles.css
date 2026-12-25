@@ -1,0 +1,38 @@
+/* "Sunny paper" and "Warm dusk", as in lib/ui/app.dart. */
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#fff6e5, #2a2140);
+  --on-surface: light-dark(#2b2118, #fff4e8);
+  --primary: light-dark(#8a4b00, #ff9f68);
+}
+
+/* Nunito, SIL Open Font Licence 1.1 (OFL.txt). */
+@font-face {
+  font-family: Nunito;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('../../assets/fonts/Nunito-Variable.ttf') format('truetype');
+}
+
+body {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: Nunito, sans-serif;
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+a {
+  color: var(--primary);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+nav a[aria-current='page'] {
+  font-weight: 800;
+}
