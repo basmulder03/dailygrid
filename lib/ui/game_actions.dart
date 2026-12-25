@@ -11,6 +11,7 @@ class GameActions extends InheritedWidget {
     required this.onUndo,
     required this.onRestart,
     this.onSettings,
+    this.onSelect,
     this.openHint,
     this.onHint,
     this.onFillHint,
@@ -24,6 +25,9 @@ class GameActions extends InheritedWidget {
 
   /// Opens the puzzle settings; null shows no button.
   final VoidCallback? onSettings;
+
+  /// Told which cell the player has gone to.
+  final ValueChanged<int>? onSelect;
 
   /// The explained hint on screen, if any.
   final HintExplanation? openHint;
@@ -42,7 +46,8 @@ class GameActions extends InheritedWidget {
       canUndo != old.canUndo ||
       !identical(openHint, old.openHint) ||
       (onHint == null) != (old.onHint == null) ||
-      (onSettings == null) != (old.onSettings == null);
+      (onSettings == null) != (old.onSettings == null) ||
+      (onSelect == null) != (old.onSelect == null);
 }
 
 /// Every action of a board on one row, as icons with tooltips so that they fit

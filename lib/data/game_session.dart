@@ -42,6 +42,9 @@ class GameSession<P, M> extends ChangeNotifier {
   bool _held = false;
   SolveResult? _result;
   HintExplanation? _openHint;
+  Timer? _settleTimer;
+
+  static const _settleAfter = Duration(seconds: 1);
 
   /// The explained hint on screen, until it is filled in or closed. The timer
   /// stands still meanwhile.
@@ -83,6 +86,37 @@ class GameSession<P, M> extends ChangeNotifier {
     _mistakes = saved.mistakes ?? 0;
     _hints = saved.hints ?? 0;
     _baseMs = saved.elapsedMs;
+    // An entry still pending when the app went away has been left to stand.
+    if (_settle()) _save();
+  }
+
+  /// Counts the pending entry of rules that defer mistakes, unless it is on
+  /// [keep]. The caller saves.
+  bool _settle({int? keep}) {
+    final Object deferring = rules;
+    if (_solved ||
+        deferring is! DefersMistakes<M> ||
+        !deferring.settle(keep: keep)) {
+      return false;
+    }
+    _mistakes++;
+    return true;
+  }
+
+  void _saveAndNotify() {
+    _save();
+    notifyListeners();
+  }
+
+  /// Counts the pending entry now.
+  void settle() {
+    _settleTimer?.cancel();
+    if (_settle()) _saveAndNotify();
+  }
+
+  /// The player has gone to [target], leaving any entry pending elsewhere.
+  void moveTo(int target) {
+    if (_settle(keep: target)) _saveAndNotify();
   }
 
   void resume() {
@@ -100,10 +134,13 @@ class GameSession<P, M> extends ChangeNotifier {
     resume();
   }
 
-  /// Stops the timer and saves.
+  /// Stops the timer, counts a pending mistake and saves.
   void pause() {
     _watch.stop();
+    _settleTimer?.cancel();
+    final settled = _settle();
     _save();
+    if (settled) notifyListeners();
   }
 
   /// Shows why the next cell can be filled in, or what is wrong. It counts as
@@ -146,8 +183,19 @@ class GameSession<P, M> extends ChangeNotifier {
 
   void press(M move) {
     if (_solved || _openHint != null) return;
-    switch (rules.apply(move)) {
+    final Object deferring = rules;
+    var settled = false;
+    if (deferring is DefersMistakes<M>) {
+      settled = _settle(keep: deferring.targetOf(move));
+    }
+    final result = rules.apply(move);
+    if (deferring is DefersMistakes<M>) {
+      _settleTimer?.cancel();
+      _settleTimer = Timer(_settleAfter, settle);
+    }
+    switch (result) {
       case MoveResult.ignored:
+        if (settled) _saveAndNotify();
         return;
       case MoveResult.applied:
         break;
@@ -162,6 +210,7 @@ class GameSession<P, M> extends ChangeNotifier {
   /// Takes back the last move. It counts as a move.
   void undo() {
     if (!canUndo || !rules.undo()) return;
+    _settleTimer?.cancel();
     _moved();
   }
 
@@ -170,9 +219,9 @@ class GameSession<P, M> extends ChangeNotifier {
     if (_solved) return;
     _openHint = null;
     resume();
+    _settleTimer?.cancel();
     rules.restart();
-    _save();
-    notifyListeners();
+    _saveAndNotify();
   }
 
   /// Another attempt at a solved puzzle, carrying on an unfinished one. The
@@ -185,8 +234,10 @@ class GameSession<P, M> extends ChangeNotifier {
     _mistakes = 0;
     _hints = 0;
     _baseMs = 0;
-    _restoreSaved();
+    _settleTimer?.cancel();
+    // Before restoring, which may save the time.
     _watch.reset();
+    _restoreSaved();
     resume();
     notifyListeners();
   }
@@ -203,6 +254,7 @@ class GameSession<P, M> extends ChangeNotifier {
 
   void _finish() {
     _watch.stop();
+    _settleTimer?.cancel();
     _solved = true;
     final date = daily.date;
     final difficulty = daily.difficulty;
@@ -244,7 +296,10 @@ class GameSession<P, M> extends ChangeNotifier {
     // Nothing to keep for a finished or untouched puzzle, or an untouched
     // replay. Time alone counts on a first attempt, and so does a shown hint.
     if (_solved ||
-        (_moves == 0 && _hints == 0 && (_result != null || elapsedMs == 0))) {
+        (_moves == 0 &&
+            _hints == 0 &&
+            _mistakes == 0 &&
+            (_result != null || elapsedMs == 0))) {
       return;
     }
     final saved = rules.encode();
@@ -264,5 +319,11 @@ class GameSession<P, M> extends ChangeNotifier {
     // The home screen shows saved games. This also runs while the game screen
     // is being disposed, so tell it once the framework is done with the tree.
     scheduleMicrotask(model.progressChanged);
+  }
+
+  @override
+  void dispose() {
+    _settleTimer?.cancel();
+    super.dispose();
   }
 }
