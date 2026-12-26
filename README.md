@@ -167,6 +167,15 @@ Lights Out, Sudoku, Takuzu, Crowns, Bridges and Mines are playable.
   (no result, saved game, helper setting or puzzle cache). Playing it again is only offered right after solving it.
 - Share sends the first result as spoiler-free text through the Android share sheet; elsewhere it is copied.
 
+### Infinite
+
+- An endless puzzle of any type, from the Infinite entry on the home screen (shown once the app has launched), or
+  "Surprise me" for a random type. Its difficulty is random.
+- Each puzzle is made from published generators with a random seed, not a day's puzzle.
+- One unfinished puzzle is kept per type, and continued on return; the next one is made ahead, in memory.
+- Only a solved count is kept. Infinite puzzles never count for the streak, the daily results, the scoreboard or
+  any unlock, and have no rivals.
+
 ### Pregeneration
 
 - Sudoku, Takuzu, Crowns, Bridges and Mines are made in a background isolate, never on the UI thread, while the app is open: today's

@@ -3,6 +3,7 @@ import 'package:dailygrid/core/cast.dart' as cast;
 import 'package:dailygrid/core/puzzle.dart';
 import 'package:dailygrid/data/app_model.dart';
 import 'package:dailygrid/data/daily_loader.dart';
+import 'package:dailygrid/data/infinite_loader.dart';
 import 'package:dailygrid/data/progress_store.dart';
 import 'package:dailygrid/ui/app.dart';
 import 'package:dailygrid/ui/puzzle_view.dart';
@@ -27,6 +28,7 @@ Future<AppModel> pumpPhone(
   bool pregenerate = false,
   Locale? locale,
   CalendarDate castFrom = cast.castFrom,
+  InfiniteGenerate? infiniteGenerate,
 }) async {
   await tester.runAsync(() => SvgIcons.load(rootBundle));
   tester.view.physicalSize = Size(width * 3, height * 3);
@@ -51,6 +53,7 @@ Future<AppModel> pumpPhone(
       puzzles: puzzles,
       pregenerate: pregenerate,
       locale: locale,
+      infiniteGenerate: infiniteGenerate,
     ),
   );
   return model;

@@ -2,21 +2,29 @@ import 'package:flutter/material.dart';
 
 import '../core/registry.dart';
 import '../data/app_model.dart';
+import '../data/infinite_loader.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'accents.dart';
 import 'date_strip.dart';
 import 'difficulty_sheet.dart';
 import 'format.dart';
+import 'infinite_screen.dart';
 import 'puzzle_names.dart';
 import 'puzzle_view.dart';
 import 'settings_screen.dart';
 import 'svg_icon.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.model, required this.puzzles});
+  const HomeScreen({
+    super.key,
+    required this.model,
+    required this.puzzles,
+    required this.infinite,
+  });
 
   final AppModel model;
   final List<PuzzleView<Object?, Object?>> puzzles;
+  final InfiniteLoader infinite;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -100,7 +108,42 @@ class HomeScreen extends StatelessWidget {
             );
           },
         ),
+        const SizedBox(height: gap),
+        _InfiniteEntry(model: model, puzzles: puzzles, loader: infinite),
       ],
+    );
+  }
+}
+
+/// Opens the infinite puzzles, which are not part of any day.
+class _InfiniteEntry extends StatelessWidget {
+  const _InfiniteEntry({
+    required this.model,
+    required this.puzzles,
+    required this.loader,
+  });
+
+  final AppModel model;
+  final List<PuzzleView<Object?, Object?>> puzzles;
+  final InfiniteLoader loader;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        key: const ValueKey('infinite-entry'),
+        leading: const Icon(Icons.all_inclusive),
+        title: Text(l10n.infiniteTitle),
+        subtitle: Text(l10n.infiniteEntryHint),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                InfiniteScreen(model: model, puzzles: puzzles, loader: loader),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/app_model.dart';
+import '../data/infinite_loader.dart';
+import '../data/infinite_store.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'buttons.dart';
 import 'home_screen.dart';
@@ -108,6 +110,7 @@ class DailygridApp extends StatefulWidget {
     this.puzzles = puzzleViews,
     this.pregenerate = true,
     this.locale,
+    this.infiniteGenerate,
   });
 
   final AppModel model;
@@ -125,6 +128,9 @@ class DailygridApp extends StatefulWidget {
   /// Null follows the device; a test sets the pseudo-locale.
   final Locale? locale;
 
+  /// How infinite puzzles are made; null makes them in an isolate.
+  final InfiniteGenerate? infiniteGenerate;
+
   @override
   State<DailygridApp> createState() => _DailygridAppState();
 }
@@ -132,6 +138,12 @@ class DailygridApp extends StatefulWidget {
 class _DailygridAppState extends State<DailygridApp>
     with WidgetsBindingObserver {
   Timer? _midnight;
+
+  /// Kept for the app's lifetime, so the puzzles made ahead survive a visit.
+  late final InfiniteLoader _infinite = InfiniteLoader(
+    InfiniteStore(widget.model.store.prefs),
+    generate: widget.infiniteGenerate,
+  );
 
   @override
   void initState() {
@@ -197,7 +209,11 @@ class _DailygridAppState extends State<DailygridApp>
         ThemeSetting.light => ThemeMode.light,
         ThemeSetting.dark => ThemeMode.dark,
       },
-      home: HomeScreen(model: widget.model, puzzles: widget.shown),
+      home: HomeScreen(
+        model: widget.model,
+        puzzles: widget.shown,
+        infinite: _infinite,
+      ),
     ),
   );
 }
