@@ -4,6 +4,7 @@ library;
 
 import 'bridges.dart';
 import 'grid.dart';
+import 'mines.dart';
 import 'puzzle.dart';
 import 'search.dart';
 
@@ -18,6 +19,7 @@ AnyPuzzle _read(String kind, Object? input) {
     'crowns' => AnyCrowns(map),
     'lightsout' => AnyLightsOut(map),
     'bridges' => AnyBridges(map),
+    'mines' => AnyMines(map),
     _ => throw ArgumentError.value(kind, 'kind'),
   };
 }
