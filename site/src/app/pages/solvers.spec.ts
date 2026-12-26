@@ -114,4 +114,54 @@ describe('Solvers', () => {
     await wait();
     expect(status()).toContain('gave up');
   });
+
+  it('enters Bridges islands and shows the bridges of the answer', async () => {
+    const { host, engine, answers, click, choose, status, wait } = await create();
+    await choose('puzzle', 'bridges');
+    await choose('size', '2');
+    for (const cell of [0, 1]) {
+      await click('.grid button', cell);
+      await click('.keys button', 0);
+    }
+    await click('.solve');
+    expect(engine.solve).toHaveBeenLastCalledWith('bridges', {
+      size: 2,
+      islands: [0, 1],
+      numbers: [1, 1],
+    });
+    answers[0]({ status: 'unique', solution: [1], edges: [[0, 1]], crossing: [[]] });
+    await wait();
+    expect(status()).toContain('exactly one');
+    expect(host.querySelectorAll('app-bridges-board .bridge').length).toBe(1);
+  });
+
+  it('asks for Mines numbers and a total, and says when a guess is needed', async () => {
+    const { host, engine, answers, click, choose, status, wait } = await create();
+    await choose('puzzle', 'mines');
+    await choose('size', '3');
+    await choose('height', '1');
+    const total = host.querySelector<HTMLInputElement>('input[name=mines]')!;
+    total.value = '1';
+    total.dispatchEvent(new Event('input'));
+    await click('.grid button', 1);
+    // The second key is the number 1.
+    await click('.keys button', 1);
+    await click('.solve');
+    expect(engine.solve).toHaveBeenLastCalledWith('mines', {
+      width: 3,
+      height: 1,
+      mines: 1,
+      view: [-1, 1, -1],
+    });
+    answers[0]({ status: 'multiple', solution: { safe: [], mines: [], guess: true } });
+    await wait();
+    expect(status()).toContain('is a guess');
+    answers.length = 0;
+    await click('.solve');
+    answers[0]({ status: 'multiple', solution: { safe: [0], mines: [2], guess: false } });
+    await wait();
+    const cells = host.querySelectorAll('app-mines-board button');
+    expect(cells[0].getAttribute('aria-label')).toContain('certainly safe');
+    expect(cells[2].getAttribute('aria-label')).toContain('certainly a mine');
+  });
 });

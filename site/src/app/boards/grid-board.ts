@@ -1,4 +1,5 @@
-// The Sudoku, Takuzu and Crowns board, after lib/ui/grid_board.dart.
+// The Sudoku, Takuzu and Crowns board, after lib/ui/grid_board.dart. The solvers also enter
+// Bridges islands and Mines numbers on it.
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { Board, TOUCH_SLOP, position, spoken } from './board';
 
@@ -31,6 +32,7 @@ interface Swipe {
       [class]="kind()"
       [class.interactive]="interactive()"
       [style.--size]="size()"
+      [style.aspect-ratio]="size() + ' / ' + values().length / size()"
       (pointerdown)="down($event)"
       (pointermove)="move($event)"
       (pointerup)="up($event)"
@@ -55,7 +57,7 @@ interface Swipe {
               <rect x="10" y="86" width="80" height="9" rx="3" />
             </svg>
           } @else if (cell.value) {
-            {{ kind() === 'takuzu' ? cell.value - 1 : cell.value }}
+            {{ cell.value - offset() }}
           } @else if (cell.cross) {
             <svg viewBox="0 0 100 100" aria-hidden="true">
               <path class="cross" d="M18 18L82 82M82 18L18 82" />
@@ -67,11 +69,11 @@ interface Swipe {
         </button>
       }
     </div>
-    @if (interactive() && kind() === 'sudoku') {
+    @if (interactive() && keys().length) {
       <div class="keys">
-        @for (key of keys; track key.value) {
+        @for (key of keys(); track key.value) {
           <button type="button" [attr.aria-label]="key.label" (click)="enter(key.value)">
-            {{ key.value || '⌫' }}
+            {{ key.value ? key.value - offset() : '⌫' }}
           </button>
         }
       </div>
@@ -79,9 +81,13 @@ interface Swipe {
   styleUrl: './grid-board.css',
 })
 export class GridBoard extends Board {
-  readonly kind = input.required<'sudoku' | 'takuzu' | 'crowns'>();
+  readonly kind = input.required<'sudoku' | 'takuzu' | 'crowns' | 'islands' | 'numbers'>();
+  /** Cells a row; only `numbers` may have another count of rows. */
   readonly size = input.required<number>();
-  /** The board now: 0 is empty; Takuzu's 0 and 1 are 1 and 2, a crown is 1. */
+  /**
+   * The board now: 0 is empty; Takuzu's 0 and 1 are 1 and 2, a crown is 1, an island its number
+   * and a Mines number one more than it shows.
+   */
   readonly values = input.required<readonly number[]>();
   /** Cells that are not zero here are fixed. */
   readonly givens = input<readonly number[]>([]);
@@ -113,13 +119,27 @@ export class GridBoard extends Board {
         sudoku: $localize`:@@puzzle.sudoku.name:Sudoku`,
         takuzu: $localize`:@@puzzle.takuzu.name:Takuzu`,
         crowns: $localize`:@@puzzle.crowns.name:Crowns`,
+        islands: $localize`:@@puzzle.bridges.name:Bridges`,
+        numbers: $localize`:@@puzzle.mines.name:Mines`,
       })[this.kind()],
   );
 
-  protected readonly keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((value) => ({
-    value,
-    label: value ? $localize`:@@key.enter:Enter ${value}:symbol:` : $localize`:@@key.erase:Erase`,
-  }));
+  /** How much more a value is than the number it shows. */
+  protected readonly offset = computed(() =>
+    this.kind() === 'takuzu' || this.kind() === 'numbers' ? 1 : 0,
+  );
+
+  /** The values the keys below the board enter, and 0 to erase. */
+  protected readonly keys = computed(() => {
+    const most = { sudoku: 9, takuzu: 0, crowns: 0, islands: 8, numbers: 9 }[this.kind()];
+    if (!most) return [];
+    return [...Array.from({ length: most }, (_, i) => i + 1), 0].map((value) => ({
+      value,
+      label: value
+        ? $localize`:@@key.enter:Enter ${value - this.offset()}:symbol:`
+        : $localize`:@@key.erase:Erase`,
+    }));
+  });
 
   protected readonly cells = computed(() => {
     const size = this.size();
@@ -152,7 +172,7 @@ export class GridBoard extends Board {
         ? $localize`:@@cell.empty:empty`
         : this.kind() === 'crowns'
           ? $localize`:@@cell.crown:Crown`
-          : String(this.kind() === 'takuzu' ? value - 1 : value);
+          : String(value - this.offset());
       const label = spoken(
         position(row + 1, column + 1),
         content,
@@ -190,7 +210,7 @@ export class GridBoard extends Board {
       this.cellChange.emit({ cell, value: paint });
       return;
     }
-    if (kind === 'sudoku' || this.givens()[cell]) return;
+    if (this.keys().length || this.givens()[cell]) return;
     const value = this.values()[cell];
     if (kind === 'takuzu') {
       this.cellChange.emit({ cell, value: (value + 1) % 3 });
@@ -216,16 +236,28 @@ export class GridBoard extends Board {
 
   protected key(event: KeyboardEvent, cell: number): void {
     if (!this.interactive() || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (this.kind() === 'sudoku' && /^([0-9]|Backspace|Delete)$/.test(event.key)) {
+    const typed = this.typed(event.key);
+    if (typed !== null) {
       event.preventDefault();
       this.current.set(cell);
-      this.enter(Number(event.key) || 0);
+      this.enter(typed);
     } else if (this.paint() !== null && /^[a-h]$/i.test(event.key)) {
       const region = event.key.toLowerCase().charCodeAt(0) - 97;
       if (region < this.size()) this.cellChange.emit({ cell, value: region });
     } else {
       this.arrows(event, cell, this.size());
     }
+  }
+
+  /** The value a key enters, if it is one of this board's. */
+  private typed(key: string): number | null {
+    const keys = this.keys();
+    if (!keys.length) return null;
+    // 0 erases, except where it is a number of its own.
+    if (key === 'Backspace' || key === 'Delete' || (key === '0' && !this.offset())) return 0;
+    if (!/^[0-9]$/.test(key)) return null;
+    const value = Number(key) + this.offset();
+    return keys.some((option) => option.value === value) ? value : null;
   }
 
   private cellAt(grid: HTMLElement, x: number, y: number): number | null {
