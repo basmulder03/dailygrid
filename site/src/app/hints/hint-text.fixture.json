@@ -1,0 +1,1240 @@
+[
+  {
+    "source": "lightsout 2026-12-01 easy",
+    "hint": {
+      "technique": null,
+      "cell": 8,
+      "value": 1,
+      "focus": [],
+      "evidence": [],
+      "eliminated": [],
+      "args": {}
+    },
+    "title": "Shortest way",
+    "body": "The light in row 2, column 4 is part of a shortest way to finish from this board. This hint added 2 moves."
+  },
+  {
+    "source": "sudoku 2026-12-01 easy",
+    "hint": {
+      "technique": "sudoku.nakedSingle",
+      "cell": 7,
+      "value": 3,
+      "focus": [],
+      "evidence": [
+        2,
+        24,
+        25,
+        61,
+        26,
+        43,
+        17,
+        8
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 9
+      }
+    },
+    "title": "Naked single",
+    "body": "The cell in row 1, column 8 sees every digit except 3 in its row, column and box (the cells holding them are strongly highlighted), so it must be 3."
+  },
+  {
+    "source": "sudoku 2026-12-01 medium",
+    "hint": {
+      "technique": "sudoku.hiddenSingle",
+      "cell": 14,
+      "value": 1,
+      "focus": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "evidence": [
+        1,
+        26,
+        49
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 9,
+        "unit": "row",
+        "index": 1
+      }
+    },
+    "title": "Hidden single",
+    "body": "In row 2, the 1 can only go in row 2, column 6: every other empty cell there already sees a 1 (strongly highlighted)."
+  },
+  {
+    "source": "sudoku 2026-12-01 medium",
+    "hint": {
+      "technique": "sudoku.pointing",
+      "cell": 30,
+      "value": 7,
+      "focus": [
+        0,
+        1,
+        2,
+        9,
+        10,
+        11,
+        18,
+        19,
+        20
+      ],
+      "evidence": [
+        9,
+        10
+      ],
+      "eliminated": [
+        13
+      ],
+      "args": {
+        "size": 9,
+        "digits": "9"
+      }
+    },
+    "title": "Pointing",
+    "body": "In the lightly highlighted box the 9 can only go in the strongly highlighted cells, which share one line, so no other cell of that line can hold it. So this step removes it as an option from 1 cell (lightly highlighted). This pattern only rules options out. The selected cell, row 4, column 4, is where the solver's chain of steps ends up: Fill it in places 7 there."
+  },
+  {
+    "source": "sudoku 2026-12-01 medium",
+    "hint": {
+      "technique": "sudoku.pointing",
+      "cell": 15,
+      "value": 3,
+      "focus": [
+        30,
+        31,
+        32,
+        39,
+        40,
+        41,
+        48,
+        49,
+        50
+      ],
+      "evidence": [
+        39,
+        48
+      ],
+      "eliminated": [
+        57,
+        75
+      ],
+      "args": {
+        "size": 9,
+        "digits": "3"
+      }
+    },
+    "title": "Pointing",
+    "body": "In the lightly highlighted box the 3 can only go in the strongly highlighted cells, which share one line, so no other cell of that line can hold it. So this step removes it as an option from 2 cells (lightly highlighted). This pattern only rules options out. The selected cell, row 2, column 7, is where the solver's chain of steps ends up: Fill it in places 3 there."
+  },
+  {
+    "source": "sudoku 2026-12-01 hard",
+    "hint": {
+      "technique": "sudoku.hiddenSingle",
+      "cell": 73,
+      "value": 7,
+      "focus": [
+        1,
+        10,
+        19,
+        28,
+        37,
+        46,
+        55,
+        64,
+        73
+      ],
+      "evidence": [
+        36,
+        62,
+        67
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 9,
+        "unit": "column",
+        "index": 1
+      }
+    },
+    "title": "Hidden single",
+    "body": "In column 2, the 7 can only go in row 9, column 2: every other empty cell there already sees a 7 (strongly highlighted)."
+  },
+  {
+    "source": "sudoku 2026-12-01 hard",
+    "hint": {
+      "technique": "sudoku.beyond",
+      "cell": 15,
+      "value": 6,
+      "focus": [],
+      "evidence": [
+        6,
+        7,
+        8,
+        10,
+        13,
+        16,
+        24,
+        51
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 9
+      }
+    },
+    "title": "Harder step",
+    "body": "The next step needs a pattern that this hint does not explain. The solution has a 6 in row 2, column 7."
+  },
+  {
+    "source": "takuzu 2026-12-01 easy",
+    "hint": {
+      "technique": "takuzu.pairs",
+      "cell": 15,
+      "value": 1,
+      "focus": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "evidence": [
+        16,
+        17
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "row",
+        "index": 2
+      }
+    },
+    "title": "Pairs",
+    "body": "row 3 has two 1 next to each other (strongly highlighted), and three equal symbols may not be in a row. So row 3, column 4 must be 0."
+  },
+  {
+    "source": "takuzu 2026-12-01 easy",
+    "hint": {
+      "technique": "takuzu.pairs",
+      "cell": 18,
+      "value": 1,
+      "focus": [
+        0,
+        6,
+        12,
+        18,
+        24,
+        30
+      ],
+      "evidence": [
+        24,
+        30
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "column",
+        "index": 0
+      }
+    },
+    "title": "Pairs",
+    "body": "column 1 has two 1 next to each other (strongly highlighted), and three equal symbols may not be in a row. So row 4, column 1 must be 0."
+  },
+  {
+    "source": "takuzu 2026-12-01 easy",
+    "hint": {
+      "technique": "takuzu.sandwich",
+      "cell": 1,
+      "value": 2,
+      "focus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "evidence": [
+        0,
+        2
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "row",
+        "index": 0
+      }
+    },
+    "title": "Sandwich",
+    "body": "row 1 has a 0 on each side of row 1, column 2 (strongly highlighted), and three equal symbols may not be in a row. So row 1, column 2 must be 1."
+  },
+  {
+    "source": "takuzu 2026-12-01 medium",
+    "hint": {
+      "technique": "takuzu.sandwich",
+      "cell": 18,
+      "value": 1,
+      "focus": [
+        2,
+        10,
+        18,
+        26,
+        34,
+        42,
+        50,
+        58
+      ],
+      "evidence": [
+        10,
+        26
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "unit": "column",
+        "index": 2
+      }
+    },
+    "title": "Sandwich",
+    "body": "column 3 has a 1 on each side of row 3, column 3 (strongly highlighted), and three equal symbols may not be in a row. So row 3, column 3 must be 0."
+  },
+  {
+    "source": "takuzu 2026-12-01 medium",
+    "hint": {
+      "technique": "takuzu.balance",
+      "cell": 12,
+      "value": 1,
+      "focus": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "evidence": [
+        9,
+        10,
+        13,
+        15
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "unit": "row",
+        "index": 1
+      }
+    },
+    "title": "Count balance",
+    "body": "row 2 already has all its 4 1 (strongly highlighted), and each symbol must appear 4 times. So every empty cell left in it, including row 2, column 5, is 0."
+  },
+  {
+    "source": "takuzu 2026-12-01 medium",
+    "hint": {
+      "technique": "takuzu.balance",
+      "cell": 51,
+      "value": 2,
+      "focus": [
+        3,
+        11,
+        19,
+        27,
+        35,
+        43,
+        51,
+        59
+      ],
+      "evidence": [
+        3,
+        11,
+        27,
+        43
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "unit": "column",
+        "index": 3
+      }
+    },
+    "title": "Count balance",
+    "body": "column 4 already has all its 4 0 (strongly highlighted), and each symbol must appear 4 times. So every empty cell left in it, including row 7, column 4, is 1."
+  },
+  {
+    "source": "takuzu 2026-12-01 hard",
+    "hint": {
+      "technique": "takuzu.elimination",
+      "cell": 0,
+      "value": 1,
+      "focus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "evidence": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 10,
+        "unit": "row",
+        "index": 0
+      }
+    },
+    "title": "Balance elimination",
+    "body": "If row 1, column 1 were 1, row 1 would have all its 1, so every empty cell left would have to be 0, and row 1 would then have three equal symbols in a row. That is not allowed, so row 1, column 1 must be 0."
+  },
+  {
+    "source": "takuzu 2026-12-01 hard",
+    "hint": {
+      "technique": "takuzu.elimination",
+      "cell": 2,
+      "value": 2,
+      "focus": [
+        2,
+        12,
+        22,
+        32,
+        42,
+        52,
+        62,
+        72,
+        82,
+        92
+      ],
+      "evidence": [
+        12,
+        22,
+        32,
+        42,
+        52,
+        62,
+        92
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 10,
+        "unit": "column",
+        "index": 2
+      }
+    },
+    "title": "Balance elimination",
+    "body": "If row 1, column 3 were 0, column 3 would have all its 0, so every empty cell left would have to be 1, and column 3 would then have three equal symbols in a row. That is not allowed, so row 1, column 3 must be 1."
+  },
+  {
+    "source": "sudoku 2026-12-02 hard",
+    "hint": {
+      "technique": "sudoku.hiddenSingle",
+      "cell": 48,
+      "value": 3,
+      "focus": [
+        30,
+        31,
+        32,
+        39,
+        40,
+        41,
+        48,
+        49,
+        50
+      ],
+      "evidence": [
+        13,
+        42
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 9,
+        "unit": "box",
+        "index": 4
+      }
+    },
+    "title": "Hidden single",
+    "body": "In box 5, the 3 can only go in row 6, column 4: every other empty cell there already sees a 3 (strongly highlighted)."
+  },
+  {
+    "source": "takuzu 2026-12-02 hard",
+    "hint": {
+      "technique": "takuzu.uniqueLines",
+      "cell": 7,
+      "value": 2,
+      "focus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "evidence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        9,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 10,
+        "unit": "row",
+        "index": 0,
+        "twin": 3
+      }
+    },
+    "title": "Unique lines",
+    "body": "row 1 has two empty cells left, which must hold one 0 and one 1. Filling row 1, column 8 the other way round would make row 1 identical to row 4 (strongly highlighted), and no two rows may be the same. So row 1, column 8 must be 1."
+  },
+  {
+    "source": "sudoku 2026-12-03 medium",
+    "hint": {
+      "technique": "sudoku.nakedPair",
+      "cell": 77,
+      "value": 6,
+      "focus": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53
+      ],
+      "evidence": [
+        45,
+        47
+      ],
+      "eliminated": [
+        48,
+        50
+      ],
+      "args": {
+        "size": 9,
+        "digits": "4, 6"
+      }
+    },
+    "title": "Naked pair",
+    "body": "The strongly highlighted cells can only hold two digits between them (4, 6), so no other cell of the lightly highlighted group can hold either of them. So this step removes them as options from 2 cells (lightly highlighted). This pattern only rules options out. The selected cell, row 9, column 6, is where the solver's chain of steps ends up: Fill it in places 6 there."
+  },
+  {
+    "source": "takuzu 2026-12-03 hard",
+    "hint": {
+      "technique": "takuzu.uniqueLines",
+      "cell": 84,
+      "value": 2,
+      "focus": [
+        4,
+        14,
+        24,
+        34,
+        44,
+        54,
+        64,
+        74,
+        84,
+        94
+      ],
+      "evidence": [
+        4,
+        7,
+        14,
+        17,
+        24,
+        27,
+        34,
+        37,
+        44,
+        47,
+        54,
+        57,
+        64,
+        67,
+        74,
+        77,
+        87,
+        97
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 10,
+        "unit": "column",
+        "index": 4,
+        "twin": 7
+      }
+    },
+    "title": "Unique lines",
+    "body": "column 5 has two empty cells left, which must hold one 0 and one 1. Filling row 9, column 5 the other way round would make column 5 identical to column 8 (strongly highlighted), and no two columns may be the same. So row 9, column 5 must be 1."
+  },
+  {
+    "source": "sudoku 2026-12-19 medium",
+    "hint": {
+      "technique": "sudoku.nakedPair",
+      "cell": 11,
+      "value": 8,
+      "focus": [
+        33,
+        34,
+        35,
+        42,
+        43,
+        44,
+        51,
+        52,
+        53
+      ],
+      "evidence": [
+        44,
+        51
+      ],
+      "eliminated": [
+        42
+      ],
+      "args": {
+        "size": 9,
+        "digits": "1, 2"
+      }
+    },
+    "title": "Naked pair",
+    "body": "The strongly highlighted cells can only hold two digits between them (1, 2), so no other cell of the lightly highlighted group can hold either of them. So this step removes them as options from 1 cell (lightly highlighted). This pattern only rules options out. The selected cell, row 2, column 3, is where the solver's chain of steps ends up: Fill it in places 8 there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "conflict",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "clash": true
+      }
+    },
+    "title": "Mistake",
+    "body": "The 2 in row 3, column 2 breaks a rule together with the highlighted cells. Erase it or change it before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "conflict",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "clash": false
+      }
+    },
+    "title": "Mistake",
+    "body": "The 2 in row 3, column 2 breaks no rule yet, but it does not fit the solution of this puzzle. Erase it or change it before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "conflict",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6
+      }
+    },
+    "title": "Mistake",
+    "body": "The 2 in row 3, column 2 does not fit the solution of this puzzle. Erase it or change it before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "solution",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6
+      }
+    },
+    "title": "Solution",
+    "body": "Logic finds no further step here. In the solution, row 3, column 2 holds 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Hidden single"
+      }
+    },
+    "title": "Hidden single",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Naked single"
+      }
+    },
+    "title": "Naked single",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Pointing"
+      }
+    },
+    "title": "Pointing",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Claiming"
+      }
+    },
+    "title": "Claiming",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Naked pair"
+      }
+    },
+    "title": "Naked pair",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Hidden pair"
+      }
+    },
+    "title": "Hidden pair",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Naked triple"
+      }
+    },
+    "title": "Naked triple",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Hidden triple"
+      }
+    },
+    "title": "Hidden triple",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "X-Wing"
+      }
+    },
+    "title": "X-Wing",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "XY-Wing"
+      }
+    },
+    "title": "XY-Wing",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Pairs"
+      }
+    },
+    "title": "Pairs",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Sandwich"
+      }
+    },
+    "title": "Sandwich",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Count balance"
+      }
+    },
+    "title": "Count balance",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Unique lines"
+      }
+    },
+    "title": "Unique lines",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Balance elimination"
+      }
+    },
+    "title": "Balance elimination",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "solution"
+      }
+    },
+    "title": "Solution",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "hint"
+      }
+    },
+    "title": "Hint",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "Something else"
+      }
+    },
+    "title": "Something else",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "sudoku.hiddenSingle",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "row",
+        "index": 1
+      }
+    },
+    "title": "Hidden single",
+    "body": "The 2 of row 2 has to go in the one empty cell left, row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "sudoku.hiddenSingle",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "column",
+        "index": 1
+      }
+    },
+    "title": "Hidden single",
+    "body": "The 2 of column 2 has to go in the one empty cell left, row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "sudoku.hiddenSingle",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "box",
+        "index": 1
+      }
+    },
+    "title": "Hidden single",
+    "body": "The 2 of box 2 has to go in the one empty cell left, row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "sudoku.pointing",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [
+        0
+      ],
+      "args": {
+        "size": 6,
+        "digits": "1, 2"
+      }
+    },
+    "title": "Pointing",
+    "body": "In the lightly highlighted box the 1, 2 can only go in the strongly highlighted cells, which share one line, so no other cell of that line can hold it. So this step removes it as an option from 1 cell (lightly highlighted). This pattern only rules options out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places 2 there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "sudoku.pointing",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [
+        0,
+        1
+      ],
+      "args": {
+        "size": 6,
+        "digits": "1, 2"
+      }
+    },
+    "title": "Pointing",
+    "body": "In the lightly highlighted box the 1, 2 can only go in the strongly highlighted cells, which share one line, so no other cell of that line can hold it. So this step removes it as an option from 2 cells (lightly highlighted). This pattern only rules options out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places 2 there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "sudoku.claiming",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [
+        0
+      ],
+      "args": {
+        "size": 6,
+        "digits": "1, 2"
+      }
+    },
+    "title": "Claiming",
+    "body": "In the lightly highlighted line the 1, 2 can only go in the strongly highlighted cells, which share one box, so no other cell of that box can hold it. So this step removes it as an option from 1 cell (lightly highlighted). This pattern only rules options out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places 2 there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "sudoku.claiming",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [
+        0,
+        1
+      ],
+      "args": {
+        "size": 6,
+        "digits": "1, 2"
+      }
+    },
+    "title": "Claiming",
+    "body": "In the lightly highlighted line the 1, 2 can only go in the strongly highlighted cells, which share one box, so no other cell of that box can hold it. So this step removes it as an option from 2 cells (lightly highlighted). This pattern only rules options out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places 2 there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "sudoku.nakedTriple",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [
+        0
+      ],
+      "args": {
+        "size": 6,
+        "digits": "1, 2"
+      }
+    },
+    "title": "Naked triple",
+    "body": "The strongly highlighted cells can only hold three digits between them (1, 2), so no other cell of the lightly highlighted group can hold any of them. So this step removes them as options from 1 cell (lightly highlighted). This pattern only rules options out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places 2 there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "sudoku.nakedTriple",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [
+        0,
+        1
+      ],
+      "args": {
+        "size": 6,
+        "digits": "1, 2"
+      }
+    },
+    "title": "Naked triple",
+    "body": "The strongly highlighted cells can only hold three digits between them (1, 2), so no other cell of the lightly highlighted group can hold any of them. So this step removes them as options from 2 cells (lightly highlighted). This pattern only rules options out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places 2 there."
+  }
+]
