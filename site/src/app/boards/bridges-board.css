@@ -9,6 +9,11 @@
   user-select: none;
 }
 
+.interactive {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
 svg {
   display: block;
   width: 100%;
@@ -79,4 +84,14 @@ button {
   border: 0;
   background: none;
   pointer-events: none;
+}
+
+/* A drag from an island must not scroll the page. */
+.interactive .island {
+  touch-action: none;
+}
+
+p {
+  margin: 0.5rem 0;
+  text-align: center;
 }

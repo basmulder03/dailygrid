@@ -74,6 +74,12 @@ describe('MinesBoard', () => {
     expect(moves).toEqual(['flag 0', 'flag 1', 'flag 2']);
   });
 
+  it('does not flag with Alt+F, which belongs to the browser', async () => {
+    const { cells, moves } = await create();
+    cells[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'f', altKey: true }));
+    expect(moves).toEqual([]);
+  });
+
   it('labels and counts, and takes no input unless interactive', async () => {
     const { fixture, host, cells, moves } = await create({ flags: [1], locked: [1], target: 0 });
     expect(cells.map((c) => c.getAttribute('aria-label'))).toEqual([
