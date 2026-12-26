@@ -58,5 +58,15 @@ export class Guides {
       name: $localize`:@@puzzle.sudoku.name:Sudoku`,
       goal: $localize`:@@puzzle.sudoku.goal:Fill every row, column and box with 1 to 9.`,
     },
+    {
+      path: 'takuzu',
+      name: $localize`:@@puzzle.takuzu.name:Takuzu`,
+      goal: $localize`:@@puzzle.takuzu.goal:Fill the grid with 0s and 1s.`,
+    },
+    {
+      path: 'crowns',
+      name: $localize`:@@puzzle.crowns.name:Crowns`,
+      goal: $localize`:@@puzzle.crowns.goal:Place one crown in every row, column and region.`,
+    },
   ];
 }

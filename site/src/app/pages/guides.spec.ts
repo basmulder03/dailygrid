@@ -14,6 +14,8 @@ async function open(url: string) {
 const GUIDES = [
   ['lights-out', 'Lights Out', 'lightsout'],
   ['sudoku', 'Sudoku', 'sudoku'],
+  ['takuzu', 'Takuzu', 'takuzu'],
+  ['crowns', 'Crowns', 'crowns'],
 ];
 
 describe('Guides', () => {

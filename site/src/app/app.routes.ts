@@ -23,6 +23,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/guides/sudoku').then((m) => m.SudokuGuide),
   },
   {
+    path: 'guides/takuzu',
+    title: $localize`:@@title.guide.takuzu:How to play Takuzu - Dailygrid`,
+    loadComponent: () => import('./pages/guides/takuzu').then((m) => m.TakuzuGuide),
+  },
+  {
+    path: 'guides/crowns',
+    title: $localize`:@@title.guide.crowns:How to play Crowns - Dailygrid`,
+    loadComponent: () => import('./pages/guides/crowns').then((m) => m.CrownsGuide),
+  },
+  {
     path: 'solvers',
     title: $localize`:@@title.solvers:Solvers - Dailygrid`,
     loadComponent: () => import('./pages/solvers').then((m) => m.Solvers),
