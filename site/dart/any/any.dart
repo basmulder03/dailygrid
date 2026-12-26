@@ -2,6 +2,7 @@
 /// frozen logic solvers runs here.
 library;
 
+import 'bridges.dart';
 import 'grid.dart';
 import 'puzzle.dart';
 import 'search.dart';
@@ -16,6 +17,7 @@ AnyPuzzle _read(String kind, Object? input) {
     'takuzu' => AnyTakuzu(map),
     'crowns' => AnyCrowns(map),
     'lightsout' => AnyLightsOut(map),
+    'bridges' => AnyBridges(map),
     _ => throw ArgumentError.value(kind, 'kind'),
   };
 }

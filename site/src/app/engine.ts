@@ -48,6 +48,8 @@ export interface Inputs {
   sudoku: { givens: number[] };
   takuzu: { size: number; givens: number[] };
   crowns: { size: number; regions: number[] };
+  /** Island cells in reading order, with their numbers. At most size 10. */
+  bridges: { size: number; islands: number[]; numbers: number[] };
 }
 
 export type AnyKind = keyof Inputs;
@@ -55,8 +57,14 @@ export type AnyKind = keyof Inputs;
 export interface Solved {
   /** `invalid`: not a puzzle, or it breaks a rule. `gaveUp`: nothing is claimed. */
   status: 'unique' | 'multiple' | 'none' | 'invalid' | 'gaveUp';
-  /** For `unique` and `multiple`: the full board; for Lights Out, 1 per light to press. */
+  /**
+   * For `unique` and `multiple`: the full board; for Lights Out, 1 per light to
+   * press; for Bridges, the bridges on each of `edges`.
+   */
   solution: number[] | null;
+  /** Bridges: the lines of the board, and for each the lines that cross it. */
+  edges?: [number, number][];
+  crossing?: number[][];
 }
 
 export const ENGINE_WORKER = new InjectionToken<() => Worker>('engine worker', {
