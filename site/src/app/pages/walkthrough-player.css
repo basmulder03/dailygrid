@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  max-width: 30rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+button,
+select {
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.play {
+  min-width: 6rem;
+  font-weight: 800;
+}
+
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+input {
+  width: 100%;
+  min-height: 3rem;
+  accent-color: var(--primary);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.progress {
+  margin-bottom: 0;
+  color: var(--on-surface-variant);
+}
