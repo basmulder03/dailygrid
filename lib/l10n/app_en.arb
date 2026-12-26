@@ -323,6 +323,8 @@
       }
     }
   },
+  "websiteLink": "Dailygrid website",
+  "linkCopied": "Link copied to the clipboard",
   "playHelpers": "Play helpers",
   "puzzleNameLightsOut": "Lights Out",
   "puzzleGoalLightsOut": "Turn every light off.",

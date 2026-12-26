@@ -9,6 +9,7 @@ Run everything in Docker; there is no local Flutter.
 - `tool/dev.sh analyze` (includes the `dart format` check)
 - `tool/dev.sh test`
 - `tool/dev.sh apk`
+- `tool/site.sh check` (the website in `site/`)
 - `tool/dev.sh shell` (for example `dart format lib test`)
 
 The Flutter version is pinned in `Dockerfile` and `.github/workflows/ci.yml`; change both together.

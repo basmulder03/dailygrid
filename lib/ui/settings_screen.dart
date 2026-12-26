@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/app_version.dart';
 import '../data/app_model.dart';
@@ -6,6 +8,27 @@ import '../l10n/gen/app_localizations.dart';
 import 'puzzle_names.dart';
 import 'puzzle_settings.dart';
 import 'puzzle_view.dart';
+
+const _linkChannel = MethodChannel('io.github.basmulder03.dailygrid/link');
+const _website = 'https://basmulder03.github.io/dailygrid/';
+
+/// Opens the website in the browser; where that cannot be done, copies its address.
+Future<void> _openWebsite(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = AppLocalizations.of(context);
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      await _linkChannel.invokeMethod<void>('open', _website);
+      return;
+    } on MissingPluginException {
+      // Copied below.
+    } on PlatformException {
+      // Copied below.
+    }
+  }
+  await Clipboard.setData(const ClipboardData(text: _website));
+  messenger.showSnackBar(SnackBar(content: Text(l10n.linkCopied)));
+}
 
 /// A titled block of the settings screen.
 class SettingsSection {
@@ -40,7 +63,17 @@ Widget _theme(AppLocalizations l10n, AppModel model) =>
 
 Widget _about(AppLocalizations l10n, AppModel model) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
-  children: [Text(l10n.aboutDescription), Text(l10n.aboutVersion(appVersion))],
+  children: [
+    Text(l10n.aboutDescription),
+    Text(l10n.aboutVersion(appVersion)),
+    Builder(
+      builder: (context) => TextButton.icon(
+        icon: const Icon(Icons.open_in_new),
+        label: Text(l10n.websiteLink),
+        onPressed: () => _openWebsite(context),
+      ),
+    ),
+  ],
 );
 
 /// One switch per play helper, under the name of its puzzle. Puzzles without

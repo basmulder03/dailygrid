@@ -187,6 +187,18 @@ Only Docker is needed; the toolchain is in the `Dockerfile`. The first run downl
 To regenerate the screenshots in `docs/screenshots/` (by hand; not part of the tests), run
 `flutter test tool/screenshots_test.dart` in `tool/dev.sh shell`.
 
+## Website
+
+`site/` is the website (Angular, with the puzzle engine compiled from `lib/core`), made for
+https://basmulder03.github.io/dailygrid/. The app links to it from Settings. It is built in Docker too:
+
+    tool/site.sh check    # engine, lint, tests, messages and build
+
+Deployment is off until you turn it on:
+
+1. `git mv site/deploy/pages.yml .github/workflows/pages.yml`, then commit and merge it into `main`.
+2. In the repository, set Settings > Pages > Source to "GitHub Actions".
+
 ## Add a language
 
 1. Copy `lib/l10n/app_en.arb` to `lib/l10n/app_<lang>.arb`, set `@@locale` and translate the messages (the `@`
