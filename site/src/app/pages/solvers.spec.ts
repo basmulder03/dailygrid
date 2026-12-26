@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { Engine, Solved } from '../engine';
 import { SETTLE_AFTER, Solvers } from './solvers';
 
-async function create() {
+async function create(puzzle?: string) {
   const answers: ((solved: Solved) => void)[] = [];
   const engine = {
     solve: vi.fn(() => new Promise<Solved>((resolve) => answers.push(resolve))),
@@ -11,7 +12,13 @@ async function create() {
       input.givens[0] && input.givens[0] === input.givens[1] ? [0, 1] : [],
     ),
   };
-  TestBed.configureTestingModule({ providers: [{ provide: Engine, useValue: engine }] });
+  const route = { snapshot: { queryParamMap: convertToParamMap(puzzle ? { puzzle } : {}) } };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: Engine, useValue: engine },
+      { provide: ActivatedRoute, useValue: route },
+    ],
+  });
   const fixture = TestBed.createComponent(Solvers);
   const host = fixture.nativeElement as HTMLElement;
   // Twice: the second round shows what the engine answered to what the first one asked.
@@ -40,6 +47,12 @@ async function create() {
 describe('Solvers', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
+
+  it('starts with the puzzle that the address names', async () => {
+    const { host } = await create('sudoku');
+
+    expect(host.querySelector<HTMLSelectElement>('select[name=puzzle]')!.value).toBe('sudoku');
+  });
 
   it('marks a rule break only once it has stood, or another cell is chosen', async () => {
     const { click, choose, wait, wrong } = await create();

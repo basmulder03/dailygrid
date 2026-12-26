@@ -13,6 +13,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/guides').then((m) => m.Guides),
   },
   {
+    path: 'guides/lights-out',
+    title: $localize`:@@title.guide.lightsOut:How to play Lights Out - Dailygrid`,
+    loadComponent: () => import('./pages/guides/lights-out').then((m) => m.LightsOutGuide),
+  },
+  {
     path: 'solvers',
     title: $localize`:@@title.solvers:Solvers - Dailygrid`,
     loadComponent: () => import('./pages/solvers').then((m) => m.Solvers),
