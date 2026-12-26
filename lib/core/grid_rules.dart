@@ -24,6 +24,7 @@ class GridRules
     required this.clashes,
     this.notesAllowed = false,
     this.deferred = false,
+    this.puzzle,
   }) : _cells = List.of(givens),
        _notes = List.filled(givens.length, 0);
 
@@ -35,6 +36,10 @@ class GridRules
   final bool notesAllowed;
   @override
   final bool deferred;
+
+  /// The kind's id, where the words for a wrong entry need it: its value is
+  /// not what the player sees.
+  final String? puzzle;
 
   /// The logic solver's next cell on a board without wrong entries.
   final GridHint? Function(List<int> board) nextHint;
@@ -281,7 +286,7 @@ class GridRules
         cell: cell,
         value: _cells[cell],
         evidence: clash,
-        args: {'size': _size, 'clash': clash.isNotEmpty},
+        args: {'size': _size, 'clash': clash.isNotEmpty, 'puzzle': ?puzzle},
       );
     }
     final board = List.of(_cells);

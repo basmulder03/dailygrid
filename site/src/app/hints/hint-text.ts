@@ -85,10 +85,18 @@ export class HintText {
     if (technique.startsWith('bridges.')) return bridges(hint);
     const size = (args['size'] as number | undefined) ?? 1;
     const place = placeOf(hint.cell, size);
-    const symbol = technique.startsWith('takuzu.') ? `${hint.value - 1}` : `${hint.value}`;
+    // A conflict's technique names no puzzle; its args do.
+    const puzzle = (args['puzzle'] as string | undefined) ?? technique.split('.')[0];
+    const symbol = puzzle === 'takuzu' ? `${hint.value - 1}` : `${hint.value}`;
     switch (technique) {
       case 'conflict':
-        return { title: mistake(), body: conflict(args['clash'], symbol, place) };
+        return {
+          title: mistake(),
+          body:
+            puzzle === 'crowns'
+              ? crownConflict(args['clash'], place)
+              : conflict(args['clash'], symbol, place),
+        };
       case 'sudoku.nakedSingle':
         return {
           title: TECHNIQUES.nakedSingle(),
@@ -171,6 +179,16 @@ function conflict(clash: unknown, symbol: string, place: string): string {
     return $localize`:@@hint.conflict.noClash:The ${symbol}:symbol: in ${place}:place: breaks no rule yet, but it does not fit the solution of this puzzle. Erase it or change it before you go on.`;
   }
   return $localize`:@@hint.conflict.unknown:The ${symbol}:symbol: in ${place}:place: does not fit the solution of this puzzle. Erase it or change it before you go on.`;
+}
+
+function crownConflict(clash: unknown, place: string): string {
+  if (clash === true) {
+    return $localize`:@@hint.conflict.crown.clash:The crown in ${place}:place: breaks a rule together with the highlighted cells. Erase it or change it before you go on.`;
+  }
+  if (clash === false) {
+    return $localize`:@@hint.conflict.crown.noClash:The crown in ${place}:place: breaks no rule yet, but it does not fit the solution of this puzzle. Erase it or change it before you go on.`;
+  }
+  return $localize`:@@hint.conflict.crown.unknown:The crown in ${place}:place: does not fit the solution of this puzzle. Erase it or change it before you go on.`;
 }
 
 function lastCell(unit: Unit, name: string, symbol: string, place: string): string {

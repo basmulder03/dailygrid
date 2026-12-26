@@ -724,6 +724,28 @@ void main() {
     expect(h.evidence, [crown]);
   });
 
+  test('a wrong Takuzu entry is called by the digit on the board', () {
+    final puzzle = const TakuzuV1().generate('words', Difficulty.easy);
+    final rules = takuzuKind.rules(puzzle);
+    final cell = puzzle.givens.indexOf(0);
+    final wrong = 3 - puzzle.solution[cell];
+    rules.apply(GridMove.enter(cell, wrong));
+    expect(
+      hintWords(_l10n, rules.explainHint()!).body,
+      startsWith('The ${wrong - 1} in row '),
+    );
+  });
+
+  test('a wrong Crowns entry is called a crown', () {
+    final puzzle = const CrownsV1().generate('words', Difficulty.easy);
+    final rules = crownsKind.rules(puzzle);
+    rules.apply(GridMove.enter(puzzle.solution.indexOf(0), 1));
+    expect(
+      hintWords(_l10n, rules.explainHint()!).body,
+      startsWith('The crown in row '),
+    );
+  });
+
   test('Sudoku conflict cites the equal peer', () {
     final puzzle = const SudokuV1().generate('dup', Difficulty.easy);
     final rules = sudokuKind.rules(puzzle);
