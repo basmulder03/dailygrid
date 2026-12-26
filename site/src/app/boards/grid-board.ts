@@ -159,11 +159,11 @@ export class GridBoard extends Board {
         this.highlight(index) ?? '',
         selected ? 'selected' : '',
         wrong ? 'wrong' : '',
-        (!regions.length ? sudoku && column % 3 === 2 : regions[index + 1] !== region) &&
+        (!regions.length ? sudoku && column % 3 === 2 : regions[index + 1] !== regions[index]) &&
         column < size - 1
           ? 'right'
           : '',
-        (!regions.length ? sudoku && row % 3 === 2 : regions[index + size] !== region) &&
+        (!regions.length ? sudoku && row % 3 === 2 : regions[index + size] !== regions[index]) &&
         row < size - 1
           ? 'bottom'
           : '',

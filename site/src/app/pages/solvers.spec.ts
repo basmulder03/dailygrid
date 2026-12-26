@@ -164,4 +164,32 @@ describe('Solvers', () => {
     expect(cells[0].getAttribute('aria-label')).toContain('certainly safe');
     expect(cells[2].getAttribute('aria-label')).toContain('certainly a mine');
   });
+
+  it('marks a Mines mistake, and takes it back, while the total is not one', async () => {
+    const { host, engine, click, choose, wait, wrong } = await create();
+    // A 1 by 3 row: its middle cell touches two others at most.
+    engine.conflicts.mockImplementation(async (_kind, input) =>
+      (input as unknown as { view: number[] }).view[1] > 2 ? [1] : [],
+    );
+    await choose('puzzle', 'mines');
+    await choose('size', '3');
+    await choose('height', '1');
+    const total = host.querySelector<HTMLInputElement>('input[name=mines]')!;
+    total.value = '';
+    total.dispatchEvent(new Event('input'));
+    await click('.grid button', 1);
+    await click('.keys button', 3);
+    await wait(SETTLE_AFTER);
+    expect(wrong()).toBe(1);
+    expect(engine.conflicts).toHaveBeenLastCalledWith('mines', {
+      width: 3,
+      height: 1,
+      mines: 3,
+      view: [-1, 3, -1],
+    });
+
+    await click('.keys button', 1);
+    await wait(SETTLE_AFTER);
+    expect(wrong()).toBe(0);
+  });
 });

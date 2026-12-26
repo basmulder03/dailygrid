@@ -273,7 +273,9 @@ export class Solvers {
     const fresh = this.fresh();
     // Only these have rules an entry can break.
     if (!['sudoku', 'takuzu', 'mines'].includes(this.kind())) return null;
-    return this.entryOf(this.cells().map((value, cell) => (cell === fresh ? 0 : value)));
+    const cells = this.cells().map((value, cell) => (cell === fresh ? 0 : value));
+    // No Mines mark depends on the total without flags, so one that always fits stands in.
+    return this.entryOf(cells, cells.length);
   });
   private readonly wrong = linkedSignal<string, number[]>({
     source: this.key,
@@ -385,7 +387,7 @@ export class Solvers {
     });
   }
 
-  private entryOf(cells: number[]): Entry | null {
+  private entryOf(cells: number[], total?: number): Entry | null {
     const kind = this.kind();
     const size = this.size();
     switch (kind) {
@@ -403,7 +405,7 @@ export class Solvers {
         return islands.length ? { kind, input: { size, islands, numbers } } : null;
       }
       case 'mines': {
-        const mines = this.mines();
+        const mines = total ?? this.mines();
         if (!Number.isInteger(mines) || mines < 0 || mines > cells.length) return null;
         const view = cells.map((value) => value - 1);
         return { kind, input: { width: size, height: this.height(), mines, view } };
