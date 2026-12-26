@@ -224,7 +224,8 @@ export class BridgesBoard extends Board {
   protected key(event: KeyboardEvent): void {
     const edge = this.current();
     const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
-    if (!this.interactive() || !step) return;
+    // With a modifier the key is the browser's, as in the grid boards.
+    if (!this.interactive() || !step || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
     const next = Math.min(Math.max(edge + step, 0), this.edges().length - 1);
     this.current.set(next);

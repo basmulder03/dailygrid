@@ -115,6 +115,18 @@ describe('BridgesBoard', () => {
     expect(changes).toEqual([{ edge: 1, count: 1 }]);
   });
 
+  it('leaves arrows with Ctrl, Meta or Alt to the browser', async () => {
+    const { fixture, buttons } = await create();
+    for (const modifier of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }]) {
+      const init = { key: 'ArrowRight', bubbles: true, cancelable: true, ...modifier };
+      const event = new KeyboardEvent('keydown', init);
+      buttons[0].dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    await fixture.whenStable();
+    expect(buttons.map((b) => b.tabIndex)).toEqual([0, -1]);
+  });
+
   it('labels and marks the hint, and takes no input unless interactive', async () => {
     const { host, sea, buttons, changes } = await create({
       interactive: false,

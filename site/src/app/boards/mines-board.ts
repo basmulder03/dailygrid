@@ -188,7 +188,7 @@ export class MinesBoard extends Board {
     if (!this.interactive()) return;
     this.spent = false;
     if (event.key === 'f' || event.key === 'F') {
-      if (!event.ctrlKey && !event.metaKey && !event.repeat) this.flag(cell);
+      if (!event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat) this.flag(cell);
     } else {
       this.arrows(event, cell, this.width());
     }
