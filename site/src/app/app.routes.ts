@@ -33,6 +33,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/guides/crowns').then((m) => m.CrownsGuide),
   },
   {
+    path: 'guides/bridges',
+    title: $localize`:@@title.guide.bridges:How to play Bridges - Dailygrid`,
+    loadComponent: () => import('./pages/guides/bridges').then((m) => m.BridgesGuide),
+  },
+  {
+    path: 'guides/mines',
+    title: $localize`:@@title.guide.mines:How to play Mines - Dailygrid`,
+    loadComponent: () => import('./pages/guides/mines').then((m) => m.MinesGuide),
+  },
+  {
     path: 'solvers',
     title: $localize`:@@title.solvers:Solvers - Dailygrid`,
     loadComponent: () => import('./pages/solvers').then((m) => m.Solvers),
