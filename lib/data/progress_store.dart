@@ -200,11 +200,11 @@ class ProgressStore {
     required PuzzleKind<Object?, Object?> kind,
   }) => _prefs.containsKey(_key('game', kind, date, difficulty));
 
-  SavedGame? savedGame(
-    CalendarDate date,
-    Difficulty difficulty, {
-    PuzzleKind<Object?, Object?> kind = lightsOutKind,
-  }) => _read(_key('game', kind, date, difficulty), (json) {
+  /// Reads [encodeSavedGame]. Throws if the values are not a game of [kind].
+  static SavedGame decodeSavedGame(
+    PuzzleKind<Object?, Object?> kind,
+    Map<String, dynamic> json,
+  ) {
     final saved = kind.decodeBoard(json['board'], json['history']);
     return SavedGame(
       board: saved.board,
@@ -214,7 +214,25 @@ class ProgressStore {
       mistakes: json['mistakes'] as int?,
       hints: json['hints'] as int?,
     );
-  });
+  }
+
+  static Map<String, Object> encodeSavedGame(SavedGame game) => {
+    'board': game.board,
+    'moves': game.moves,
+    'elapsedMs': game.elapsedMs,
+    'history': game.history,
+    'mistakes': ?game.mistakes,
+    'hints': ?game.hints,
+  };
+
+  SavedGame? savedGame(
+    CalendarDate date,
+    Difficulty difficulty, {
+    PuzzleKind<Object?, Object?> kind = lightsOutKind,
+  }) => _read(
+    _key('game', kind, date, difficulty),
+    (json) => decodeSavedGame(kind, json),
+  );
 
   Future<void> saveGame(
     CalendarDate date,
@@ -223,14 +241,7 @@ class ProgressStore {
     PuzzleKind<Object?, Object?> kind = lightsOutKind,
   }) => _prefs.setString(
     _key('game', kind, date, difficulty),
-    jsonEncode({
-      'board': game.board,
-      'moves': game.moves,
-      'elapsedMs': game.elapsedMs,
-      'history': game.history,
-      'mistakes': ?game.mistakes,
-      'hints': ?game.hints,
-    }),
+    jsonEncode(encodeSavedGame(game)),
   );
 
   Future<void> clearGame(

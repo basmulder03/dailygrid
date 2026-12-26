@@ -8,13 +8,19 @@ import '../core/lights_out_explain.dart';
 import '../core/puzzle.dart';
 import '../core/registry.dart';
 import 'app_model.dart';
+import 'daily_slot.dart';
 import 'progress_store.dart';
+import 'session_slot.dart';
 
-/// One attempt at a daily puzzle: timer, counts, saving and the first result.
-/// The board itself is up to [rules].
+/// One attempt at a puzzle: timer, counts, saving and the first result. The
+/// board itself is up to [rules], where it is kept up to [slot].
 class GameSession<P, M> extends ChangeNotifier {
-  GameSession(this.model, this.daily) : rules = daily.kind.rules(daily.puzzle) {
-    _result = _storedResult();
+  GameSession(AppModel model, Daily<P, M> daily)
+    : this.withSlot(model, DailySlot(model, daily));
+
+  GameSession.withSlot(this.model, this.slot)
+    : rules = slot.kind.rules(slot.puzzle) {
+    _result = slot.result;
     final result = _result;
     if (result != null) {
       // Already solved: show the scoreboard, even if a replay is unfinished.
@@ -29,7 +35,10 @@ class GameSession<P, M> extends ChangeNotifier {
   }
 
   final AppModel model;
-  final Daily<P, M> daily;
+  final SessionSlot<P, M> slot;
+
+  /// The day's puzzle; only for a daily session.
+  Daily<P, M> get daily => (slot as DailySlot<P, M>).daily;
 
   /// A replay starts on new rules, so nothing of an earlier attempt stays.
   PuzzleRules<M> rules;
@@ -74,20 +83,13 @@ class GameSession<P, M> extends ChangeNotifier {
   /// The first solve, which is the one that counts.
   SolveResult? get result => _result;
 
-  bool get _penalised => daily.kind.ranking == Ranking.timeWithPenalties;
+  bool get _penalised => slot.kind.ranking == Ranking.timeWithPenalties;
 
   /// Where moves are ranked, only a hinted game stores its hints.
   int? get _storedHints => _penalised || _hints > 0 ? _hints : null;
 
-  SolveResult? _storedResult() =>
-      model.result(daily.date, daily.difficulty, kind: daily.kind);
-
   void _restoreSaved() {
-    final saved = model.store.savedGame(
-      daily.date,
-      daily.difficulty,
-      kind: daily.kind,
-    );
+    final saved = slot.load();
     if (saved == null) return;
     try {
       rules.restore(SavedBoard(saved.board, saved.history));
@@ -269,7 +271,7 @@ class GameSession<P, M> extends ChangeNotifier {
   void replay() {
     _solved = false;
     _openHint = null;
-    rules = daily.kind.rules(daily.puzzle);
+    rules = slot.kind.rules(slot.puzzle);
     _moves = 0;
     _mistakes = 0;
     _hints = 0;
@@ -297,41 +299,17 @@ class GameSession<P, M> extends ChangeNotifier {
     _cancelTimers();
     _solved = true;
     _firstSolve = _result == null;
-    final date = daily.date;
-    final difficulty = daily.difficulty;
-    // SharedPreferences updates its cache at once, so reads below are current.
-    var beaten = 0;
-    var rivalCount = 0;
-    final cast = model.castOn(date);
-    // Only the hard results count towards the unlock shortcut.
-    if (difficulty == Difficulty.hard) {
-      final rivals = model.rivalsFor(daily, cast);
-      final you = RivalResult(
-        name: 'You',
+    final solve = slot.finish(
+      SolveResult(
         moves: _moves,
-        timeMs: elapsedMs,
-        mistakes: _penalised ? _mistakes : 0,
-        hints: _penalised ? _hints : 0,
-      );
-      rivalCount = rivals.length;
-      beaten = rivals
-          .where((r) => daily.kind.ranking.compare(you, r) < 0)
-          .length;
-    }
-    final solve = SolveResult(
-      moves: _moves,
-      elapsedMs: elapsedMs,
-      solvedOn: CalendarDate.of(model.clock()),
-      mistakes: _penalised ? _mistakes : null,
-      hints: _storedHints,
-      rivalsBeaten: rivalCount > 0 ? beaten : null,
-      rivalCount: rivalCount > 0 ? rivalCount : null,
-      cast: cast,
+        elapsedMs: elapsedMs,
+        solvedOn: CalendarDate.of(model.clock()),
+        mistakes: _penalised ? _mistakes : null,
+        hints: _storedHints,
+      ),
     );
-    model.store.recordResult(date, difficulty, solve, kind: daily.kind);
-    model.store.clearGame(date, difficulty, kind: daily.kind);
     // An unreadable stored entry is left alone; show the first solve held here.
-    _result = _storedResult() ?? _result ?? solve;
+    _result = slot.result ?? _result ?? solve;
     model.progressChanged();
   }
 
@@ -346,9 +324,7 @@ class GameSession<P, M> extends ChangeNotifier {
       return;
     }
     final saved = rules.encode();
-    model.store.saveGame(
-      daily.date,
-      daily.difficulty,
+    slot.save(
       SavedGame(
         board: saved.board,
         moves: _moves,
@@ -357,7 +333,6 @@ class GameSession<P, M> extends ChangeNotifier {
         mistakes: _penalised ? _mistakes : null,
         hints: _storedHints,
       ),
-      kind: daily.kind,
     );
     // The home screen shows saved games. This also runs while the game screen
     // is being disposed, so tell it once the framework is done with the tree.
