@@ -46,7 +46,7 @@ interface Swipe {
           [attr.aria-disabled]="!interactive() || null"
           [tabindex]="interactive() && cell.index === current() ? 0 : -1"
           (click)="tap(cell.index, $event)"
-          (focus)="current.set(cell.index)"
+          (focus)="select(cell.index)"
           (keydown)="key($event, cell.index)"
         >
           @if (cell.value && kind() === 'crowns') {
@@ -87,7 +87,16 @@ export class GridBoard extends Board {
   readonly givens = input<readonly number[]>([]);
   readonly regions = input<readonly number[]>([]);
   readonly crosses = input<readonly number[]>([]);
+  /** Cells that break a rule. */
+  readonly wrong = input<readonly number[]>([]);
+  /**
+   * Crowns, to enter a puzzle: the region that taps, swipes and the letter keys paint. A change
+   * then has the region as its value. A cell of `regions` that is -1 has none yet.
+   */
+  readonly paint = input<number | null>(null);
   readonly cellChange = output<CellChange>();
+  /** The cell the player has gone to. */
+  readonly cellSelect = output<number>();
 
   /** A hint's target becomes the selected cell, as in the app; taps and keys then move it. */
   protected override readonly current = linkedSignal<number | null, number>({
@@ -119,8 +128,9 @@ export class GridBoard extends Board {
     return this.values().map((value, index) => {
       const row = Math.floor(index / size);
       const column = index % size;
-      const region: number | undefined = regions[index];
+      const region: number | undefined = regions[index] < 0 ? undefined : regions[index];
       const letter = region === undefined ? '' : String.fromCharCode(65 + region);
+      const wrong = this.wrong().includes(index);
       const given = !!this.givens()[index];
       const cross = !value && this.crosses().includes(index);
       const selected = index === (this.interactive() ? this.current() : (this.target() ?? -1));
@@ -128,11 +138,12 @@ export class GridBoard extends Board {
         given ? 'given' : '',
         this.highlight(index) ?? '',
         selected ? 'selected' : '',
-        (region === undefined ? sudoku && column % 3 === 2 : regions[index + 1] !== region) &&
+        wrong ? 'wrong' : '',
+        (!regions.length ? sudoku && column % 3 === 2 : regions[index + 1] !== region) &&
         column < size - 1
           ? 'right'
           : '',
-        (region === undefined ? sudoku && row % 3 === 2 : regions[index + size] !== region) &&
+        (!regions.length ? sudoku && row % 3 === 2 : regions[index + size] !== region) &&
         row < size - 1
           ? 'bottom'
           : '',
@@ -146,6 +157,7 @@ export class GridBoard extends Board {
         position(row + 1, column + 1),
         content,
         given && $localize`:@@cell.given:given`,
+        wrong && $localize`:@@cell.mistake:mistake`,
         !!letter && $localize`:@@cell.region:region ${letter}:region:`,
         this.hintWords(index),
         cross && $localize`:@@cell.noCrown:no crown`,
@@ -157,7 +169,11 @@ export class GridBoard extends Board {
         selected,
         classes,
         label,
-        fill: region === undefined ? null : `var(--region-fill-${region % 8})`,
+        fill: !regions.length
+          ? null
+          : region === undefined
+            ? 'var(--surface)'
+            : `var(--region-fill-${region % 8})`,
         letter: regions.indexOf(region!) === index ? letter : '',
       };
     });
@@ -167,8 +183,13 @@ export class GridBoard extends Board {
   protected tap(cell: number, event: MouseEvent): void {
     // The click that ends a swipe is not a tap; a key's click has no detail.
     if (!this.interactive() || (this.swiped && event.detail)) return;
-    this.current.set(cell);
+    this.select(cell);
     const kind = this.kind();
+    const paint = this.paint();
+    if (paint !== null) {
+      this.cellChange.emit({ cell, value: paint });
+      return;
+    }
     if (kind === 'sudoku' || this.givens()[cell]) return;
     const value = this.values()[cell];
     if (kind === 'takuzu') {
@@ -179,6 +200,11 @@ export class GridBoard extends Board {
       const crossed = this.crosses().includes(cell);
       this.cellChange.emit({ cell, value: crossed ? 1 : 0, cross: !crossed });
     }
+  }
+
+  protected select(cell: number): void {
+    this.current.set(cell);
+    if (this.interactive()) this.cellSelect.emit(cell);
   }
 
   protected enter(value: number): void {
@@ -194,6 +220,9 @@ export class GridBoard extends Board {
       event.preventDefault();
       this.current.set(cell);
       this.enter(Number(event.key) || 0);
+    } else if (this.paint() !== null && /^[a-h]$/i.test(event.key)) {
+      const region = event.key.toLowerCase().charCodeAt(0) - 97;
+      if (region < this.size()) this.cellChange.emit({ cell, value: region });
     } else {
       this.arrows(event, cell, this.size());
     }
@@ -232,14 +261,17 @@ export class GridBoard extends Board {
     if (!this.swiped) {
       if (distance <= TOUCH_SLOP) return;
       this.swiped = true;
-      // Only from an empty cell or a cross.
-      if (from === null || this.givens()[from] || this.values()[from]) {
+      // Crosses only start from an empty cell or a cross; paint from any.
+      if (
+        from === null ||
+        (this.paint() === null && (this.givens()[from] || this.values()[from]))
+      ) {
         this.swipe = null;
         return;
       }
       grid.setPointerCapture?.(swipe.pointer);
       swipe.cross = !this.crosses().includes(from);
-      this.paint(swipe, from);
+      this.stroke(swipe, from);
     }
     // In short steps, so that a fast finger skips no cell.
     const step = grid.getBoundingClientRect().width / this.size() / 8;
@@ -247,7 +279,7 @@ export class GridBoard extends Board {
     for (let i = 1; i <= steps; i++) {
       const at = i / steps;
       const cell = this.cellAt(grid, swipe.x + (x - swipe.x) * at, swipe.y + (y - swipe.y) * at);
-      if (cell !== null) this.paint(swipe, cell);
+      if (cell !== null) this.stroke(swipe, cell);
     }
     swipe.x = x;
     swipe.y = y;
@@ -257,7 +289,13 @@ export class GridBoard extends Board {
     if (this.swipe?.pointer === event.pointerId) this.swipe = null;
   }
 
-  private paint(swipe: Swipe, cell: number): void {
+  private stroke(swipe: Swipe, cell: number): void {
+    const region = this.paint();
+    if (region !== null) {
+      if (!swipe.done.has(cell)) this.cellChange.emit({ cell, value: region });
+      swipe.done.add(cell);
+      return;
+    }
     if (
       swipe.done.has(cell) ||
       this.givens()[cell] ||
