@@ -198,4 +198,28 @@ describe('GridBoard', () => {
     expect(cells[4].getAttribute('aria-current')).toBe('true');
     expect(cells.every((c) => c.tabIndex === -1)).toBe(true);
   });
+
+  it('paints regions by tap, swipe and letter, over unpainted cells too', async () => {
+    const regions = [0, -1, -1, -1];
+    const { grid, cells, changes } = await create({ kind: 'crowns', size: 2, regions, paint: 1 });
+    expect(cells[1].getAttribute('aria-label')).toBe('Row 1, column 2, empty');
+    click(cells[0]);
+    pointer(grid, 'pointerdown', 0, 1);
+    pointer(grid, 'pointermove', 1, 1);
+    pointer(grid, 'pointerup', 1, 1);
+    press(cells[1], 'a');
+    press(cells[1], 'c');
+    expect(changes.map((c) => [c.cell, c.value])).toEqual([
+      [0, 1],
+      [2, 1],
+      [3, 1],
+      [1, 0],
+    ]);
+  });
+
+  it('marks the cells that break a rule', async () => {
+    const { cells } = await create({ kind: 'sudoku', size: 2, values: [1, 1, 0, 0], wrong: [1] });
+    expect(cells[1].classList).toContain('wrong');
+    expect(cells[1].getAttribute('aria-label')).toBe('Row 1, column 2, 1, mistake');
+  });
 });

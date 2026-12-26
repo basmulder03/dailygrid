@@ -37,6 +37,8 @@ const SIZE = 5;
 export class LightsOutBoard extends Board {
   /** The 25 lights: 1 is on. */
   readonly values = input.required<readonly number[]>();
+  /** The lights to press, in a solver's answer. */
+  readonly presses = input<readonly number[]>([]);
   /** The light that was tapped. */
   readonly press = output<number>();
 
@@ -49,7 +51,7 @@ export class LightsOutBoard extends Board {
       classes: [
         value ? 'on' : '',
         this.highlight(index) ?? '',
-        this.target() === index ? 'target' : '',
+        this.target() === index || this.presses().includes(index) ? 'target' : '',
       ].join(' '),
       label: spoken(
         position(Math.floor(index / SIZE) + 1, (index % SIZE) + 1),
@@ -57,6 +59,7 @@ export class LightsOutBoard extends Board {
           ? $localize`:@@lightsOut.lightOn:light on`
           : $localize`:@@lightsOut.lightOff:light off`,
         this.hintWords(index),
+        this.presses().includes(index) && $localize`:@@cell.press:press this light`,
       ),
     })),
   );
