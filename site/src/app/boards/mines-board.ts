@@ -39,6 +39,10 @@ const MINE = -2;
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M14 6l-1-2H5v17h2v-7h5l1 2h7V6z" />
             </svg>
+          } @else if (cell.safe) {
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 16l-4-4-2 2 6 6L21 8l-2-2z" />
+            </svg>
           } @else if (cell.value === mine) {
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -70,6 +74,9 @@ export class MinesBoard extends Board {
   readonly flags = input<readonly number[]>([]);
   /** Cells a hint filled, which stay as they are. */
   readonly locked = input<readonly number[]>([]);
+  /** In a solver's answer, the hidden cells that are certainly safe, and certainly mines. */
+  readonly safe = input<readonly number[]>([]);
+  readonly mined = input<readonly number[]>([]);
   readonly cellOpen = output<number>();
   readonly cellFlag = output<number>();
 
@@ -96,25 +103,31 @@ export class MinesBoard extends Board {
   protected readonly cells = computed(() => {
     const width = this.width();
     return this.view().map((value, index) => {
-      const flagged = this.flags().includes(index);
+      const mined = this.mined().includes(index);
+      const safe = this.safe().includes(index);
+      const flagged = mined || this.flags().includes(index);
       const locked = this.locked().includes(index);
       const hidden = value === HIDDEN;
       const classes = [
         hidden ? 'hidden' : value === MINE ? 'mine' : '',
         this.highlight(index) ?? '',
-        this.target() === index ? 'target' : '',
+        this.target() === index || safe || mined ? 'target' : '',
       ].join(' ');
-      const content = flagged
-        ? $localize`:@@mines.flagged:flagged`
-        : hidden
-          ? $localize`:@@mines.hidden:hidden`
-          : value === MINE
-            ? $localize`:@@mines.mistake:mine, mistake`
-            : value === 0
-              ? $localize`:@@cell.empty:empty`
-              : value === 1
-                ? $localize`:@@mines.oneAround:1 mine around`
-                : $localize`:@@mines.around:${value}:count: mines around`;
+      const content = safe
+        ? $localize`:@@mines.safe:certainly safe`
+        : mined
+          ? $localize`:@@mines.mined:certainly a mine`
+          : flagged
+            ? $localize`:@@mines.flagged:flagged`
+            : hidden
+              ? $localize`:@@mines.hidden:hidden`
+              : value === MINE
+                ? $localize`:@@mines.mistake:mine, mistake`
+                : value === 0
+                  ? $localize`:@@cell.empty:empty`
+                  : value === 1
+                    ? $localize`:@@mines.oneAround:1 mine around`
+                    : $localize`:@@mines.around:${value}:count: mines around`;
       const label = spoken(
         position(Math.floor(index / width) + 1, (index % width) + 1),
         content,
@@ -122,7 +135,7 @@ export class MinesBoard extends Board {
         this.hintWords(index),
       );
       const active = this.interactive() && hidden && !locked;
-      return { index, value, flagged, locked, active, classes, label };
+      return { index, value, flagged, safe, locked, active, classes, label };
     });
   });
 

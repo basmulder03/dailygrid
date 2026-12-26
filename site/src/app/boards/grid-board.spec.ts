@@ -217,6 +217,15 @@ describe('GridBoard', () => {
     ]);
   });
 
+  it('draws no region border between two unpainted cells', async () => {
+    const regions = [0, -1, -1, -1];
+    const { cells } = await create({ kind: 'crowns', size: 2, regions, paint: 0 });
+    const borders = cells.map((cell) =>
+      ['right', 'bottom'].filter((side) => cell.classList.contains(side)),
+    );
+    expect(borders).toEqual([['right', 'bottom'], [], [], []]);
+  });
+
   it('marks the cells that break a rule', async () => {
     const { cells } = await create({ kind: 'sudoku', size: 2, values: [1, 1, 0, 0], wrong: [1] });
     expect(cells[1].classList).toContain('wrong');

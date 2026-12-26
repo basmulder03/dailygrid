@@ -15,7 +15,8 @@ button {
 .grid {
   display: grid;
   grid-template-columns: repeat(var(--size), 1fr);
-  aspect-ratio: 1;
+  /* Or a row with something in it grows taller than an empty one. */
+  grid-auto-rows: minmax(0, 1fr);
   border: 2px solid var(--on-surface);
   container-type: inline-size;
   user-select: none;
