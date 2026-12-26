@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dailygrid/core/calendar_date.dart';
+import 'package:dailygrid/core/crowns.dart';
 import 'package:dailygrid/core/hint.dart';
 import 'package:dailygrid/core/lights_out.dart';
 import 'package:dailygrid/core/puzzle.dart';
@@ -23,7 +24,8 @@ import '../site/dart/api.dart';
 
 const _update = bool.fromEnvironment('UPDATE_HINTS');
 const _path = 'site/src/app/hints/hint-text.fixture.json';
-const _kinds = ['lightsout', 'sudoku', 'takuzu'];
+const _kinds = ['lightsout', 'sudoku', 'takuzu', 'crowns', 'bridges', 'mines'];
+const _conflicts = ['conflict', 'bridges.conflict', 'mines.flag'];
 const _firstDay = CalendarDate(2026, 12, 1);
 const _days = 24;
 const _today = CalendarDate(2027, 1, 1);
@@ -35,7 +37,7 @@ HintExplanation _explanation(Map<String, Object?> hint) {
   final technique = hint['technique'] as String?;
   return HintExplanation(
     technique: technique ?? 'lightsout.shortest',
-    kind: technique == 'conflict' ? HintKind.conflict : HintKind.place,
+    kind: _conflicts.contains(technique) ? HintKind.conflict : HintKind.place,
     cell: hint['cell']! as int,
     value: hint['value']! as int,
     evidence: (hint['evidence']! as List).cast<int>(),
@@ -71,6 +73,7 @@ Iterable<Map<String, Object?>> _handMade() sync* {
   for (final label in [
     for (final t in SudokuTechnique.values) t.label,
     for (final t in TakuzuTechnique.values) t.label,
+    for (final t in CrownsTechnique.values) t.name,
     'solution',
     'hint',
     'Something else',
@@ -100,6 +103,94 @@ Iterable<Map<String, Object?>> _handMade() sync* {
         'takuzu.${technique.name}',
         args: {'unit': unit, 'index': 1, 'twin': 3},
       );
+    }
+  }
+  yield* _handMadeCrowns();
+  yield* _handMadeMines();
+  yield* _handMadeBridges();
+}
+
+Iterable<Map<String, Object?>> _handMadeCrowns() sync* {
+  yield _hand('crowns.beyond', value: 1);
+  const units = ['row', 'column', 'region'];
+  for (final unit in units) {
+    for (final technique in ['single', 'confinement']) {
+      yield _hand(
+        'crowns.$technique',
+        value: 1,
+        args: {'unit': unit, 'index': 1},
+      );
+    }
+    for (final indices in ['0,2', '1,3,4']) {
+      yield _hand(
+        'crowns.group',
+        value: 1,
+        args: {
+          'unit': unit,
+          'indices': indices,
+          'other': units[(units.indexOf(unit) + 1) % 3],
+          'otherIndices': indices,
+        },
+      );
+    }
+  }
+}
+
+Iterable<Map<String, Object?>> _handMadeMines() sync* {
+  yield _hand('mines.flag', value: 1);
+  yield _hand('mines.flag', value: 1, args: {'number': 2});
+  yield _hand('mines.beyond', value: 0);
+  for (final found in [0, 1, 2]) {
+    for (final covered in [1, 2]) {
+      for (final value in [0, 1]) {
+        yield _hand(
+          'mines.single',
+          value: value,
+          args: {'at': 7, 'number': 3, 'found': found, 'covered': covered},
+        );
+      }
+    }
+  }
+  for (final technique in ['pair', 'triple', 'chain', 'total']) {
+    for (final value in [0, 1]) {
+      for (final total in [1, 2]) {
+        yield _hand('mines.$technique', value: value, args: {'total': total});
+      }
+    }
+  }
+}
+
+Iterable<Map<String, Object?>> _handMadeBridges() sync* {
+  const line = <String, Object>{
+    'row': 0,
+    'column': 1,
+    'toRow': 0,
+    'toColumn': 4,
+  };
+  for (final count in [1, 2]) {
+    for (final over in [true, false]) {
+      yield _hand(
+        'bridges.conflict',
+        value: count,
+        args: {...line, 'over': over},
+      );
+    }
+    for (final technique in ['beyond', 'cut']) {
+      yield _hand('bridges.$technique', args: {...line, 'atLeast': count});
+    }
+    for (final technique in ['count', 'capacity', 'group']) {
+      for (final others in [0, 2]) {
+        yield _hand(
+          'bridges.$technique',
+          args: {
+            ...line,
+            'atLeast': count,
+            'number': 5,
+            'need': 3,
+            'others': others,
+          },
+        );
+      }
     }
   }
 }

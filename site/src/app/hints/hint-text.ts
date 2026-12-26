@@ -8,7 +8,7 @@ export interface HintWords {
   body: string;
 }
 
-type Unit = 'row' | 'column' | 'box';
+type Unit = 'row' | 'column' | 'box' | 'region';
 
 const SOLUTION = () => $localize`:@@hint.solution.title:Solution`;
 const HINT = () => $localize`:@@hint.technique.other:Hint`;
@@ -29,9 +29,12 @@ const TECHNIQUES = {
   balance: () => $localize`:@@hint.technique.balance:Count balance`,
   uniqueLines: () => $localize`:@@hint.technique.uniqueLines:Unique lines`,
   elimination: () => $localize`:@@hint.technique.elimination:Balance elimination`,
+  single: () => $localize`:@@hint.technique.single:Only cell left`,
+  confinement: () => $localize`:@@hint.technique.confinement:Confinement`,
+  group: () => $localize`:@@hint.technique.group:Pairs and triples`,
 };
 
-/** The English labels of the Sudoku and Takuzu solvers (lib/core). */
+/** The labels of the Sudoku, Takuzu and Crowns solvers (lib/core). */
 const LABELS: Record<string, () => string> = {
   'Hidden single': TECHNIQUES.hiddenSingle,
   'Naked single': TECHNIQUES.nakedSingle,
@@ -48,15 +51,23 @@ const LABELS: Record<string, () => string> = {
   'Count balance': TECHNIQUES.balance,
   'Unique lines': TECHNIQUES.uniqueLines,
   'Balance elimination': TECHNIQUES.elimination,
+  single: TECHNIQUES.single,
+  confinement: TECHNIQUES.confinement,
+  group: TECHNIQUES.group,
   solution: SOLUTION,
   hint: HINT,
 };
 
-function placeOf(cell: number, size: number): string {
-  const row = Math.floor(cell / size) + 1;
-  const column = (cell % size) + 1;
-  return $localize`:@@hint.place:row ${row}:row:, column ${column}:column:`;
+function place(row: number, column: number): string {
+  return $localize`:@@hint.place:row ${row + 1}:row:, column ${column + 1}:column:`;
 }
+
+function placeOf(cell: number, size: number): string {
+  return place(Math.floor(cell / size), cell % size);
+}
+
+const harder = () => $localize`:@@hint.harder.title:Harder step`;
+const mistake = () => $localize`:@@hint.mistake.title:Mistake`;
 
 @Injectable({ providedIn: 'root' })
 export class HintText {
@@ -70,13 +81,14 @@ export class HintText {
         body: $localize`:@@hint.shortest.body:The light in ${place}:place: is part of a shortest way to finish from this board. This hint added 2 moves.`,
       };
     }
+    if (technique.startsWith('mines.')) return mines(hint);
+    if (technique.startsWith('bridges.')) return bridges(hint);
     const size = (args['size'] as number | undefined) ?? 1;
     const place = placeOf(hint.cell, size);
     const symbol = technique.startsWith('takuzu.') ? `${hint.value - 1}` : `${hint.value}`;
-    const mistake = $localize`:@@hint.mistake.title:Mistake`;
     switch (technique) {
       case 'conflict':
-        return { title: mistake, body: conflict(args['clash'], symbol, place) };
+        return { title: mistake(), body: conflict(args['clash'], symbol, place) };
       case 'sudoku.nakedSingle':
         return {
           title: TECHNIQUES.nakedSingle(),
@@ -101,7 +113,7 @@ export class HintText {
       }
       case 'sudoku.beyond':
         return {
-          title: $localize`:@@hint.harder.title:Harder step`,
+          title: harder(),
           body: $localize`:@@hint.harder.body:The next step needs a pattern that this hint does not explain. The solution has a ${symbol}:symbol: in ${place}:place:.`,
         };
       case 'takuzu.pairs':
@@ -111,6 +123,29 @@ export class HintText {
       case 'takuzu.elimination': {
         const step = technique.slice('takuzu.'.length) as TakuzuStep;
         return { title: TECHNIQUES[step](), body: takuzu(step, hint, place, symbol) };
+      }
+      case 'crowns.beyond':
+        return {
+          title: harder(),
+          body: $localize`:@@hint.harder.crown:The next step needs a pattern that this hint does not explain. The solution has a crown in ${place}:place:.`,
+        };
+      case 'crowns.single': {
+        const unit = args['unit'] as Unit;
+        const name = unitName(unit, args['index'] as number);
+        return { title: TECHNIQUES.single(), body: crownsSingle(unit, name, place) };
+      }
+      case 'crowns.confinement': {
+        const unit = args['unit'] as Unit;
+        const name = unitName(unit, args['index'] as number);
+        return { title: TECHNIQUES.confinement(), body: confinement(unit, name, place) };
+      }
+      case 'crowns.group': {
+        const units = unitList(args['unit'] as Unit, `${args['indices']}`);
+        const others = unitList(args['other'] as Unit, `${args['otherIndices']}`);
+        return {
+          title: TECHNIQUES.group(),
+          body: $localize`:@@hint.group.body:The crowns of ${units}:units: can only go in the strongly highlighted cells, which lie in ${others}:others:, one crown in each. So no other open cell of those (lightly highlighted) holds a crown, and this step rules it out there. This pattern only rules cells out. The selected cell, ${place}:place:, is where the solver's chain of steps ends up: Fill it in places a crown there.`,
+        };
       }
       case 'solution':
         return {
@@ -218,4 +253,214 @@ function takuzu(step: TakuzuStep, hint: Hint, place: string, symbol: string): st
         ? $localize`:@@hint.balanceElimination.row:If ${place}:place: were ${other}:other:, row ${name}:name: would have all its ${other}:other:, so every empty cell left would have to be ${symbol}:symbol:, and row ${name}:name: would then have three equal symbols in a row. That is not allowed, so ${place}:place: must be ${symbol}:symbol:.`
         : $localize`:@@hint.balanceElimination.column:If ${place}:place: were ${other}:other:, column ${name}:name: would have all its ${other}:other:, so every empty cell left would have to be ${symbol}:symbol:, and column ${name}:name: would then have three equal symbols in a row. That is not allowed, so ${place}:place: must be ${symbol}:symbol:.`;
   }
+}
+
+/** The number of a row or column, or the letter of a region. */
+function unitName(unit: Unit, index: number): string {
+  return unit === 'region' ? String.fromCharCode(65 + index) : `${index + 1}`;
+}
+
+/** Two or three units of one kind; `indices` is "0,2". */
+function unitList(unit: Unit, indices: string): string {
+  const [a, b, c] = indices.split(',').map((i) => unitName(unit, Number(i)));
+  switch (unit) {
+    case 'row':
+      return c === undefined
+        ? $localize`:@@hint.units.rows2:row ${a}:first:, row ${b}:second:`
+        : $localize`:@@hint.units.rows3:row ${a}:first:, row ${b}:second:, row ${c}:third:`;
+    case 'column':
+      return c === undefined
+        ? $localize`:@@hint.units.columns2:column ${a}:first:, column ${b}:second:`
+        : $localize`:@@hint.units.columns3:column ${a}:first:, column ${b}:second:, column ${c}:third:`;
+    default:
+      return c === undefined
+        ? $localize`:@@hint.units.regions2:region ${a}:first:, region ${b}:second:`
+        : $localize`:@@hint.units.regions3:region ${a}:first:, region ${b}:second:, region ${c}:third:`;
+  }
+}
+
+function crownsSingle(unit: Unit, name: string, place: string): string {
+  switch (unit) {
+    case 'row':
+      return $localize`:@@hint.single.row:Every other cell of row ${name}:name: is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of row ${name}:name: goes in ${place}:place:.`;
+    case 'column':
+      return $localize`:@@hint.single.column:Every other cell of column ${name}:name: is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of column ${name}:name: goes in ${place}:place:.`;
+    default:
+      return $localize`:@@hint.single.region:Every other cell of region ${name}:name: is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of region ${name}:name: goes in ${place}:place:.`;
+  }
+}
+
+function confinement(unit: Unit, name: string, place: string): string {
+  const end = $localize`:@@hint.confinement.end:So no crown goes in those cells. This pattern only rules cells out. The selected cell, ${place}:place:, is where the solver's chain of steps ends up: Fill it in places a crown there.`;
+  switch (unit) {
+    case 'row':
+      return $localize`:@@hint.confinement.row:A crown of row ${name}:name: has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside row ${name}:name: that loses its crown option (lightly highlighted). ${end}:end:`;
+    case 'column':
+      return $localize`:@@hint.confinement.column:A crown of column ${name}:name: has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside column ${name}:name: that loses its crown option (lightly highlighted). ${end}:end:`;
+    default:
+      return $localize`:@@hint.confinement.region:A crown of region ${name}:name: has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside region ${name}:name: that loses its crown option (lightly highlighted). ${end}:end:`;
+  }
+}
+
+function mines({ technique, args, cell, value }: Hint): HintWords {
+  const size = args['size'] as number;
+  const place = placeOf(cell, size);
+  const number = args['number'] as number | undefined;
+  switch (technique) {
+    case 'mines.flag': {
+      const remove = $localize`:@@hint.mines.flag.remove:Remove the flag before you go on.`;
+      return {
+        title: mistake(),
+        body:
+          number === undefined
+            ? $localize`:@@hint.mines.flag.body:There is no mine under the flag in ${place}:place:. ${remove}:remove:`
+            : $localize`:@@hint.mines.flag.number:There is no mine under the flag in ${place}:place:. The highlighted ${number}:number: next to it has too many flags and mines around it. ${remove}:remove:`,
+      };
+    }
+    case 'mines.beyond':
+      return {
+        title: harder(),
+        body: $localize`:@@hint.mines.beyond:The next step needs a pattern that this hint does not explain. In the solution, ${place}:place: has no mine.`,
+      };
+    case 'mines.single': {
+      const at = placeOf(args['at'] as number, size);
+      const found = args['found'] as number;
+      const covered = args['covered'] as number;
+      return {
+        title: $localize`:@@hint.mines.single.title:One number`,
+        body:
+          value === 0
+            ? minesSafe(number!, at, found, place)
+            : minesMine(number!, at, found, covered, place),
+      };
+    }
+    default:
+      return { title: minesTitle(technique!), body: minesTry(technique!, args, value, place) };
+  }
+}
+
+function knownMines(found: number): string {
+  return found === 1
+    ? $localize`:@@hint.mines.known.one:1 known mine`
+    : $localize`:@@hint.mines.known.other:${found}:found: known mines`;
+}
+
+function minesSafe(number: number, at: string, found: number, place: string): string {
+  return $localize`:@@hint.mines.single.safe:The ${number}:number: in ${at}:at: already touches ${knownMines(found)}:found: (strongly highlighted), so no other cell around it has one. So ${place}:place: is safe.`;
+}
+
+function minesMine(
+  number: number,
+  at: string,
+  found: number,
+  covered: number,
+  place: string,
+): string {
+  const end = $localize`:@@hint.mines.single.end:so each of those is a mine, including ${place}:place:.`;
+  if (found === 0) {
+    return covered === 1
+      ? $localize`:@@hint.mines.single.mine.one:The ${number}:number: in ${at}:at: touches exactly 1 covered cell, ${end}:end:`
+      : $localize`:@@hint.mines.single.mine.other:The ${number}:number: in ${at}:at: touches exactly ${covered}:covered: covered cells, ${end}:end:`;
+  }
+  return covered === 1
+    ? $localize`:@@hint.mines.single.more.one:The ${number}:number: in ${at}:at: touches ${knownMines(found)}:found: (strongly highlighted) and exactly 1 other covered cell, ${end}:end:`
+    : $localize`:@@hint.mines.single.more.other:The ${number}:number: in ${at}:at: touches ${knownMines(found)}:found: (strongly highlighted) and exactly ${covered}:covered: other covered cells, ${end}:end:`;
+}
+
+function minesTitle(technique: string): string {
+  switch (technique) {
+    case 'mines.pair':
+      return $localize`:@@hint.mines.pair.title:Two numbers`;
+    case 'mines.triple':
+      return $localize`:@@hint.mines.triple.title:Three numbers`;
+    case 'mines.total':
+      return $localize`:@@hint.mines.total.title:Mines left`;
+    default:
+      return $localize`:@@hint.mines.chain.title:Numbers together`;
+  }
+}
+
+function minesTry(technique: string, args: Hint['args'], value: number, place: string): string {
+  const end =
+    value === 1
+      ? $localize`:@@hint.mines.try.mine:In every one of them, ${place}:place: is a mine.`
+      : $localize`:@@hint.mines.try.safe:In every one of them, ${place}:place: is safe.`;
+  if (technique !== 'mines.total') {
+    return $localize`:@@hint.mines.try.body:Try every way of placing mines in cells that are not open, so that the strongly highlighted numbers are right and any strongly highlighted mines stay. ${end}:end:`;
+  }
+  const total = args['total'] as number;
+  const mineCount =
+    total === 1
+      ? $localize`:@@hint.mines.count.one:1 mine`
+      : $localize`:@@hint.mines.count.other:${total}:total: mines`;
+  return $localize`:@@hint.mines.try.counted:Try every way of placing mines in cells that are not open, so that the board has ${mineCount}:total: in all, the strongly highlighted numbers are right and any strongly highlighted mines stay. ${end}:end:`;
+}
+
+function bridgeCount(count: number): string {
+  return count === 1
+    ? $localize`:@@hint.bridges.one:1 bridge`
+    : $localize`:@@hint.bridges.other:${count}:count: bridges`;
+}
+
+/** Bridges hints are about a line between two islands, not a cell. */
+function bridges({ technique, args, value }: Hint): HintWords {
+  const at = (row: string, column: string) => place(args[row] as number, args[column] as number);
+  const here = at('row', 'column');
+  const there = at('toRow', 'toColumn');
+  if (technique === 'bridges.conflict') {
+    return { title: mistake(), body: bridgesConflict(args['over'] === true, value, here, there) };
+  }
+  const atLeast = bridgeCount(args['atLeast'] as number);
+  switch (technique) {
+    case 'bridges.beyond':
+      return {
+        title: harder(),
+        body: $localize`:@@hint.bridges.beyond:The next step needs a pattern that this hint does not explain. The solution has ${atLeast}:count: on the line from ${here}:here: to ${there}:there:.`,
+      };
+    case 'bridges.cut':
+      return {
+        title: $localize`:@@hint.bridges.cut.title:Only link`,
+        body: $localize`:@@hint.bridges.cut.body:All islands must be connected, and the line from ${here}:here: to ${there}:there: is the only one still open between the highlighted islands on one side and the rest. So it must have at least ${atLeast}:count:.`,
+      };
+  }
+  const number = args['number'] as number;
+  const need = args['need'] as number;
+  const others = args['others'] as number;
+  const rest =
+    others === 0
+      ? $localize`:@@hint.bridges.others.none:Its other lines can take none.`
+      : $localize`:@@hint.bridges.others.some:Its other lines can take at most ${others}:others: more.`;
+  const start = $localize`:@@hint.bridges.start:The ${number}:number: at ${here}:here: needs ${need}:need: more. ${rest}:others:`;
+  const end = $localize`:@@hint.bridges.end:So the line to ${there}:there: must have at least ${atLeast}:count:.`;
+  switch (technique) {
+    case 'bridges.count':
+      return {
+        title: $localize`:@@hint.bridges.count.title:Island count`,
+        body: $localize`:@@hint.bridges.count.body:${start}:start: A line holds two; a full island or a crossing bridge closes it. ${end}:end:`,
+      };
+    case 'bridges.capacity':
+      return {
+        title: $localize`:@@hint.bridges.capacity.title:Neighbour limits`,
+        body: $localize`:@@hint.bridges.capacity.body:${start}:start: A line also takes no more than the island at its other end still needs, and two 1s are never joined, nor two 2s twice, as the pair would be cut off. ${end}:end:`,
+      };
+    default:
+      return {
+        title: $localize`:@@hint.bridges.group.title:Closed group`,
+        body: $localize`:@@hint.bridges.group.body:${start}:start: A line also takes no bridges that would finish a group of islands cut off from the rest, counting the neighbours' numbers too. ${end}:end:`,
+      };
+  }
+}
+
+function bridgesConflict(over: boolean, count: number, here: string, there: string): string {
+  const one = count === 1;
+  const lead = one
+    ? $localize`:@@hint.bridges.conflict.one:There is 1 bridge on the line from ${here}:here: to ${there}:there:, more than the solution has`
+    : $localize`:@@hint.bridges.conflict.other:There are ${count}:count: bridges on the line from ${here}:here: to ${there}:there:, more than the solution has`;
+  const full = over
+    ? $localize`:@@hint.bridges.conflict.over:, and an island there has more bridges than its number`
+    : '';
+  const off = one
+    ? $localize`:@@hint.bridges.conflict.takeOne:Take it off before you go on.`
+    : $localize`:@@hint.bridges.conflict.takeSome:Take one or both off before you go on.`;
+  return `${lead}${full}. ${off}`;
 }

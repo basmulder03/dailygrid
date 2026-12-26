@@ -445,6 +445,799 @@
     "body": "If row 1, column 3 were 0, column 3 would have all its 0, so every empty cell left would have to be 1, and column 3 would then have three equal symbols in a row. That is not allowed, so row 1, column 3 must be 1."
   },
   {
+    "source": "crowns 2026-12-01 easy",
+    "hint": {
+      "technique": "crowns.single",
+      "cell": 6,
+      "value": 1,
+      "focus": [
+        6
+      ],
+      "evidence": [],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "region",
+        "index": 0
+      }
+    },
+    "title": "Only cell left",
+    "body": "Every other cell of region A is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of region A goes in row 2, column 1."
+  },
+  {
+    "source": "crowns 2026-12-01 easy",
+    "hint": {
+      "technique": "crowns.single",
+      "cell": 34,
+      "value": 1,
+      "focus": [
+        34
+      ],
+      "evidence": [],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "region",
+        "index": 1
+      }
+    },
+    "title": "Only cell left",
+    "body": "Every other cell of region B is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of region B goes in row 6, column 5."
+  },
+  {
+    "source": "crowns 2026-12-01 easy",
+    "hint": {
+      "technique": "crowns.single",
+      "cell": 21,
+      "value": 1,
+      "focus": [
+        0,
+        1,
+        7,
+        12,
+        13,
+        18,
+        21,
+        24,
+        27,
+        30,
+        31,
+        32,
+        33
+      ],
+      "evidence": [
+        6,
+        34
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "region",
+        "index": 5
+      }
+    },
+    "title": "Only cell left",
+    "body": "Every other cell of region F is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of region F goes in row 4, column 4."
+  },
+  {
+    "source": "crowns 2026-12-01 easy",
+    "hint": {
+      "technique": "crowns.single",
+      "cell": 17,
+      "value": 1,
+      "focus": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "evidence": [
+        6,
+        21
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "row",
+        "index": 2
+      }
+    },
+    "title": "Only cell left",
+    "body": "Every other cell of row 3 is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of row 3 goes in row 3, column 6."
+  },
+  {
+    "source": "crowns 2026-12-01 medium",
+    "hint": {
+      "technique": "crowns.confinement",
+      "cell": 28,
+      "value": 1,
+      "focus": [
+        4,
+        11,
+        18,
+        25,
+        32,
+        39,
+        46
+      ],
+      "evidence": [
+        4,
+        11,
+        18,
+        25,
+        32,
+        39,
+        46
+      ],
+      "eliminated": [
+        38,
+        40
+      ],
+      "args": {
+        "size": 7,
+        "unit": "column",
+        "index": 4
+      }
+    },
+    "title": "Confinement",
+    "body": "A crown of column 5 has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside column 5 that loses its crown option (lightly highlighted). So no crown goes in those cells. This pattern only rules cells out. The selected cell, row 5, column 1, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "crowns 2026-12-01 medium",
+    "hint": {
+      "technique": "crowns.single",
+      "cell": 1,
+      "value": 1,
+      "focus": [
+        0,
+        1
+      ],
+      "evidence": [
+        28
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 7,
+        "unit": "region",
+        "index": 2
+      }
+    },
+    "title": "Only cell left",
+    "body": "Every other cell of region C is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of region C goes in row 1, column 2."
+  },
+  {
+    "source": "crowns 2026-12-01 medium",
+    "hint": {
+      "technique": "crowns.confinement",
+      "cell": 27,
+      "value": 1,
+      "focus": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "evidence": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "eliminated": [
+        18,
+        19,
+        24,
+        25,
+        26,
+        38,
+        39,
+        40,
+        41
+      ],
+      "args": {
+        "size": 7,
+        "unit": "row",
+        "index": 1
+      }
+    },
+    "title": "Confinement",
+    "body": "A crown of row 2 has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside row 2 that loses its crown option (lightly highlighted). So no crown goes in those cells. This pattern only rules cells out. The selected cell, row 4, column 7, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "crowns 2026-12-01 hard",
+    "hint": {
+      "technique": "crowns.single",
+      "cell": 23,
+      "value": 1,
+      "focus": [
+        23
+      ],
+      "evidence": [],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "unit": "region",
+        "index": 7
+      }
+    },
+    "title": "Only cell left",
+    "body": "Every other cell of region H is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of region H goes in row 3, column 8."
+  },
+  {
+    "source": "crowns 2026-12-01 hard",
+    "hint": {
+      "technique": "crowns.single",
+      "cell": 13,
+      "value": 1,
+      "focus": [
+        6,
+        7,
+        13,
+        14,
+        15,
+        20,
+        21,
+        22
+      ],
+      "evidence": [
+        23,
+        38
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "unit": "region",
+        "index": 6
+      }
+    },
+    "title": "Only cell left",
+    "body": "Every other cell of region G is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of region G goes in row 2, column 6."
+  },
+  {
+    "source": "bridges 2026-12-01 easy",
+    "hint": {
+      "technique": "bridges.count",
+      "cell": 2,
+      "value": 1,
+      "focus": [
+        1,
+        9
+      ],
+      "evidence": [
+        2,
+        1
+      ],
+      "eliminated": [],
+      "args": {
+        "edge": 2,
+        "row": 0,
+        "column": 5,
+        "toRow": 0,
+        "toColumn": 3,
+        "atLeast": 1,
+        "have": 0,
+        "number": 3,
+        "need": 3,
+        "others": 2
+      }
+    },
+    "title": "Island count",
+    "body": "The 3 at row 1, column 6 needs 3 more. Its other lines can take at most 2 more. A line holds two; a full island or a crossing bridge closes it. So the line to row 1, column 4 must have at least 1 bridge."
+  },
+  {
+    "source": "bridges 2026-12-01 easy",
+    "hint": {
+      "technique": "bridges.count",
+      "cell": 0,
+      "value": 1,
+      "focus": [
+        1,
+        5
+      ],
+      "evidence": [
+        0,
+        1
+      ],
+      "eliminated": [],
+      "args": {
+        "edge": 0,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 3,
+        "atLeast": 1,
+        "have": 0,
+        "number": 1,
+        "need": 1,
+        "others": 0
+      }
+    },
+    "title": "Island count",
+    "body": "The 1 at row 1, column 2 needs 1 more. Its other lines can take none. A line holds two; a full island or a crossing bridge closes it. So the line to row 1, column 4 must have at least 1 bridge."
+  },
+  {
+    "source": "bridges 2026-12-01 easy",
+    "hint": {
+      "technique": "bridges.count",
+      "cell": 3,
+      "value": 2,
+      "focus": [
+        4,
+        8
+      ],
+      "evidence": [
+        3,
+        8
+      ],
+      "eliminated": [],
+      "args": {
+        "edge": 6,
+        "row": 1,
+        "column": 0,
+        "toRow": 3,
+        "toColumn": 0,
+        "atLeast": 2,
+        "have": 0,
+        "number": 3,
+        "need": 2,
+        "others": 0
+      }
+    },
+    "title": "Island count",
+    "body": "The 3 at row 2, column 1 needs 2 more. Its other lines can take none. A line holds two; a full island or a crossing bridge closes it. So the line to row 4, column 1 must have at least 2 bridges."
+  },
+  {
+    "source": "bridges 2026-12-01 medium",
+    "hint": {
+      "technique": "bridges.capacity",
+      "cell": 10,
+      "value": 1,
+      "focus": [
+        6,
+        9,
+        11,
+        14
+      ],
+      "evidence": [
+        10,
+        9
+      ],
+      "eliminated": [],
+      "args": {
+        "edge": 10,
+        "row": 4,
+        "column": 2,
+        "toRow": 4,
+        "toColumn": 0,
+        "atLeast": 1,
+        "have": 0,
+        "number": 6,
+        "need": 4,
+        "others": 3
+      }
+    },
+    "title": "Neighbour limits",
+    "body": "The 6 at row 5, column 3 needs 4 more. Its other lines can take at most 3 more. A line also takes no more than the island at its other end still needs, and two 1s are never joined, nor two 2s twice, as the pair would be cut off. So the line to row 5, column 1 must have at least 1 bridge."
+  },
+  {
+    "source": "bridges 2026-12-01 hard",
+    "hint": {
+      "technique": "bridges.count",
+      "cell": 4,
+      "value": 2,
+      "focus": [
+        0,
+        5,
+        11
+      ],
+      "evidence": [
+        4,
+        5
+      ],
+      "eliminated": [],
+      "args": {
+        "edge": 6,
+        "row": 2,
+        "column": 0,
+        "toRow": 2,
+        "toColumn": 2,
+        "atLeast": 2,
+        "have": 1,
+        "number": 5,
+        "need": 3,
+        "others": 2
+      }
+    },
+    "title": "Island count",
+    "body": "The 5 at row 3, column 1 needs 3 more. Its other lines can take at most 2 more. A line holds two; a full island or a crossing bridge closes it. So the line to row 3, column 3 must have at least 2 bridges."
+  },
+  {
+    "source": "bridges 2026-12-01 hard",
+    "hint": {
+      "technique": "bridges.cut",
+      "cell": 13,
+      "value": 1,
+      "focus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        16,
+        19
+      ],
+      "evidence": [
+        13,
+        18
+      ],
+      "eliminated": [],
+      "args": {
+        "edge": 18,
+        "row": 5,
+        "column": 6,
+        "toRow": 9,
+        "toColumn": 6,
+        "atLeast": 1,
+        "have": 0,
+        "number": 3,
+        "need": 1,
+        "others": 0
+      }
+    },
+    "title": "Only link",
+    "body": "All islands must be connected, and the line from row 6, column 7 to row 10, column 7 is the only one still open between the highlighted islands on one side and the rest. So it must have at least 1 bridge."
+  },
+  {
+    "source": "mines 2026-12-01 easy",
+    "hint": {
+      "technique": "mines.single",
+      "cell": 32,
+      "value": 1,
+      "focus": [
+        32,
+        33
+      ],
+      "evidence": [
+        40
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "total": 10,
+        "at": 40,
+        "number": 2,
+        "found": 0,
+        "covered": 2
+      }
+    },
+    "title": "One number",
+    "body": "The 2 in row 6, column 1 touches exactly 2 covered cells, so each of those is a mine, including row 5, column 1."
+  },
+  {
+    "source": "mines 2026-12-01 easy",
+    "hint": {
+      "technique": "mines.single",
+      "cell": 33,
+      "value": 1,
+      "focus": [
+        33
+      ],
+      "evidence": [
+        32,
+        40
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "total": 10,
+        "at": 40,
+        "number": 2,
+        "found": 1,
+        "covered": 1
+      }
+    },
+    "title": "One number",
+    "body": "The 2 in row 6, column 1 touches 1 known mine (strongly highlighted) and exactly 1 other covered cell, so each of those is a mine, including row 5, column 2."
+  },
+  {
+    "source": "mines 2026-12-01 easy",
+    "hint": {
+      "technique": "mines.single",
+      "cell": 34,
+      "value": 0,
+      "focus": [
+        34
+      ],
+      "evidence": [
+        32,
+        33,
+        41
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "total": 10,
+        "at": 41,
+        "number": 2,
+        "found": 2,
+        "covered": 1
+      }
+    },
+    "title": "One number",
+    "body": "The 2 in row 6, column 2 already touches 2 known mines (strongly highlighted), so no other cell around it has one. So row 5, column 3 is safe."
+  },
+  {
+    "source": "mines 2026-12-01 easy",
+    "hint": {
+      "technique": "mines.single",
+      "cell": 35,
+      "value": 0,
+      "focus": [
+        35,
+        43,
+        51
+      ],
+      "evidence": [
+        33,
+        42
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "total": 10,
+        "at": 42,
+        "number": 1,
+        "found": 1,
+        "covered": 3
+      }
+    },
+    "title": "One number",
+    "body": "The 1 in row 6, column 3 already touches 1 known mine (strongly highlighted), so no other cell around it has one. So row 5, column 4 is safe."
+  },
+  {
+    "source": "mines 2026-12-01 easy",
+    "hint": {
+      "technique": "mines.single",
+      "cell": 59,
+      "value": 1,
+      "focus": [
+        59
+      ],
+      "evidence": [
+        50
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "total": 10,
+        "at": 50,
+        "number": 1,
+        "found": 0,
+        "covered": 1
+      }
+    },
+    "title": "One number",
+    "body": "The 1 in row 7, column 3 touches exactly 1 covered cell, so each of those is a mine, including row 8, column 4."
+  },
+  {
+    "source": "mines 2026-12-01 easy",
+    "hint": {
+      "technique": "mines.single",
+      "cell": 20,
+      "value": 1,
+      "focus": [
+        20,
+        28
+      ],
+      "evidence": [
+        29,
+        37
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "total": 10,
+        "at": 29,
+        "number": 3,
+        "found": 1,
+        "covered": 2
+      }
+    },
+    "title": "One number",
+    "body": "The 3 in row 4, column 6 touches 1 known mine (strongly highlighted) and exactly 2 other covered cells, so each of those is a mine, including row 3, column 5."
+  },
+  {
+    "source": "mines 2026-12-01 easy",
+    "hint": {
+      "technique": "mines.single",
+      "cell": 28,
+      "value": 1,
+      "focus": [
+        28
+      ],
+      "evidence": [
+        20,
+        29,
+        37
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "total": 10,
+        "at": 29,
+        "number": 3,
+        "found": 2,
+        "covered": 1
+      }
+    },
+    "title": "One number",
+    "body": "The 3 in row 4, column 6 touches 2 known mines (strongly highlighted) and exactly 1 other covered cell, so each of those is a mine, including row 4, column 5."
+  },
+  {
+    "source": "mines 2026-12-01 medium",
+    "hint": {
+      "technique": "mines.pair",
+      "cell": 26,
+      "value": 1,
+      "focus": [
+        26,
+        34,
+        42
+      ],
+      "evidence": [
+        33,
+        41,
+        49
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "total": 15,
+        "at": 33,
+        "number": 2,
+        "found": 0,
+        "covered": 3
+      }
+    },
+    "title": "Two numbers",
+    "body": "Try every way of placing mines in cells that are not open, so that the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, row 4, column 3 is a mine."
+  },
+  {
+    "source": "mines 2026-12-01 medium",
+    "hint": {
+      "technique": "mines.pair",
+      "cell": 18,
+      "value": 0,
+      "focus": [
+        16,
+        17,
+        18,
+        34
+      ],
+      "evidence": [
+        24,
+        25,
+        26
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "total": 15,
+        "at": 24,
+        "number": 1,
+        "found": 0,
+        "covered": 2
+      }
+    },
+    "title": "Two numbers",
+    "body": "Try every way of placing mines in cells that are not open, so that the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, row 3, column 3 is safe."
+  },
+  {
+    "source": "mines 2026-12-01 medium",
+    "hint": {
+      "technique": "mines.single",
+      "cell": 28,
+      "value": 1,
+      "focus": [
+        28,
+        36,
+        44
+      ],
+      "evidence": [
+        26,
+        35,
+        42
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "total": 15,
+        "at": 35,
+        "number": 5,
+        "found": 2,
+        "covered": 3
+      }
+    },
+    "title": "One number",
+    "body": "The 5 in row 5, column 4 touches 2 known mines (strongly highlighted) and exactly 3 other covered cells, so each of those is a mine, including row 4, column 5."
+  },
+  {
+    "source": "mines 2026-12-01 hard",
+    "hint": {
+      "technique": "mines.total",
+      "cell": 68,
+      "value": 0,
+      "focus": [
+        68,
+        69,
+        71,
+        78,
+        79,
+        80,
+        86,
+        87,
+        88,
+        89,
+        95,
+        96,
+        97,
+        98
+      ],
+      "evidence": [
+        4,
+        6,
+        13,
+        22,
+        23,
+        26,
+        37,
+        46,
+        53,
+        55,
+        56,
+        58,
+        59,
+        60,
+        61,
+        62,
+        67,
+        70,
+        73,
+        76,
+        77,
+        81,
+        85,
+        94
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 9,
+        "total": 20,
+        "at": 59,
+        "number": 3,
+        "found": 2,
+        "covered": 2
+      }
+    },
+    "title": "Mines left",
+    "body": "Try every way of placing mines in cells that are not open, so that the board has 20 mines in all, the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, row 8, column 6 is safe."
+  },
+  {
     "source": "sudoku 2026-12-02 hard",
     "hint": {
       "technique": "sudoku.hiddenSingle",
@@ -523,6 +1316,151 @@
     },
     "title": "Unique lines",
     "body": "row 1 has two empty cells left, which must hold one 0 and one 1. Filling row 1, column 8 the other way round would make row 1 identical to row 4 (strongly highlighted), and no two rows may be the same. So row 1, column 8 must be 1."
+  },
+  {
+    "source": "crowns 2026-12-02 hard",
+    "hint": {
+      "technique": "crowns.confinement",
+      "cell": 61,
+      "value": 1,
+      "focus": [
+        15,
+        23,
+        30,
+        31,
+        38
+      ],
+      "evidence": [
+        15,
+        23,
+        30,
+        31,
+        38
+      ],
+      "eliminated": [
+        22,
+        39
+      ],
+      "args": {
+        "size": 8,
+        "unit": "region",
+        "index": 3
+      }
+    },
+    "title": "Confinement",
+    "body": "A crown of region D has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside region D that loses its crown option (lightly highlighted). So no crown goes in those cells. This pattern only rules cells out. The selected cell, row 8, column 6, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "crowns 2026-12-02 hard",
+    "hint": {
+      "technique": "crowns.single",
+      "cell": 31,
+      "value": 1,
+      "focus": [
+        7,
+        15,
+        23,
+        31,
+        39,
+        47,
+        55,
+        63
+      ],
+      "evidence": [
+        1,
+        14,
+        61
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 8,
+        "unit": "column",
+        "index": 7
+      }
+    },
+    "title": "Only cell left",
+    "body": "Every other cell of column 8 is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of column 8 goes in row 4, column 8."
+  },
+  {
+    "source": "bridges 2026-12-02 hard",
+    "hint": {
+      "technique": "bridges.group",
+      "cell": 11,
+      "value": 1,
+      "focus": [
+        10,
+        12,
+        15
+      ],
+      "evidence": [
+        11,
+        15
+      ],
+      "eliminated": [],
+      "args": {
+        "edge": 17,
+        "row": 6,
+        "column": 5,
+        "toRow": 8,
+        "toColumn": 5,
+        "atLeast": 1,
+        "have": 0,
+        "number": 3,
+        "need": 1,
+        "others": 0
+      }
+    },
+    "title": "Closed group",
+    "body": "The 3 at row 7, column 6 needs 1 more. Its other lines can take none. A line also takes no bridges that would finish a group of islands cut off from the rest, counting the neighbours' numbers too. So the line to row 9, column 6 must have at least 1 bridge."
+  },
+  {
+    "source": "mines 2026-12-02 hard",
+    "hint": {
+      "technique": "mines.total",
+      "cell": 88,
+      "value": 1,
+      "focus": [
+        88,
+        89,
+        97,
+        98
+      ],
+      "evidence": [
+        0,
+        4,
+        7,
+        9,
+        12,
+        13,
+        17,
+        18,
+        21,
+        31,
+        39,
+        47,
+        49,
+        54,
+        73,
+        78,
+        79,
+        80,
+        85,
+        86,
+        87,
+        96
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 9,
+        "total": 20,
+        "at": 79,
+        "number": 3,
+        "found": 2,
+        "covered": 2
+      }
+    },
+    "title": "Mines left",
+    "body": "Try every way of placing mines in cells that are not open, so that the board has 20 mines in all, the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, row 10, column 8 is a mine."
   },
   {
     "source": "sudoku 2026-12-03 medium",
@@ -605,6 +1543,319 @@
     },
     "title": "Unique lines",
     "body": "column 5 has two empty cells left, which must hold one 0 and one 1. Filling row 9, column 5 the other way round would make column 5 identical to column 8 (strongly highlighted), and no two columns may be the same. So row 9, column 5 must be 1."
+  },
+  {
+    "source": "crowns 2026-12-03 easy",
+    "hint": {
+      "technique": "crowns.single",
+      "cell": 6,
+      "value": 1,
+      "focus": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        16,
+        18
+      ],
+      "evidence": [
+        15,
+        19
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "region",
+        "index": 4
+      }
+    },
+    "title": "Only cell left",
+    "body": "Every other cell of region E is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of region E goes in row 2, column 1."
+  },
+  {
+    "source": "crowns 2026-12-03 medium",
+    "hint": {
+      "technique": "crowns.single",
+      "cell": 14,
+      "value": 1,
+      "focus": [
+        14
+      ],
+      "evidence": [],
+      "eliminated": [],
+      "args": {
+        "size": 7,
+        "unit": "region",
+        "index": 3
+      }
+    },
+    "title": "Only cell left",
+    "body": "Every other cell of region D is ruled out by a crown (strongly highlighted) that shares its row, column or region, or touches it. So the crown of region D goes in row 3, column 1."
+  },
+  {
+    "source": "crowns 2026-12-03 hard",
+    "hint": {
+      "technique": "crowns.confinement",
+      "cell": 31,
+      "value": 1,
+      "focus": [
+        29,
+        37
+      ],
+      "evidence": [
+        29,
+        37
+      ],
+      "eliminated": [
+        5,
+        13,
+        21,
+        28,
+        30,
+        36,
+        38,
+        45,
+        53,
+        61
+      ],
+      "args": {
+        "size": 8,
+        "unit": "region",
+        "index": 2
+      }
+    },
+    "title": "Confinement",
+    "body": "A crown of region C has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside region C that loses its crown option (lightly highlighted). So no crown goes in those cells. This pattern only rules cells out. The selected cell, row 4, column 8, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "crowns 2026-12-04 hard",
+    "hint": {
+      "technique": "crowns.confinement",
+      "cell": 12,
+      "value": 1,
+      "focus": [
+        0,
+        1,
+        8,
+        9,
+        16
+      ],
+      "evidence": [
+        8,
+        16
+      ],
+      "eliminated": [
+        17,
+        24,
+        32,
+        40,
+        48,
+        56
+      ],
+      "args": {
+        "size": 8,
+        "unit": "region",
+        "index": 1
+      }
+    },
+    "title": "Confinement",
+    "body": "A crown of region B has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside region B that loses its crown option (lightly highlighted). So no crown goes in those cells. This pattern only rules cells out. The selected cell, row 2, column 5, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "bridges 2026-12-05 hard",
+    "hint": {
+      "technique": "bridges.capacity",
+      "cell": 3,
+      "value": 1,
+      "focus": [
+        4,
+        11
+      ],
+      "evidence": [
+        3,
+        11
+      ],
+      "eliminated": [],
+      "args": {
+        "edge": 6,
+        "row": 1,
+        "column": 3,
+        "toRow": 5,
+        "toColumn": 3,
+        "atLeast": 1,
+        "have": 0,
+        "number": 1,
+        "need": 1,
+        "others": 0
+      }
+    },
+    "title": "Neighbour limits",
+    "body": "The 1 at row 2, column 4 needs 1 more. Its other lines can take none. A line also takes no more than the island at its other end still needs, and two 1s are never joined, nor two 2s twice, as the pair would be cut off. So the line to row 6, column 4 must have at least 1 bridge."
+  },
+  {
+    "source": "crowns 2026-12-06 medium",
+    "hint": {
+      "technique": "crowns.confinement",
+      "cell": 8,
+      "value": 1,
+      "focus": [
+        0,
+        1,
+        8,
+        15,
+        16,
+        22,
+        29
+      ],
+      "evidence": [
+        0,
+        1,
+        8
+      ],
+      "eliminated": [
+        7
+      ],
+      "args": {
+        "size": 7,
+        "unit": "region",
+        "index": 0
+      }
+    },
+    "title": "Confinement",
+    "body": "A crown of region A has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside region A that loses its crown option (lightly highlighted). So no crown goes in those cells. This pattern only rules cells out. The selected cell, row 2, column 2, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "mines 2026-12-07 hard",
+    "hint": {
+      "technique": "mines.triple",
+      "cell": 51,
+      "value": 0,
+      "focus": [
+        48,
+        49,
+        50,
+        51,
+        57,
+        66,
+        75
+      ],
+      "evidence": [
+        58,
+        59,
+        67
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 9,
+        "total": 20,
+        "at": 59,
+        "number": 1,
+        "found": 0,
+        "covered": 3
+      }
+    },
+    "title": "Three numbers",
+    "body": "Try every way of placing mines in cells that are not open, so that the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, row 6, column 7 is safe."
+  },
+  {
+    "source": "mines 2026-12-07 hard",
+    "hint": {
+      "technique": "mines.triple",
+      "cell": 48,
+      "value": 1,
+      "focus": [
+        48,
+        49,
+        50,
+        57,
+        66,
+        75
+      ],
+      "evidence": [
+        58,
+        59,
+        67
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 9,
+        "total": 20,
+        "at": 59,
+        "number": 1,
+        "found": 0,
+        "covered": 2
+      }
+    },
+    "title": "Three numbers",
+    "body": "Try every way of placing mines in cells that are not open, so that the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, row 6, column 4 is a mine."
+  },
+  {
+    "source": "crowns 2026-12-09 hard",
+    "hint": {
+      "technique": "crowns.confinement",
+      "cell": 30,
+      "value": 1,
+      "focus": [
+        30,
+        38,
+        39,
+        47,
+        55,
+        63
+      ],
+      "evidence": [
+        30,
+        38,
+        39,
+        47,
+        55,
+        63
+      ],
+      "eliminated": [
+        31
+      ],
+      "args": {
+        "size": 8,
+        "unit": "region",
+        "index": 4
+      }
+    },
+    "title": "Confinement",
+    "body": "A crown of region E has to go in one of the strongly highlighted cells, its only open ones, and every one of them shares a row, column or region with, or touches, each cell outside region E that loses its crown option (lightly highlighted). So no crown goes in those cells. This pattern only rules cells out. The selected cell, row 4, column 7, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "bridges 2026-12-09 hard",
+    "hint": {
+      "technique": "bridges.group",
+      "cell": 10,
+      "value": 1,
+      "focus": [
+        6,
+        9,
+        15
+      ],
+      "evidence": [
+        10,
+        9
+      ],
+      "eliminated": [],
+      "args": {
+        "edge": 12,
+        "row": 3,
+        "column": 9,
+        "toRow": 3,
+        "toColumn": 7,
+        "atLeast": 1,
+        "have": 0,
+        "number": 4,
+        "need": 2,
+        "others": 1
+      }
+    },
+    "title": "Closed group",
+    "body": "The 4 at row 4, column 10 needs 2 more. Its other lines can take at most 1 more. A line also takes no bridges that would finish a group of islands cut off from the rest, counting the neighbours' numbers too. So the line to row 4, column 8 must have at least 1 bridge."
   },
   {
     "source": "sudoku 2026-12-19 medium",
@@ -1010,6 +2261,63 @@
       "eliminated": [],
       "args": {
         "size": 6,
+        "label": "single"
+      }
+    },
+    "title": "Only cell left",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "confinement"
+      }
+    },
+    "title": "Confinement",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "label": "group"
+      }
+    },
+    "title": "Pairs and triples",
+    "body": "The logic solver can fill row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "logic",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
         "label": "solution"
       }
     },
@@ -1236,5 +2544,551 @@
     },
     "title": "Naked triple",
     "body": "The strongly highlighted cells can only hold three digits between them (1, 2), so no other cell of the lightly highlighted group can hold any of them. So this step removes them as options from 2 cells (lightly highlighted). This pattern only rules options out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places 2 there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "crowns.beyond",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6
+      }
+    },
+    "title": "Harder step",
+    "body": "The next step needs a pattern that this hint does not explain. The solution has a crown in row 3, column 2."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "crowns.group",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "row",
+        "indices": "0,2",
+        "other": "column",
+        "otherIndices": "0,2"
+      }
+    },
+    "title": "Pairs and triples",
+    "body": "The crowns of row 1, row 3 can only go in the strongly highlighted cells, which lie in column 1, column 3, one crown in each. So no other open cell of those (lightly highlighted) holds a crown, and this step rules it out there. This pattern only rules cells out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "crowns.group",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "row",
+        "indices": "1,3,4",
+        "other": "column",
+        "otherIndices": "1,3,4"
+      }
+    },
+    "title": "Pairs and triples",
+    "body": "The crowns of row 2, row 4, row 5 can only go in the strongly highlighted cells, which lie in column 2, column 4, column 5, one crown in each. So no other open cell of those (lightly highlighted) holds a crown, and this step rules it out there. This pattern only rules cells out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "crowns.group",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "column",
+        "indices": "0,2",
+        "other": "region",
+        "otherIndices": "0,2"
+      }
+    },
+    "title": "Pairs and triples",
+    "body": "The crowns of column 1, column 3 can only go in the strongly highlighted cells, which lie in region A, region C, one crown in each. So no other open cell of those (lightly highlighted) holds a crown, and this step rules it out there. This pattern only rules cells out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "crowns.group",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "column",
+        "indices": "1,3,4",
+        "other": "region",
+        "otherIndices": "1,3,4"
+      }
+    },
+    "title": "Pairs and triples",
+    "body": "The crowns of column 2, column 4, column 5 can only go in the strongly highlighted cells, which lie in region B, region D, region E, one crown in each. So no other open cell of those (lightly highlighted) holds a crown, and this step rules it out there. This pattern only rules cells out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "crowns.group",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "region",
+        "indices": "0,2",
+        "other": "row",
+        "otherIndices": "0,2"
+      }
+    },
+    "title": "Pairs and triples",
+    "body": "The crowns of region A, region C can only go in the strongly highlighted cells, which lie in row 1, row 3, one crown in each. So no other open cell of those (lightly highlighted) holds a crown, and this step rules it out there. This pattern only rules cells out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "crowns.group",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "unit": "region",
+        "indices": "1,3,4",
+        "other": "row",
+        "otherIndices": "1,3,4"
+      }
+    },
+    "title": "Pairs and triples",
+    "body": "The crowns of region B, region D, region E can only go in the strongly highlighted cells, which lie in row 2, row 4, row 5, one crown in each. So no other open cell of those (lightly highlighted) holds a crown, and this step rules it out there. This pattern only rules cells out. The selected cell, row 3, column 2, is where the solver's chain of steps ends up: Fill it in places a crown there."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "mines.flag",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6
+      }
+    },
+    "title": "Mistake",
+    "body": "There is no mine under the flag in row 3, column 2. Remove the flag before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "mines.flag",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "number": 2
+      }
+    },
+    "title": "Mistake",
+    "body": "There is no mine under the flag in row 3, column 2. The highlighted 2 next to it has too many flags and mines around it. Remove the flag before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "mines.beyond",
+      "cell": 13,
+      "value": 0,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6
+      }
+    },
+    "title": "Harder step",
+    "body": "The next step needs a pattern that this hint does not explain. In the solution, row 3, column 2 has no mine."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "mines.chain",
+      "cell": 13,
+      "value": 0,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "total": 1
+      }
+    },
+    "title": "Numbers together",
+    "body": "Try every way of placing mines in cells that are not open, so that the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, row 3, column 2 is safe."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "mines.chain",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "total": 1
+      }
+    },
+    "title": "Numbers together",
+    "body": "Try every way of placing mines in cells that are not open, so that the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, row 3, column 2 is a mine."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "mines.total",
+      "cell": 13,
+      "value": 0,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "total": 1
+      }
+    },
+    "title": "Mines left",
+    "body": "Try every way of placing mines in cells that are not open, so that the board has 1 mine in all, the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, row 3, column 2 is safe."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "mines.total",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "total": 1
+      }
+    },
+    "title": "Mines left",
+    "body": "Try every way of placing mines in cells that are not open, so that the board has 1 mine in all, the strongly highlighted numbers are right and any strongly highlighted mines stay. In every one of them, row 3, column 2 is a mine."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.conflict",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "over": true
+      }
+    },
+    "title": "Mistake",
+    "body": "There is 1 bridge on the line from row 1, column 2 to row 1, column 5, more than the solution has, and an island there has more bridges than its number. Take it off before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.conflict",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "over": false
+      }
+    },
+    "title": "Mistake",
+    "body": "There is 1 bridge on the line from row 1, column 2 to row 1, column 5, more than the solution has. Take it off before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.beyond",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "atLeast": 1
+      }
+    },
+    "title": "Harder step",
+    "body": "The next step needs a pattern that this hint does not explain. The solution has 1 bridge on the line from row 1, column 2 to row 1, column 5."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.conflict",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "over": true
+      }
+    },
+    "title": "Mistake",
+    "body": "There are 2 bridges on the line from row 1, column 2 to row 1, column 5, more than the solution has, and an island there has more bridges than its number. Take one or both off before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.conflict",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "over": false
+      }
+    },
+    "title": "Mistake",
+    "body": "There are 2 bridges on the line from row 1, column 2 to row 1, column 5, more than the solution has. Take one or both off before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.beyond",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "atLeast": 2
+      }
+    },
+    "title": "Harder step",
+    "body": "The next step needs a pattern that this hint does not explain. The solution has 2 bridges on the line from row 1, column 2 to row 1, column 5."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.cut",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "atLeast": 2
+      }
+    },
+    "title": "Only link",
+    "body": "All islands must be connected, and the line from row 1, column 2 to row 1, column 5 is the only one still open between the highlighted islands on one side and the rest. So it must have at least 2 bridges."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.capacity",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "atLeast": 2,
+        "number": 5,
+        "need": 3,
+        "others": 0
+      }
+    },
+    "title": "Neighbour limits",
+    "body": "The 5 at row 1, column 2 needs 3 more. Its other lines can take none. A line also takes no more than the island at its other end still needs, and two 1s are never joined, nor two 2s twice, as the pair would be cut off. So the line to row 1, column 5 must have at least 2 bridges."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.capacity",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "atLeast": 2,
+        "number": 5,
+        "need": 3,
+        "others": 2
+      }
+    },
+    "title": "Neighbour limits",
+    "body": "The 5 at row 1, column 2 needs 3 more. Its other lines can take at most 2 more. A line also takes no more than the island at its other end still needs, and two 1s are never joined, nor two 2s twice, as the pair would be cut off. So the line to row 1, column 5 must have at least 2 bridges."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.group",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "atLeast": 2,
+        "number": 5,
+        "need": 3,
+        "others": 0
+      }
+    },
+    "title": "Closed group",
+    "body": "The 5 at row 1, column 2 needs 3 more. Its other lines can take none. A line also takes no bridges that would finish a group of islands cut off from the rest, counting the neighbours' numbers too. So the line to row 1, column 5 must have at least 2 bridges."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "bridges.group",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "row": 0,
+        "column": 1,
+        "toRow": 0,
+        "toColumn": 4,
+        "atLeast": 2,
+        "number": 5,
+        "need": 3,
+        "others": 2
+      }
+    },
+    "title": "Closed group",
+    "body": "The 5 at row 1, column 2 needs 3 more. Its other lines can take at most 2 more. A line also takes no bridges that would finish a group of islands cut off from the rest, counting the neighbours' numbers too. So the line to row 1, column 5 must have at least 2 bridges."
   }
 ]
