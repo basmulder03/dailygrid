@@ -482,6 +482,10 @@
   "@infiniteSolved": {
     "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
   },
+  "infiniteTitle": "Infinite",
+  "infiniteEntryHint": "Endless puzzles of random difficulty",
+  "infiniteSurprise": "Surprise me",
+  "infiniteUnfinished": "Unfinished game",
   "hintTooltip": "Hint",
   "notesTooltip": "Notes",
   "listPair": "{first}, {rest}",
