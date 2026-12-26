@@ -4,10 +4,11 @@ library;
 
 import 'bridges.dart';
 import 'grid.dart';
+import 'mines.dart';
 import 'puzzle.dart';
 import 'search.dart';
 
-/// Enough for any daily, and about a second in a browser at worst.
+/// Enough for any daily. Running out takes a few seconds in JavaScript.
 const int searchBudget = 30000;
 
 AnyPuzzle _read(String kind, Object? input) {
@@ -18,6 +19,7 @@ AnyPuzzle _read(String kind, Object? input) {
     'crowns' => AnyCrowns(map),
     'lightsout' => AnyLightsOut(map),
     'bridges' => AnyBridges(map),
+    'mines' => AnyMines(map),
     _ => throw ArgumentError.value(kind, 'kind'),
   };
 }

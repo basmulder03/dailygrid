@@ -50,18 +50,28 @@ export interface Inputs {
   crowns: { size: number; regions: number[] };
   /** Island cells in reading order, with their numbers. At most size 10. */
   bridges: { size: number; islands: number[]; numbers: number[] };
+  /** `view`: -1 for a hidden cell, else its number. `mines` is the total. */
+  mines: { width: number; height: number; mines: number; view: number[] };
 }
 
 export type AnyKind = keyof Inputs;
 
-export interface Solved {
+/** The hidden cells forced to be safe or mines; `guess` if no safe one is left. */
+export interface Forced {
+  safe: number[];
+  mines: number[];
+  guess: boolean;
+}
+
+export interface Solved<K extends AnyKind = AnyKind> {
   /** `invalid`: not a puzzle, or it breaks a rule. `gaveUp`: nothing is claimed. */
   status: 'unique' | 'multiple' | 'none' | 'invalid' | 'gaveUp';
   /**
    * For `unique` and `multiple`: the full board; for Lights Out, 1 per light to
-   * press; for Bridges, the bridges on each of `edges`.
+   * press; for Bridges, the bridges on each of `edges`; for Mines, what is
+   * forced (`multiple` while any hidden cell is not).
    */
-  solution: number[] | null;
+  solution: (K extends 'mines' ? Forced : number[]) | null;
   /** Bridges: the lines of the board, and for each the lines that cross it. */
   edges?: [number, number][];
   crossing?: number[][];
@@ -98,7 +108,7 @@ export class Engine {
     return this.request({ op: 'walkthrough', kind, date, difficulty });
   }
 
-  solve<K extends AnyKind>(kind: K, input: Inputs[K]): Promise<Solved> {
+  solve<K extends AnyKind>(kind: K, input: Inputs[K]): Promise<Solved<K>> {
     return this.request({ op: 'solve', kind, input });
   }
 
