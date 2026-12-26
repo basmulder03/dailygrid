@@ -1,6 +1,8 @@
-/// Typed-in Sudoku and Takuzu.
+/// Typed-in Sudoku, Takuzu, Crowns and Lights Out.
 library;
 
+import 'package:dailygrid/core/crowns_explain.dart';
+import 'package:dailygrid/core/lights_out.dart';
 import 'package:dailygrid/core/sudoku_explain.dart';
 import 'package:dailygrid/core/takuzu_explain.dart';
 
@@ -170,4 +172,85 @@ class AnyTakuzu extends AnyPuzzle {
   Map<String, Object?> solve(Budget budget) => solved(
     search([for (final v in givens) v == 0 ? 6 : 1 << v], _narrow, budget),
   );
+}
+
+class AnyCrowns extends AnyPuzzle {
+  factory AnyCrowns(Map<Object?, Object?> input) {
+    final size = input['size'];
+    if (size is! int || size < 6 || size > 8) {
+      throw const FormatException('not a Crowns size');
+    }
+    final regions = ints(input['regions'], size * size, 0, size - 1);
+    if (regions.toSet().length != size) {
+      throw const FormatException('a region is missing');
+    }
+    return AnyCrowns._(size, regions);
+  }
+
+  AnyCrowns._(this.size, this.regions);
+
+  final int size;
+  final List<int> regions;
+
+  @override
+  List<int> conflicts(Object? board) {
+    if (board == null) return [];
+    final cells = ints(board, regions.length, 0, 1);
+    return _clashing(cells, (cell) => crownsClashes(regions, cells, cell));
+  }
+
+  /// One crown in every row, column and region; at most one of two that touch.
+  @override
+  Map<String, Object?> solve(Budget budget) {
+    final all = Iterable<int>.generate(regions.length);
+    final sums = <Sum>[
+      for (var u = 0; u < size; u++)
+        for (final unit in [
+          all.where((c) => c ~/ size == u),
+          all.where((c) => c % size == u),
+          all.where((c) => regions[c] == u),
+        ])
+          (cells: unit.toList(), least: 1, most: 1),
+      for (final a in all)
+        for (final b in all)
+          if (a < b &&
+              (a ~/ size - b ~/ size).abs() <= 1 &&
+              (a % size - b % size).abs() <= 1)
+            (cells: [a, b], least: 0, most: 1),
+    ];
+    return solved(
+      search(
+        List.filled(regions.length, 3),
+        (d) => narrowSums(sums, d),
+        budget,
+      ),
+    );
+  }
+}
+
+/// The solution is the presses of the app's shortest one, 1 per light to
+/// press. Every solvable board has longer ones too.
+class AnyLightsOut extends AnyPuzzle {
+  AnyLightsOut(Map<Object?, Object?> input)
+    : lights = ints(input['board'], lightsOutCells, 0, 1);
+
+  final List<int> lights;
+
+  /// Lights Out has no rule an entry could break.
+  @override
+  List<int> conflicts(Object? board) => [];
+
+  @override
+  Map<String, Object?> solve(Budget budget) {
+    var mask = 0;
+    for (var i = 0; i < lightsOutCells; i++) {
+      mask |= lights[i] << i;
+    }
+    final presses = minimalPresses(mask);
+    return presses == null
+        ? answer('none')
+        : answer('unique', [
+            for (var i = 0; i < lightsOutCells; i++) presses >> i & 1,
+          ]);
+  }
 }

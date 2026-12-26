@@ -15,3 +15,9 @@ assert.strictEqual(answers[0].id, 1);
 assert.strictEqual(answers[0].ok.givens.length, 81);
 assert.strictEqual(answers[1].id, 2);
 assert.match(answers[1].error, /not available/);
+
+// A typed-in puzzle, to check the search as JavaScript.
+const input = { givens: Array(81).fill(0) };
+self.onmessage({ data: { id: 3, op: 'solve', kind: 'sudoku', input } });
+assert.strictEqual(answers[2].ok.status, 'multiple');
+assert.ok(answers[2].ok.solution.every((v) => v >= 1 && v <= 9));

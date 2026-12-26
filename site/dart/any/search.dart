@@ -54,3 +54,43 @@ List<List<int>> search(
   visit(List.of(domains));
   return found;
 }
+
+/// The values of [cells] add up to at least [least] and at most [most].
+typedef Sum = ({List<int> cells, int least, int most});
+
+int _low(int mask) => (mask & -mask).bitLength - 1;
+int _high(int mask) => mask.bitLength - 1;
+
+/// Narrows by [sums] until nothing changes.
+bool narrowSums(List<Sum> sums, List<int> d) {
+  var changed = true;
+  while (changed) {
+    changed = false;
+    for (final sum in sums) {
+      var low = 0;
+      var high = 0;
+      for (final cell in sum.cells) {
+        low += _low(d[cell]);
+        high += _high(d[cell]);
+      }
+      if (low > sum.most || high < sum.least) return false;
+      for (final cell in sum.cells) {
+        final from = _low(d[cell]);
+        final to = _high(d[cell]);
+        var keep = d[cell];
+        for (var v = from; v <= to; v++) {
+          if (v + high - to < sum.least || v + low - from > sum.most) {
+            keep &= ~(1 << v);
+          }
+        }
+        if (keep == d[cell]) continue;
+        if (keep == 0) return false;
+        d[cell] = keep;
+        low += _low(keep) - from;
+        high += _high(keep) - to;
+        changed = true;
+      }
+    }
+  }
+  return true;
+}

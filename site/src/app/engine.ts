@@ -42,6 +42,31 @@ export interface Walkthrough<K extends Kind> {
   steps: { hint: Hint; board: Board<K> }[];
 }
 
+/** A puzzle the user typed in; cells are in rows, 0 for empty. */
+export interface Inputs {
+  lightsout: { board: number[] };
+  sudoku: { givens: number[] };
+  takuzu: { size: number; givens: number[] };
+  crowns: { size: number; regions: number[] };
+  /** Island cells in reading order, with their numbers. At most size 10. */
+  bridges: { size: number; islands: number[]; numbers: number[] };
+}
+
+export type AnyKind = keyof Inputs;
+
+export interface Solved {
+  /** `invalid`: not a puzzle, or it breaks a rule. `gaveUp`: nothing is claimed. */
+  status: 'unique' | 'multiple' | 'none' | 'invalid' | 'gaveUp';
+  /**
+   * For `unique` and `multiple`: the full board; for Lights Out, 1 per light to
+   * press; for Bridges, the bridges on each of `edges`.
+   */
+  solution: number[] | null;
+  /** Bridges: the lines of the board, and for each the lines that cross it. */
+  edges?: [number, number][];
+  crossing?: number[][];
+}
+
 export const ENGINE_WORKER = new InjectionToken<() => Worker>('engine worker', {
   providedIn: 'root',
   // Relative to the base href.
@@ -62,7 +87,7 @@ export class Engine {
 
   /** The start of a past day; `date` is `YYYY-MM-DD`. */
   daily<K extends Kind>(kind: K, date: string, difficulty: Difficulty): Promise<Layouts[K]> {
-    return this.request('daily', kind, date, difficulty);
+    return this.request({ op: 'daily', kind, date, difficulty });
   }
 
   walkthrough<K extends Kind>(
@@ -70,15 +95,24 @@ export class Engine {
     date: string,
     difficulty: Difficulty,
   ): Promise<Walkthrough<K>> {
-    return this.request('walkthrough', kind, date, difficulty);
+    return this.request({ op: 'walkthrough', kind, date, difficulty });
   }
 
-  private request<T>(op: string, kind: Kind, date: string, difficulty: Difficulty): Promise<T> {
+  solve<K extends AnyKind>(kind: K, input: Inputs[K]): Promise<Solved> {
+    return this.request({ op: 'solve', kind, input });
+  }
+
+  /** The cells that break a rule, with the player's `board` if there is one. */
+  conflicts<K extends AnyKind>(kind: K, input: Inputs[K], board?: number[]): Promise<number[]> {
+    return this.request({ op: 'conflicts', kind, input, board });
+  }
+
+  private request<T>(message: object): Promise<T> {
     const worker = (this.worker ??= this.start());
     const id = ++this.lastId;
     return new Promise<T>((resolve, reject) => {
       this.pending.set(id, { resolve: resolve as Pending['resolve'], reject });
-      worker.postMessage({ id, op, kind, date, difficulty });
+      worker.postMessage({ id, ...message });
     });
   }
 
