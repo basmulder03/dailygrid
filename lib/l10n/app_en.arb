@@ -477,6 +477,11 @@
   "simulatedRival": "Simulated rival",
   "share": "Share",
   "playAgain": "Play again",
+  "infiniteNext": "Next",
+  "infiniteSolved": "Solved: {count}",
+  "@infiniteSolved": {
+    "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
+  },
   "hintTooltip": "Hint",
   "notesTooltip": "Notes",
   "listPair": "{first}, {rest}",
