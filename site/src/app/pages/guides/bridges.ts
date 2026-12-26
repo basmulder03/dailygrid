@@ -69,7 +69,7 @@ import { GuideEnd } from './shared';
       <app-bridges-board
         [size]="3"
         [islands]="[0, 2, 6]"
-        [numbers]="[3, 1, 3]"
+        [numbers]="[3, 1, 2]"
         [edges]="pair"
         [crossing]="[[], []]"
         [bridges]="[0, 0]"
