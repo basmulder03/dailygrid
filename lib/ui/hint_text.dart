@@ -40,10 +40,10 @@ String techniqueLabel(AppLocalizations l10n, String label) {
 String hintPlace(AppLocalizations l10n, int cell, int size) =>
     l10n.hintPlace(cell ~/ size + 1, cell % size + 1);
 
-/// The symbol [value] of the puzzle named by [technique].
-String _symbol(String technique, int value) {
-  if (technique.startsWith('takuzu.')) return '${value - 1}';
-  if (technique.startsWith('crowns.')) return 'crown';
+/// The symbol [value] of the puzzle with the id [puzzle].
+String _symbol(String puzzle, int value) {
+  if (puzzle == 'takuzu') return '${value - 1}';
+  if (puzzle == 'crowns') return 'crown';
   return '$value';
 }
 
@@ -170,7 +170,9 @@ HintWords hintWords(AppLocalizations l10n, HintExplanation hint) {
   final args = hint.args;
   final size = (args['size'] as int?) ?? 1;
   final place = hintPlace(l10n, hint.cell, size);
-  final symbol = _symbol(hint.technique, hint.value);
+  // A conflict's technique names no puzzle; its args do.
+  final puzzle = args['puzzle'] as String? ?? hint.technique.split('.').first;
+  final symbol = _symbol(puzzle, hint.value);
   // Only the Takuzu and unit hints read these.
   final other = '${1 - (hint.value - 1)}';
   final unit = args['unit'] as String? ?? '';

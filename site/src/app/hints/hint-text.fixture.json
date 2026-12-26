@@ -1921,6 +1921,46 @@
       "eliminated": [],
       "args": {
         "size": 6,
+        "clash": true,
+        "puzzle": "takuzu"
+      }
+    },
+    "title": "Mistake",
+    "body": "The 1 in row 3, column 2 breaks a rule together with the highlighted cells. Erase it or change it before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "conflict",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "clash": true,
+        "puzzle": "crowns"
+      }
+    },
+    "title": "Mistake",
+    "body": "The crown in row 3, column 2 breaks a rule together with the highlighted cells. Erase it or change it before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "conflict",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
         "clash": false
       }
     },
@@ -1939,11 +1979,89 @@
       ],
       "eliminated": [],
       "args": {
+        "size": 6,
+        "clash": false,
+        "puzzle": "takuzu"
+      }
+    },
+    "title": "Mistake",
+    "body": "The 1 in row 3, column 2 breaks no rule yet, but it does not fit the solution of this puzzle. Erase it or change it before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "conflict",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "clash": false,
+        "puzzle": "crowns"
+      }
+    },
+    "title": "Mistake",
+    "body": "The crown in row 3, column 2 breaks no rule yet, but it does not fit the solution of this puzzle. Erase it or change it before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "conflict",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
         "size": 6
       }
     },
     "title": "Mistake",
     "body": "The 2 in row 3, column 2 does not fit the solution of this puzzle. Erase it or change it before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "conflict",
+      "cell": 13,
+      "value": 2,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "puzzle": "takuzu"
+      }
+    },
+    "title": "Mistake",
+    "body": "The 1 in row 3, column 2 does not fit the solution of this puzzle. Erase it or change it before you go on."
+  },
+  {
+    "source": "hand-made",
+    "hint": {
+      "technique": "conflict",
+      "cell": 13,
+      "value": 1,
+      "focus": [],
+      "evidence": [
+        0
+      ],
+      "eliminated": [],
+      "args": {
+        "size": 6,
+        "puzzle": "crowns"
+      }
+    },
+    "title": "Mistake",
+    "body": "The crown in row 3, column 2 does not fit the solution of this puzzle. Erase it or change it before you go on."
   },
   {
     "source": "hand-made",

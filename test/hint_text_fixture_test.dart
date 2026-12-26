@@ -68,6 +68,12 @@ Map<String, Object?> _hand(
 Iterable<Map<String, Object?>> _handMade() sync* {
   for (final clash in [true, false, null]) {
     yield _hand('conflict', args: {'clash': ?clash});
+    yield _hand('conflict', args: {'clash': ?clash, 'puzzle': 'takuzu'});
+    yield _hand(
+      'conflict',
+      value: 1,
+      args: {'clash': ?clash, 'puzzle': 'crowns'},
+    );
   }
   yield _hand('solution');
   for (final label in [
@@ -200,12 +206,14 @@ String _fixture() {
   final seen = <String>{};
   void add(String source, Map<String, Object?> hint) {
     final words = hintWords(_l10n, _explanation(hint));
-    // One case per sentence, whatever its numbers.
+    // One case per sentence, whatever its numbers. A conflict's puzzle decides
+    // which number it says.
+    final puzzle = (hint['args'] as Map?)?['puzzle'];
     final shape = '${words.title}|${words.body}'.replaceAll(
       RegExp(r'\d+'),
       '#',
     );
-    if (!seen.add('${hint['technique']}|$shape')) return;
+    if (!seen.add('${hint['technique']}|$puzzle|$shape')) return;
     cases.add({
       'source': source,
       'hint': hint,
