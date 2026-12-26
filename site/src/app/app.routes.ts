@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/guides/lights-out').then((m) => m.LightsOutGuide),
   },
   {
+    path: 'guides/sudoku',
+    title: $localize`:@@title.guide.sudoku:How to play Sudoku - Dailygrid`,
+    loadComponent: () => import('./pages/guides/sudoku').then((m) => m.SudokuGuide),
+  },
+  {
     path: 'solvers',
     title: $localize`:@@title.solvers:Solvers - Dailygrid`,
     loadComponent: () => import('./pages/solvers').then((m) => m.Solvers),
