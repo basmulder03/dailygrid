@@ -68,5 +68,15 @@ export class Guides {
       name: $localize`:@@puzzle.crowns.name:Crowns`,
       goal: $localize`:@@puzzle.crowns.goal:Place one crown in every row, column and region.`,
     },
+    {
+      path: 'bridges',
+      name: $localize`:@@puzzle.bridges.name:Bridges`,
+      goal: $localize`:@@puzzle.bridges.goal:Join all the islands with the bridges their numbers ask.`,
+    },
+    {
+      path: 'mines',
+      name: $localize`:@@puzzle.mines.name:Mines`,
+      goal: $localize`:@@puzzle.mines.goal:Open every cell that has no mine.`,
+    },
   ];
 }

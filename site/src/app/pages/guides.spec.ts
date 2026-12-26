@@ -16,6 +16,8 @@ const GUIDES = [
   ['sudoku', 'Sudoku', 'sudoku'],
   ['takuzu', 'Takuzu', 'takuzu'],
   ['crowns', 'Crowns', 'crowns'],
+  ['bridges', 'Bridges', 'bridges'],
+  ['mines', 'Mines', 'mines'],
 ];
 
 describe('Guides', () => {
