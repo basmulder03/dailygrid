@@ -8,6 +8,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { BridgesBoard } from '../boards/bridges-board';
 import { CellChange, GridBoard } from '../boards/grid-board';
 import { LightsOutBoard } from '../boards/lights-out-board';
@@ -226,7 +227,13 @@ export class Solvers {
     { id: 'mines', name: $localize`:@@puzzle.mines.name:Mines` },
   ];
 
-  protected readonly kind = signal<AnyKind>('lightsout');
+  /** A link, such as a guide's, may name the puzzle to start with. */
+  private readonly asked = inject(ActivatedRoute, { optional: true })?.snapshot.queryParamMap.get(
+    'puzzle',
+  );
+  protected readonly kind = signal<AnyKind>(
+    this.puzzles.find((option) => option.id === this.asked)?.id ?? 'lightsout',
+  );
   protected readonly sizes = computed(() => SIZES[this.kind()].all);
   protected readonly size = linkedSignal(() => SIZES[this.kind()].first);
   /** Mines: the rows, and the mines in all. */

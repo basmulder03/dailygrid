@@ -1,8 +1,57 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-guides',
+  imports: [RouterLink],
   template: `<h1 i18n="@@guides.heading">Guides</h1>
-    <p i18n="@@page.placeholder">Coming soon.</p>`,
+    <p i18n="@@guides.intro">Rules, controls and solving techniques for each puzzle.</p>
+    <ul>
+      @for (guide of guides; track guide.path) {
+        <li [style.border-inline-start-color]="'var(--accent-' + guide.path + ')'">
+          <h2>
+            <a [routerLink]="['/guides', guide.path]">{{ guide.name }}</a>
+          </h2>
+          <p>{{ guide.goal }}</p>
+        </li>
+      }
+    </ul>`,
+  styles: `
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      gap: 0.5rem;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      padding: 0.5rem 1rem;
+      border-inline-start: 8px solid;
+      border-radius: 12px;
+      background: var(--surface-container-low);
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    h2 a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 3rem;
+    }
+    li p {
+      margin: 0;
+      color: var(--on-surface-variant);
+    }
+  `,
 })
-export class Guides {}
+export class Guides {
+  // In the order of the home page.
+  protected readonly guides = [
+    {
+      path: 'lights-out',
+      name: $localize`:@@puzzle.lightsOut.name:Lights Out`,
+      goal: $localize`:@@puzzle.lightsOut.goal:Turn every light off.`,
+    },
+  ];
+}
