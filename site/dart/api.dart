@@ -20,6 +20,8 @@ import 'package:dailygrid/core/sudoku_kind.dart';
 import 'package:dailygrid/core/takuzu.dart';
 import 'package:dailygrid/core/takuzu_kind.dart';
 
+import 'any/any.dart';
+
 const List<PuzzleKind<Object?, Object?>> kinds = [
   lightsOutKind,
   sudokuKind,
@@ -30,6 +32,8 @@ const List<PuzzleKind<Object?, Object?>> kinds = [
 ];
 
 /// Answers `{id, op, kind, date, difficulty}` with `{id, ok}` or `{id, error}`.
+/// For typed-in puzzles, `{id, op, kind, input}` asks to `solve` and
+/// `{id, op, kind, input, board}` for the `conflicts`: see `any/any.dart`.
 ///
 /// Only days before [today] are given out. Only Dart passes [today]; a request
 /// cannot, so for the website it is the local day.
@@ -37,6 +41,15 @@ Map<String, Object?> handle(Object? request, {CalendarDate? today}) {
   final map = request is Map ? request : const {};
   try {
     final op = map['op'];
+    if (op == 'solve' || op == 'conflicts') {
+      final kind = map['kind'] as String;
+      return {
+        'id': map['id'],
+        'ok': op == 'solve'
+            ? solve(kind, map['input'])
+            : conflicts(kind, map['input'], map['board']),
+      };
+    }
     if (op != 'daily' && op != 'walkthrough') {
       throw ArgumentError.value(op, 'op');
     }

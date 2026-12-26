@@ -45,6 +45,19 @@ describe('Engine', () => {
     await expect(walkthrough).resolves.toBe('second');
   });
 
+  it('asks to solve and check a typed-in puzzle', async () => {
+    const input = { givens: [1] };
+    const solved = engine.solve('sudoku', input);
+    void engine.conflicts('sudoku', input, [2]);
+
+    expect(workers[0].sent).toEqual([
+      { id: 1, op: 'solve', kind: 'sudoku', input },
+      { id: 2, op: 'conflicts', kind: 'sudoku', input, board: [2] },
+    ]);
+    workers[0].onmessage?.({ data: { id: 1, ok: { status: 'none', solution: null } } });
+    await expect(solved).resolves.toEqual({ status: 'none', solution: null });
+  });
+
   it('rejects with the error of the engine', async () => {
     const daily = engine.daily('mines', '9999-01-01', 'easy');
     workers[0].onmessage?.({ data: { id: 1, error: 'not available' } });

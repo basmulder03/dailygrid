@@ -14,6 +14,8 @@ AnyPuzzle _read(String kind, Object? input) {
   return switch (kind) {
     'sudoku' => AnySudoku(map),
     'takuzu' => AnyTakuzu(map),
+    'crowns' => AnyCrowns(map),
+    'lightsout' => AnyLightsOut(map),
     _ => throw ArgumentError.value(kind, 'kind'),
   };
 }
