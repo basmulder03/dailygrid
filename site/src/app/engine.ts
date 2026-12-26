@@ -8,7 +8,14 @@ export interface Layouts {
   sudoku: { size: number; givens: number[] };
   takuzu: { size: number; givens: number[] };
   crowns: { size: number; regions: number[] };
-  bridges: { size: number; islands: number[]; numbers: number[]; edges: [number, number][] };
+  bridges: {
+    size: number;
+    islands: number[];
+    numbers: number[];
+    edges: [number, number][];
+    /** For each edge, the edges that cross it. */
+    crossing: number[][];
+  };
   mines: { width: number; height: number; mines: number; start: number; view: number[] };
 }
 

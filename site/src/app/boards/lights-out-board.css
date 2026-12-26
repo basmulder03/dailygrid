@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  max-width: 30rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1.5px solid var(--outline);
+  border-radius: 12px;
+  background: var(--light-off-fill);
+  color: light-dark(var(--surface), var(--outline));
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+[aria-disabled] {
+  cursor: default;
+}
+
+.on {
+  background: light-dark(var(--primary-container), var(--primary));
+  color: light-dark(var(--on-primary-container), var(--on-primary));
+}
+
+.focus {
+  background: var(--hint-focus-fill);
+  color: var(--hint-ink);
+  box-shadow: inset 0 0 0 1px var(--hint-ink);
+}
+
+.evidence {
+  background: var(--hint-evidence-fill);
+  color: var(--hint-ink);
+  box-shadow: inset 0 0 0 3px var(--hint-ink);
+}
+
+/* A gap, so the ring is seen against the page, not an unlit fill. */
+.target {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 5px var(--tertiary);
+}
+
+.target:focus-visible {
+  outline-offset: 6px;
+}
+
+svg {
+  width: 50%;
+  height: 50%;
+}
