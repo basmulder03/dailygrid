@@ -53,5 +53,10 @@ export class Guides {
       name: $localize`:@@puzzle.lightsOut.name:Lights Out`,
       goal: $localize`:@@puzzle.lightsOut.goal:Turn every light off.`,
     },
+    {
+      path: 'sudoku',
+      name: $localize`:@@puzzle.sudoku.name:Sudoku`,
+      goal: $localize`:@@puzzle.sudoku.goal:Fill every row, column and box with 1 to 9.`,
+    },
   ];
 }
