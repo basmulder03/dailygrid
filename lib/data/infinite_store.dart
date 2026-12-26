@@ -32,21 +32,23 @@ class InfiniteStore {
   }
 
   /// A new puzzle, which replaces the kept one of [kind].
-  InfiniteSlot<P, M> create<P, M>(PuzzleKind<P, M> kind, CalendarDate today) {
+  InfiniteSlot<P, M> create<P, M>(PuzzleKind<P, M> kind, CalendarDate today) =>
+      draft(kind, today)..keep();
+
+  /// A new puzzle, neither made nor stored yet.
+  InfiniteSlot<P, M> draft<P, M>(PuzzleKind<P, M> kind, CalendarDate today) {
     final date = today.isBefore(launchDate) ? launchDate : today;
     final nonce = [
       for (var i = 0; i < 16; i++)
         _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
     ].join();
-    final slot = InfiniteSlot._(
+    return InfiniteSlot._(
       this,
       kind,
       entryFor(date, kind.registry),
       nonce,
       Difficulty.values[_random.nextInt(Difficulty.values.length)],
     );
-    slot._write(null);
-    return slot;
   }
 
   /// The kept puzzle of [kind], or null if there is none that can be read.
@@ -88,9 +90,7 @@ class InfiniteSlot<P, M> implements SessionSlot<P, M> {
     this._entry,
     this._nonce,
     this.difficulty,
-  ) : seed = 'dg1inf|${kind.id}|v${_entry.version}|$_nonce|${difficulty.name}' {
-    puzzle = _entry.engine.generate(seed, difficulty);
-  }
+  ) : seed = 'dg1inf|${kind.id}|v${_entry.version}|$_nonce|${difficulty.name}';
 
   final InfiniteStore _store;
   final GeneratorEntry<P, M> _entry;
@@ -101,8 +101,19 @@ class InfiniteSlot<P, M> implements SessionSlot<P, M> {
   @override
   final PuzzleKind<P, M> kind;
 
+  PuzzleEngine<P, M> get engine => _entry.engine;
+
+  P? _puzzle;
+
+  /// Made here and now, unless it was set after being [engine]'s work elsewhere.
   @override
-  late final P puzzle;
+  P get puzzle => _puzzle ??= engine.generate(seed, difficulty);
+  set puzzle(P made) => _puzzle = made;
+
+  /// Makes this the kept puzzle of its kind; a kept game stays.
+  void keep() {
+    if (!_kept) _write(null);
+  }
 
   SolveResult? _result;
 

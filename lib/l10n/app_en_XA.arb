@@ -94,6 +94,8 @@
   "simulatedRival": "⟦Śíḿḿúĺĺáṫééḋ ŕŕíṽṽáĺĺ⟧",
   "share": "⟦Śḣááŕéé⟧",
   "playAgain": "⟦Ṕĺááý ááġááíńń⟧",
+  "infiniteNext": "⟦Ńéẍẍṫ⟧",
+  "infiniteSolved": "⟦Śóĺĺṽééḋ: {count}⟧",
   "hintTooltip": "⟦Ḣíńńṫ⟧",
   "notesTooltip": "⟦Ńóṫṫéśś⟧",
   "listPair": "⟦{first}, {rest}⟧",

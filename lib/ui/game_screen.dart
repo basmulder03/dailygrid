@@ -15,24 +15,33 @@ import 'puzzle_settings.dart';
 import 'puzzle_view.dart';
 import 'scoreboard.dart';
 
+/// A day's puzzle, or with no [daily] what [session], [title] and [solved] say.
 class GameScreen extends StatefulWidget {
   const GameScreen({
     super.key,
     required this.model,
     required this.view,
-    required this.daily,
+    this.daily,
+    this.session,
+    this.title,
+    this.solved,
   });
 
   final AppModel model;
   final PuzzleView<Object?, Object?> view;
-  final Daily<Object?, Object?> daily;
+  final Daily<Object?, Object?>? daily;
+
+  final GameSession<Object?, Object?> Function()? session;
+  final String? title;
+  final Widget Function(GameSession<Object?, Object?>, bool celebrate)? solved;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
-  late final GameSession _session = GameSession(widget.model, widget.daily);
+  late final GameSession<Object?, Object?> _session =
+      widget.session?.call() ?? GameSession(widget.model, widget.daily!);
   late final Timer _tick;
   bool _howToOpen = false;
 
@@ -104,10 +113,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          l10n.puzzleTitle(
-            puzzleName(l10n, daily.kind),
-            difficultyName(l10n, daily.difficulty),
-          ),
+          widget.title ??
+              l10n.puzzleTitle(
+                puzzleName(l10n, daily!.kind),
+                difficultyName(l10n, daily.difficulty),
+              ),
         ),
         actions: [
           IconButton(
@@ -129,16 +139,17 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: Column(
                     children: [
-                      Text(longDate(l10n, daily.date)),
+                      if (daily != null) Text(longDate(l10n, daily.date)),
                       const SizedBox(height: 12),
                       if (_session.solved)
-                        Scoreboard(
-                          model: widget.model,
-                          daily: daily,
-                          result: _session.result!,
-                          session: _session,
-                          celebrate: _celebrate,
-                        )
+                        widget.solved?.call(_session, _celebrate) ??
+                            Scoreboard(
+                              model: widget.model,
+                              daily: daily!,
+                              result: _session.result!,
+                              session: _session,
+                              celebrate: _celebrate,
+                            )
                       else
                         ..._playing(context),
                     ],
@@ -168,7 +179,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             ),
             for (final stat in playingStats(
               l10n,
-              widget.daily.kind.ranking,
+              _session.slot.kind.ranking,
               moves: _session.moves,
               mistakes: _session.mistakes,
               hints: _session.hints,
@@ -187,7 +198,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           onSettings: widget.view.helpers.isNotEmpty ? _showSettings : null,
           onSelect: _session.moveTo,
           openHint: _session.openHint,
-          onHint: widget.daily.kind.explainsHints ? _session.showHint : null,
+          onHint: _session.slot.kind.explainsHints ? _session.showHint : null,
           onFillHint: _session.fillHint,
           onCloseHint: _session.closeHint,
           child: widget.view.board(
